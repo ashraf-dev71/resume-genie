@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, IdCard, Award, ShieldCheck, Sparkles, X, LayoutTemplate, PenLine, Download, ArrowRight, BadgeCheck } from 'lucide-react';
+import { FileText, IdCard, Award, ShieldCheck, Sparkles, X, LayoutTemplate, PenLine, Download, ArrowRight, BadgeCheck, Gauge, Languages } from 'lucide-react';
 import { AppTab, Language } from '../types';
 import { CV_TEMPLATES } from '../data/templates';
 import { ID_CARD_TEMPLATES } from '../data/idCardTemplates';
@@ -38,6 +38,7 @@ export const HeroWelcome: React.FC<HeroWelcomeProps> = ({ lang, onDismiss, onSta
             <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-300" />{total} {bn ? 'টেমপ্লেট' : 'templates'} 😎</span>
             <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-emerald-200"><ShieldCheck className="w-3.5 h-3.5" />{bn ? '১০০% ফ্রি · ডেটা আপনার ব্রাউজারেই থাকে' : '100% free · your data stays in your browser'}</span>
             <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-cyan-200"><BadgeCheck className="w-3.5 h-3.5" />ATS-ready</span>
+            <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-violet-200"><Languages className="w-3.5 h-3.5" />{bn ? 'বাংলা + English' : 'Bangla + English'}</span>
           </div>
           <h1 className="mt-5 text-[2rem] leading-[1.08] sm:text-5xl lg:text-[3.4rem] font-black tracking-tight">
             {bn ? <>মিনিটেই <span className="rg-gradient-text">প্রফেশনাল CV</span>, ID কার্ড আর সার্টিফিকেট</> : <>A professional <span className="rg-gradient-text">CV, ID card</span> &amp; certificate in minutes</>}
@@ -75,6 +76,13 @@ export const HeroWelcome: React.FC<HeroWelcomeProps> = ({ lang, onDismiss, onSta
               </span>
             </button>
           ))}
+          <button onClick={() => onStart('cv-builder')} className="rg-bento text-left p-5 min-h-[132px] flex flex-col justify-between active:scale-[.98]">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-lg"><Gauge className="w-5 h-5" /></span>
+            <span>
+              <span className="block text-xl font-black leading-tight">{bn ? 'ATS চেকার' : 'ATS checker'}</span>
+              <span className="block mt-1 text-xs text-slate-300">{bn ? 'স্কোর + কিওয়ার্ড ম্যাচ, ফ্রি' : 'Score + keyword match, free'}</span>
+            </span>
+          </button>
           <div className="rg-bento p-5 min-h-[132px] flex flex-col justify-between">
             <ShieldCheck className="w-6 h-6 text-emerald-300" />
             <span>
