@@ -31,7 +31,13 @@ import {
   saveToLocalStorage, 
   triggerPrint 
 } from './utils/helpers';
-import { Edit3, Eye, CircleHelp } from 'lucide-react';
+import { Edit3, Eye, CircleHelp, Undo2, Redo2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Dashboard } from './components/Dashboard';
+import {
+  loadCVLibrary, loadCoverLibrary, blankCVData, defaultCoverLetter, duplicateDocument,
+  removeDocument, renameDocument, serializeBackup, parseImport, downloadTextFile, uid,
+  CV_LIBRARY_KEY, COVER_LIBRARY_KEY, type CVLibrary, type CoverLibrary, type CoverLetterData,
+} from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
 import { ATSChecker } from './components/CVBuilder/ATSChecker';
 // Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
@@ -46,6 +52,7 @@ const SkillBadgesManager = lazy(() => import('./components/SkillBadges/SkillBadg
 const CertificateMaker = lazy(() => import('./components/CertificateMaker/CertificateMaker').then(m => ({ default: m.CertificateMaker })));
 const IDCardTemplateModal = lazy(() => import('./components/IDCardCreator/IDCardTemplateModal').then(m => ({ default: m.IDCardTemplateModal })));
 const CertificateTemplateModal = lazy(() => import('./components/CertificateMaker/CertificateTemplateModal').then(m => ({ default: m.CertificateTemplateModal })));
+const CoverLetterBuilder = lazy(() => import('./components/CoverLetter/CoverLetterBuilder').then(m => ({ default: m.CoverLetterBuilder })));
 
 const TabSkeleton = () => (
   <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
@@ -64,7 +71,7 @@ const HERO_STORAGE_KEY = 'resumegenie_hero_dismissed_v1';
 
 export default function App() {
   // App state
-  const [activeTab, setActiveTab] = useState<AppTab>('cv-builder');
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'bn' || saved === 'en') return saved;
@@ -103,21 +110,19 @@ export default function App() {
   // Core Data models
   // Merge saved data over defaults: old/partial saved objects (missing newer
   // fields like fontSize) must never crash the editor or ATS checker.
+  const [cvLibrary, setCvLibrary] = useState<CVLibrary>(() => loadCVLibrary(localStorage));
   const [cvData, setCvData] = useState<CVData>(() => {
-    const saved = loadFromLocalStorage<Partial<CVData>>(CV_STORAGE_KEY, {});
-    return {
-      ...INITIAL_CV_DATA, ...saved,
-      profile: { ...INITIAL_CV_DATA.profile, ...(saved.profile || {}) },
-      experiences: Array.isArray(saved.experiences) ? saved.experiences : INITIAL_CV_DATA.experiences,
-      educations: Array.isArray(saved.educations) ? saved.educations : INITIAL_CV_DATA.educations,
-      skillCategories: Array.isArray(saved.skillCategories) ? saved.skillCategories : INITIAL_CV_DATA.skillCategories,
-      projects: Array.isArray(saved.projects) ? saved.projects : INITIAL_CV_DATA.projects,
-      certifications: Array.isArray(saved.certifications) ? saved.certifications : INITIAL_CV_DATA.certifications,
-      awards: Array.isArray(saved.awards) ? saved.awards : INITIAL_CV_DATA.awards,
-      languages: Array.isArray(saved.languages) ? saved.languages : INITIAL_CV_DATA.languages,
-      customSections: Array.isArray(saved.customSections) ? saved.customSections : INITIAL_CV_DATA.customSections,
-    };
+    const lib = loadCVLibrary(localStorage);
+    return (lib.documents.find((d) => d.id === lib.activeId) || lib.documents[0]).data;
   });
+  const [coverLibrary, setCoverLibrary] = useState<CoverLibrary>(() => loadCoverLibrary(localStorage));
+  const [coverData, setCoverData] = useState<CoverLetterData>(() => {
+    const lib = loadCoverLibrary(localStorage);
+    return (lib.documents.find((d) => d.id === lib.activeId) || lib.documents[0]).data;
+  });
+  // Undo/redo history for CV edits (coalesced while typing)
+  const historyRef = useRef<{ past: CVData[]; future: CVData[]; lastPush: number; applying: boolean }>({ past: [], future: [], lastPush: 0, applying: false });
+  const [, setHistoryTick] = useState(0);
   const [studentIdData, setStudentIdData] = useState<StudentIDData>(() => {
     const saved = loadFromLocalStorage<Partial<StudentIDData>>(ID_STORAGE_KEY, {});
     return { ...INITIAL_STUDENT_ID_DATA, ...saved };
@@ -146,12 +151,24 @@ export default function App() {
   } | null>(null);
 
 
-  // Auto-save effect for CV
+  // Auto-save: active CV into library (v2) + legacy key (back-compat)
   useEffect(() => {
     saveToLocalStorage(CV_STORAGE_KEY, cvData);
+    setCvLibrary((lib) => {
+      const next = { ...lib, documents: lib.documents.map((d) => d.id === lib.activeId ? { ...d, data: cvData, updatedAt: Date.now() } : d) };
+      saveToLocalStorage(CV_LIBRARY_KEY, next);
+      return next;
+    });
     setIsSaved(true);
     setLastSavedAt(new Date());
   }, [cvData]);
+  useEffect(() => {
+    setCoverLibrary((lib) => {
+      const next = { ...lib, documents: lib.documents.map((d) => d.id === lib.activeId ? { ...d, data: coverData, updatedAt: Date.now() } : d) };
+      saveToLocalStorage(COVER_LIBRARY_KEY, next);
+      return next;
+    });
+  }, [coverData]);
 
   // Auto-save effect for ID Card
   useEffect(() => {
@@ -191,7 +208,81 @@ export default function App() {
   // CV Handlers
   const handleCvChange = (updated: CVData) => {
     setIsSaved(false);
+    const h = historyRef.current;
+    if (!h.applying && Date.now() - h.lastPush > 800) {
+      h.past = [...h.past.slice(-49), cvData];
+      h.future = [];
+      h.lastPush = Date.now();
+      setHistoryTick((n) => n + 1);
+    }
     setCvData(updated);
+  };
+  const undoCV = () => {
+    const h = historyRef.current;
+    const prev = h.past[h.past.length - 1];
+    if (!prev) return;
+    h.past = h.past.slice(0, -1); h.future = [cvData, ...h.future];
+    h.applying = true; setCvData(prev); h.applying = false; setHistoryTick((n) => n + 1);
+  };
+  const redoCV = () => {
+    const h = historyRef.current;
+    const next = h.future[0];
+    if (!next) return;
+    h.future = h.future.slice(1); h.past = [...h.past, cvData];
+    h.applying = true; setCvData(next); h.applying = false; setHistoryTick((n) => n + 1);
+  };
+  const switchCV = (id: string) => {
+    const doc = cvLibrary.documents.find((d) => d.id === id);
+    if (!doc) return;
+    historyRef.current = { past: [], future: [], lastPush: 0, applying: false };
+    setCvLibrary((lib) => ({ ...lib, activeId: id }));
+    setCvData(doc.data);
+    setActiveTab('cv-builder'); setMobileViewMode('editor');
+  };
+  const newCV = () => {
+    const doc = { id: uid('cv'), name: lang === 'bn' ? 'নতুন সিভি' : 'Untitled CV', updatedAt: Date.now(), data: blankCVData() };
+    setCvLibrary((lib) => ({ activeId: doc.id, documents: [...lib.documents, doc] }));
+    historyRef.current = { past: [], future: [], lastPush: 0, applying: false };
+    setCvData(doc.data); setActiveTab('cv-builder'); setMobileViewMode('editor');
+  };
+  const switchCover = (id: string) => {
+    const doc = coverLibrary.documents.find((d) => d.id === id);
+    if (!doc) return;
+    setCoverLibrary((lib) => ({ ...lib, activeId: id }));
+    setCoverData(doc.data);
+    setActiveTab('cover-letter');
+  };
+  const newCover = () => {
+    const doc = { id: uid('cover'), name: lang === 'bn' ? 'নতুন কভার লেটার' : 'Cover Letter', updatedAt: Date.now(), data: defaultCoverLetter(cvData) };
+    setCoverLibrary((lib) => ({ activeId: doc.id, documents: [...lib.documents, doc] }));
+    setCoverData(doc.data); setActiveTab('cover-letter');
+  };
+  const exportBackup = () => {
+    downloadTextFile('resumegenie-backup.json', serializeBackup(cvLibrary, coverLibrary));
+    showToast(lang === 'bn' ? 'ব্যাকআপ ডাউনলোড হয়েছে ✓' : 'Backup downloaded ✓');
+  };
+  const importBackup = async (file: File) => {
+    try {
+      const parsed = parseImport(await file.text());
+      if (parsed.cv) {
+        setCvLibrary(parsed.cv);
+        setCvData((parsed.cv.documents.find((d) => d.id === parsed.cv!.activeId) || parsed.cv.documents[0]).data);
+      }
+      if (parsed.cover) {
+        setCoverLibrary(parsed.cover);
+        setCoverData((parsed.cover.documents.find((d) => d.id === parsed.cover!.activeId) || parsed.cover.documents[0]).data);
+      }
+      showToast(lang === 'bn' ? 'ইমপোর্ট হয়েছে ✓' : 'Import successful ✓');
+    } catch {
+      showToast(lang === 'bn' ? 'ফাইলটি পড়া যায়নি — সঠিক ব্যাকআপ ফাইল দিন' : 'Could not read that file — choose a valid backup');
+    }
+  };
+  const moveSection = (index: number, dir: -1 | 1) => {
+    const order = [...(cvData.activeSectionsOrder || [])];
+    const j = index + dir;
+    if (j < 0 || j >= order.length) return;
+    [order[index], order[j]] = [order[j], order[index]];
+    handleCvChange({ ...cvData, activeSectionsOrder: order });
   };
 
   const handleSelectTemplate = (template: CVTemplate) => {
@@ -315,6 +406,8 @@ export default function App() {
       triggerPrint(`${cvData.profile.fullName || 'Resume'}_CV`, 'portrait');
     } else if (activeTab === 'id-creator') {
       triggerPrint(`${studentIdData.studentName || 'Student'}_ID_Card`, studentIdData.layout === 'vertical' ? 'portrait' : 'landscape');
+    } else if (activeTab === 'cover-letter') {
+      triggerPrint(`${coverData.senderName || 'Cover'}_Cover_Letter`, 'portrait');
     } else if (activeTab === 'certificate-maker') {
       triggerPrint(`${certificateData.recipientName || 'Certificate'}_Certificate`, 'landscape');
     } else {
@@ -330,6 +423,14 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 350));
     }
     const { downloadElementAsPDF } = await import('./utils/exportUtils');
+    if (activeTab === 'cover-letter') {
+      const el = document.getElementById('cover-letter-node');
+      if (el) {
+        const ok = await downloadElementAsPDF(el, `${coverData.senderName || 'Cover'}_Cover_Letter`, { orientation: 'portrait', format: 'a4', pixelRatio: 2.5 });
+        showToast(ok ? (lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓') : (lang === 'bn' ? 'PDF তৈরি হয়নি — আবার চেষ্টা করুন' : 'PDF failed — please try again'));
+        return;
+      }
+    }
     if (activeTab === 'certificate-maker') {
       const el = document.getElementById('certificate-print-node');
       if (el) {
@@ -439,11 +540,44 @@ export default function App() {
           </div>
         )}
 
+        {activeTab === 'dashboard' && (
+          <Dashboard lang={lang}
+            cvDocs={cvLibrary.documents} activeCvId={cvLibrary.activeId}
+            coverDocs={coverLibrary.documents} activeCoverId={coverLibrary.activeId}
+            onOpenCV={switchCV} onNewCV={newCV}
+            onDuplicateCV={(id) => setCvLibrary((lib) => ({ ...lib, documents: duplicateDocument(lib.documents, id, 'cv') }))}
+            onDeleteCV={(id) => setCvLibrary((lib) => ({ ...lib, documents: removeDocument(lib.documents, id) }))}
+            onRenameCV={(id, name) => setCvLibrary((lib) => ({ ...lib, documents: renameDocument(lib.documents, id, name) }))}
+            onOpenCover={switchCover} onNewCover={newCover}
+            onDuplicateCover={(id) => setCoverLibrary((lib) => ({ ...lib, documents: duplicateDocument(lib.documents, id, 'cover') }))}
+            onDeleteCover={(id) => setCoverLibrary((lib) => ({ ...lib, documents: removeDocument(lib.documents, id) }))}
+            onRenameCover={(id, name) => setCoverLibrary((lib) => ({ ...lib, documents: renameDocument(lib.documents, id, name) }))}
+            onExportBackup={exportBackup} onImportFile={importBackup}
+            onGoTab={(tab) => { setActiveTab(tab); setMobileViewMode('editor'); }} />
+        )}
+
+        {activeTab === 'cover-letter' && (<Suspense fallback={<TabSkeleton />}>
+          <CoverLetterBuilder data={coverData} lang={lang} onChange={setCoverData} showToast={showToast}
+            onSyncFromCV={() => setCoverData((prev) => ({ ...prev, senderName: cvData.profile.fullName, senderTitle: cvData.profile.jobTitle, email: cvData.profile.email, phone: cvData.profile.phone, location: cvData.profile.location, primaryColor: cvData.primaryColor }))} />
+        </Suspense>)}
+
         {/* 1. CV BUILDER TAB */}
         {activeTab === 'cv-builder' && (
           <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
             {/* Editor Column */}
             <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
+              <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
+                <button onClick={undoCV} disabled={historyRef.current.past.length === 0} aria-label={lang === 'bn' ? 'আগের অবস্থা' : 'Undo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Undo2 className="w-4 h-4" />{lang === 'bn' ? 'আগে' : 'Undo'}</button>
+                <button onClick={redoCV} disabled={historyRef.current.future.length === 0} aria-label={lang === 'bn' ? 'পরের অবস্থা' : 'Redo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Redo2 className="w-4 h-4" />{lang === 'bn' ? 'পরে' : 'Redo'}</button>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{lang === 'bn' ? 'সেকশনের ক্রম:' : 'Section order:'}</span>
+                {(cvData.activeSectionsOrder || []).map((sec, i) => (
+                  <span key={sec} className="rg-chip inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-bold capitalize">
+                    {sec}
+                    <button onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label={`${sec} ${lang === 'bn' ? 'উপরে' : 'move up'}`} className="p-1 disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
+                    <button onClick={() => moveSection(i, 1)} disabled={i === (cvData.activeSectionsOrder.length - 1)} aria-label={`${sec} ${lang === 'bn' ? 'নিচে' : 'move down'}`} className="p-1 disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
+                  </span>
+                ))}
+              </div>
               <ATSChecker data={cvData} lang={lang} />
               <CVEditor
                 data={cvData}

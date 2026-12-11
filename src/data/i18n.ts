@@ -4,7 +4,9 @@ export interface TranslationDictionary {
   appName: string;
   tagline: string;
   tabs: {
+    dashboard: string;
     cvBuilder: string;
+    coverLetter: string;
     idCreator: string;
     skillBadges: string;
     certificateMaker: string;
@@ -186,7 +188,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     appName: 'ResumeGenie & ID Creator',
     tagline: 'Professional ATS-friendly CVs, Student ID Cards & Verified Skill Showcase',
     tabs: {
-      cvBuilder: 'CV / Resume Builder',
+      dashboard: 'My Documents',
+      cvBuilder: 'CV Builder',
+      coverLetter: 'Cover Letter',
       idCreator: 'Student ID Generator',
       skillBadges: 'Verified Skill Badges',
       certificateMaker: 'Custom Certificate',
@@ -366,7 +370,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     appName: 'রিজিউমিজিনি ও আইডি মেকার',
     tagline: 'পেশাদার এটিএস-বান্ধব সিভি, স্টুডেন্ট আইডি কার্ড এবং ভেরিফাইড স্কিল শোকেস',
     tabs: {
-      cvBuilder: 'সিভি / রিজিউম মেকার',
+      dashboard: 'আমার ডকুমেন্ট',
+      cvBuilder: 'সিভি মেকার',
+      coverLetter: 'কভার লেটার',
       idCreator: 'স্টুডেন্ট আইডি কার্ড',
       skillBadges: 'ভেরিফাইড স্কিল ব্যাজ',
       certificateMaker: 'সার্টিফিকেট জেনারেটর',

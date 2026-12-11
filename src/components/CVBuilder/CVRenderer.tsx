@@ -653,6 +653,25 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
     );
   };
 
+  // v4: honour the user's section order (previously stored but ignored)
+  const sectionRenderers: Record<string, (timeline?: boolean, pills?: boolean) => React.ReactNode> = {
+    experience: (tl) => renderExperience(!!tl),
+    education: (tl) => renderEducation(!!tl),
+    skills: (_tl, pills) => renderSkills(!!pills),
+    projects: () => renderProjects(),
+    certifications: () => renderCertifications(),
+    awards: () => renderAwards(),
+    languages: () => renderLanguages(),
+  };
+  const ALL_SECTIONS = ['experience', 'education', 'skills', 'projects', 'certifications', 'awards', 'languages'];
+  const orderedSections = (preferred?: string[]) => {
+    const base = preferred || ALL_SECTIONS;
+    const userOrder = (data.activeSectionsOrder || []).filter((k) => base.includes(k));
+    return [...userOrder, ...base.filter((k) => !userOrder.includes(k))];
+  };
+  const renderOrdered = (opts?: { timeline?: boolean; pills?: boolean; only?: string[] }) =>
+    orderedSections(opts?.only).map((k) => <React.Fragment key={k}>{sectionRenderers[k](opts?.timeline, opts?.pills)}</React.Fragment>);
+
   // Dispatch layout view
   const renderBodyContent = () => {
     // 1. Two Column Left Layout
@@ -661,10 +680,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         <div className="flex gap-6">
           {/* Left Column (35%) */}
           <div className="w-[34%] shrink-0 space-y-4 pr-5 border-r border-slate-200">
-            {renderSkills(true)}
-            {renderCertifications()}
-            {renderLanguages()}
-            {renderAwards()}
+            {renderOrdered({ pills: true, only: ['skills', 'certifications', 'languages', 'awards'] })}
           </div>
           {/* Right Column (65%) */}
           <div className="flex-1 space-y-4">
@@ -674,9 +690,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
               </div>
             )}
-            {renderExperience()}
-            {renderEducation()}
-            {renderProjects()}
+            {renderOrdered({ only: ['experience', 'education', 'projects'] })}
             {renderCustomSections()}
           </div>
         </div>
@@ -695,17 +709,12 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
               </div>
             )}
-            {renderExperience()}
-            {renderEducation()}
-            {renderProjects()}
+            {renderOrdered({ only: ['experience', 'education', 'projects'] })}
             {renderCustomSections()}
           </div>
           {/* Right Column (35%) */}
           <div className="w-[34%] shrink-0 space-y-4 pl-5 border-l border-slate-200">
-            {renderSkills(true)}
-            {renderCertifications()}
-            {renderLanguages()}
-            {renderAwards()}
+            {renderOrdered({ pills: true, only: ['skills', 'certifications', 'languages', 'awards'] })}
           </div>
         </div>
       );
@@ -721,13 +730,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
             </div>
           )}
-          {renderExperience(true)}
-          {renderEducation(true)}
-          {renderSkills(true)}
-          {renderProjects()}
-          {renderCertifications()}
-          {renderAwards()}
-          {renderLanguages()}
+          {renderOrdered({ timeline: true, pills: true })}
           {renderCustomSections()}
         </div>
       );
@@ -799,13 +802,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               <p className="text-xs text-slate-800 leading-relaxed font-serif">{data.summary}</p>
             </div>
           )}
-          {renderEducation()}
-          {renderExperience()}
-          {renderSkills()}
-          {renderProjects()}
-          {renderCertifications()}
-          {renderAwards()}
-          {renderLanguages()}
+          {renderOrdered()}
           {renderCustomSections()}
         </div>
       );
@@ -821,13 +818,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               <p className="text-slate-700 leading-relaxed">{data.summary}</p>
             </div>
           )}
-          {renderSkills(true)}
-          {renderExperience()}
-          {renderEducation()}
-          {renderProjects()}
-          {renderCertifications()}
-          {renderAwards()}
-          {renderLanguages()}
+          {renderOrdered({ pills: true })}
           {renderCustomSections()}
         </div>
       );
@@ -842,13 +833,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
             <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
           </div>
         )}
-        {renderExperience()}
-        {renderEducation()}
-        {renderSkills()}
-        {renderProjects()}
-        {renderCertifications()}
-        {renderAwards()}
-        {renderLanguages()}
+        {renderOrdered()}
         {renderCustomSections()}
       </div>
     );

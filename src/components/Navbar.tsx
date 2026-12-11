@@ -3,7 +3,9 @@ import {
   FileText, 
   CreditCard, 
   Award, 
-  ScrollText, 
+  ScrollText,
+  LayoutDashboard,
+  Mail,
   Globe, 
   ShieldCheck, 
   Printer, 
@@ -68,7 +70,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const tabs: { id: AppTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'dashboard', label: t.tabs.dashboard, icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'cv-builder', label: t.tabs.cvBuilder, icon: <FileText className="w-4 h-4" /> },
+    { id: 'cover-letter', label: t.tabs.coverLetter, icon: <Mail className="w-4 h-4" /> },
     { id: 'id-creator', label: t.tabs.idCreator, icon: <CreditCard className="w-4 h-4" /> },
     { id: 'skill-badges', label: t.tabs.skillBadges, icon: <Award className="w-4 h-4" /> },
     { id: 'certificate-maker', label: t.tabs.certificateMaker, icon: <ScrollText className="w-4 h-4" /> },
@@ -76,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="no-print rg-nav sticky top-0 z-40 w-full transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo & Name */}
@@ -88,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-2">
                 <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="rg-gradient-text">Genie</span></span>
                 <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                  v3.0 😎
+                  v4.0 😎
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">

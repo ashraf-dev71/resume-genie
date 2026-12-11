@@ -300,3 +300,8 @@ button{transition:transform .18s var(--rg-ease),background-color .2s,border-colo
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(99,102,241,.55),rgba(168,85,247,.55));border-radius:9999px}
 :focus-visible{outline:2px solid #a855f7;outline-offset:2px}
 @media print{body{background:#fff!important}.rg-hero,.rg-nav{display:none!important}}
+
+/* v4 shared form control */
+.rg-input{border-radius:.9rem;border:1px solid rgb(148 163 184/.35);background:rgb(255 255 255/.75);color:#0f172a;outline:none;transition:border-color .15s,box-shadow .15s}
+.dark .rg-input{background:rgb(15 23 42/.55);color:#f1f5f9}
+.rg-input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgb(99 102 241/.25)}

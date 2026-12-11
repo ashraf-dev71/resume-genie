@@ -1,4 +1,4 @@
-# ResumeGenie & ID Creator
+# ResumeGenie v4 — CV, Cover Letter, ID Card & Certificate Maker
 
 ResumeGenie & ID Creator is a client-side React application for creating
 professional CVs, student or employee ID cards, certificates, and skill-badge
@@ -9,7 +9,17 @@ backend service.
 The interface supports English and Bengali, works on desktop and mobile
 screens, and stores working data locally in the browser.
 
-## Highlights
+## Highlights (v4 rebuild)
+
+- **My Documents dashboard**: Keep many CVs and cover letters, duplicate,
+  rename, delete, and switch between them. Old single-CV data migrates
+  automatically.
+- **Backup / restore**: Download all documents as one JSON backup and import
+  it on another device. Single-CV JSON import is also supported.
+- **Cover Letter Builder**: Three styles, colour picker, sync sender details
+  from your CV, A4 PDF/print export.
+- **Undo/redo + section reorder**: CV edits can be undone; section order is
+  user-controlled and honoured by the renderer.
 
 - **CV Builder**: Edit structured personal, education, experience, skills,
    projects, references, and other resume sections with a live preview.

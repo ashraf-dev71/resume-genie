@@ -1,5 +1,5 @@
 export type Language = 'en' | 'bn';
-export type AppTab = 'cv-builder' | 'id-creator' | 'skill-badges' | 'certificate-maker';
+export type AppTab = 'dashboard' | 'cv-builder' | 'cover-letter' | 'id-creator' | 'skill-badges' | 'certificate-maker';
 export type ThemeMode = 'light' | 'dark';
 
 export type TemplateCategory = 'corporate' | 'creative' | 'it' | 'academic';
