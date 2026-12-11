@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import { CVData } from '../../types';
 import { TRANSLATIONS } from '../../data/i18n';
-import { CV_TEMPLATES, resolveTemplate } from '../../data/templates';
+import { resolveTemplate } from '../../data/templates';
+import { personalDetailRows } from '../../lib/bangladesh';
 
 interface CVRendererProps {
   data: CVData;
@@ -25,7 +26,8 @@ interface CVRendererProps {
 
 export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
   const currentTemplate = resolveTemplate(data.selectedTemplateId);
-  const t = TRANSLATIONS.en;
+  const outLang = data.outputLanguage === 'bn' ? 'bn' : 'en';
+  const t = TRANSLATIONS[outLang];
 
   // Font family mapping
   const getFontFamilyClass = () => {
@@ -135,13 +137,13 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               className="text-2xl font-bold tracking-tight leading-tight"
               style={{ color: primaryColor }}
             >
-              {data.profile.fullName || 'Your Full Name'}
+              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
             </h1>
             <p 
               className="text-sm font-semibold mt-0.5"
               style={{ color: secondaryColor }}
             >
-              {data.profile.jobTitle || 'Professional Job Title'}
+              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
             </p>
 
             {/* Contact details row */}
@@ -236,10 +238,10 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         <div className="flex items-center justify-between gap-6">
           <div className="flex-1">
             <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-xs">
-              {data.profile.fullName || 'Your Full Name'}
+              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
             </h1>
             <p className="text-sm font-medium text-white/90 mt-1 tracking-wide">
-              {data.profile.jobTitle || 'Professional Job Title'}
+              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs text-white/90">
@@ -291,10 +293,10 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         <div className="flex items-baseline justify-between">
           <div>
             <h1 className="text-xl font-black uppercase tracking-tight text-slate-900">
-              {data.profile.fullName || 'Your Full Name'}
+              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
             </h1>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mt-0.5">
-              {data.profile.jobTitle || 'Professional Job Title'}
+              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
             </p>
           </div>
           <div className="text-right text-[11px] text-slate-600 space-y-0.5">
@@ -410,11 +412,11 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <div className="flex items-start justify-between text-xs">
                   <div>
                     <h4 className="font-bold text-slate-900">
-                      {edu.degree} {edu.field && `in ${edu.field}`}
+                      {edu.degree}{(edu.group || edu.field) && ` — ${edu.group || edu.field}`}
                     </h4>
                     <p className="font-medium text-slate-700">
                       {edu.institution}
-                      {edu.location && <span className="text-slate-500 font-normal"> • {edu.location}</span>}
+                      {(edu.board || edu.location) && <span className="text-slate-500 font-normal"> • {edu.board || edu.location}</span>}
                     </p>
                     {edu.grade && (
                       <p className="text-[11px] font-semibold text-slate-600 mt-0.5">
@@ -443,11 +445,11 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <div className="flex items-start justify-between text-xs">
                   <div>
                     <h4 className="font-bold text-slate-900">
-                      {edu.degree} {edu.field && `in ${edu.field}`}
+                      {edu.degree}{(edu.group || edu.field) && ` — ${edu.group || edu.field}`}
                     </h4>
                     <p className="font-medium text-slate-700">
                       {edu.institution}
-                      {edu.location && <span className="text-slate-500 font-normal"> • {edu.location}</span>}
+                      {(edu.board || edu.location) && <span className="text-slate-500 font-normal"> • {edu.board || edu.location}</span>}
                     </p>
                     {edu.grade && (
                       <p className="text-[11px] font-semibold text-slate-600 mt-0.5">
@@ -621,6 +623,71 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
     );
   };
 
+  // Bangladesh personal details (optional, filled fields only)
+  const renderPersonal = () => {
+    const rows = personalDetailRows(data, outLang);
+    if (!rows.length) return null;
+    return (
+      <div className="page-break-avoid mb-4">
+        <SectionHeader title={t.cvHeadings.personalDetails} icon={<FileCheck className="w-3.5 h-3.5" />} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
+          {rows.map((r) => (
+            <div key={r.label} className="flex gap-2">
+              <span className="font-bold text-slate-900 shrink-0">{r.label}:</span>
+              <span className="text-slate-700">{r.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderReferences = () => {
+    const refs = (data.references || []).filter((r) => r.name?.trim());
+    if (!refs.length) return null;
+    return (
+      <div className="page-break-avoid mb-4">
+        <SectionHeader title={t.cvHeadings.references} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {refs.map((r) => (
+            <div key={r.id}>
+              <p className="font-bold text-slate-900">{r.name}</p>
+              {(r.designation || r.organization) && (
+                <p className="text-slate-700">{[r.designation, r.organization].filter(Boolean).join(', ')}</p>
+              )}
+              {r.phone && <p className="text-slate-600">{outLang === 'bn' ? 'মোবাইল' : 'Mobile'}: {r.phone}</p>}
+              {r.email && <p className="text-slate-600">{outLang === 'bn' ? 'ইমেইল' : 'Email'}: {r.email}</p>}
+              {r.relation && <p className="text-slate-500">{outLang === 'bn' ? 'সম্পর্ক' : 'Relation'}: {r.relation}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderDeclaration = () => {
+    if (!data.showDeclaration) return null;
+    return (
+      <div className="page-break-avoid mt-5 pt-3 border-t border-slate-200 text-xs text-slate-700">
+        <SectionHeader title={t.cvHeadings.declaration} />
+        <p className="leading-relaxed">
+          {outLang === 'bn'
+            ? 'আমি ঘোষণা করছি যে, উপরে দেওয়া সব তথ্য আমার জানামতে সঠিক ও সত্য।'
+            : 'I hereby declare that all the information given above is correct and true to the best of my knowledge.'}
+        </p>
+        <div className="mt-8 flex items-end justify-between">
+          <span className="text-slate-500">{outLang === 'bn' ? 'তারিখ: ……………………' : 'Date: ……………………'}</span>
+          <span className="text-center">
+            <span className="block border-t border-slate-400 pt-1 px-6 font-semibold text-slate-900">
+              {data.profile.fullName || (outLang === 'bn' ? 'স্বাক্ষর' : 'Signature')}
+            </span>
+            <span className="text-[10px] text-slate-500">{outLang === 'bn' ? 'স্বাক্ষর' : 'Signature'}</span>
+          </span>
+        </div>
+      </div>
+    );
+  };
+
   // Custom Sections
   const renderCustomSections = () => {
     if (!data.customSections || data.customSections.length === 0) return null;
@@ -662,8 +729,10 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
     certifications: () => renderCertifications(),
     awards: () => renderAwards(),
     languages: () => renderLanguages(),
+    personal: () => renderPersonal(),
+    references: () => renderReferences(),
   };
-  const ALL_SECTIONS = ['experience', 'education', 'skills', 'projects', 'certifications', 'awards', 'languages'];
+  const ALL_SECTIONS = ['experience', 'education', 'skills', 'projects', 'certifications', 'awards', 'languages', 'personal', 'references'];
   const orderedSections = (preferred?: string[]) => {
     const base = preferred || ALL_SECTIONS;
     const userOrder = (data.activeSectionsOrder || []).filter((k) => base.includes(k));
@@ -690,7 +759,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
               </div>
             )}
-            {renderOrdered({ only: ['experience', 'education', 'projects'] })}
+            {renderOrdered({ only: ['experience', 'education', 'projects', 'personal', 'references'] })}
             {renderCustomSections()}
           </div>
         </div>
@@ -709,7 +778,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
                 <p className="text-xs text-slate-700 leading-relaxed">{data.summary}</p>
               </div>
             )}
-            {renderOrdered({ only: ['experience', 'education', 'projects'] })}
+            {renderOrdered({ only: ['experience', 'education', 'projects', 'personal', 'references'] })}
             {renderCustomSections()}
           </div>
           {/* Right Column (35%) */}
@@ -786,6 +855,12 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
             </div>
           )}
 
+          {personalDetailRows(data, outLang).length > 0 && (
+            <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 shadow-2xs">{renderPersonal()}</div>
+          )}
+          {(data.references || []).some((r) => r.name?.trim()) && (
+            <div className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 shadow-2xs">{renderReferences()}</div>
+          )}
           {renderAwards()}
           {renderCustomSections()}
         </div>
@@ -869,6 +944,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
       {layout !== 'harvard-classic' && layout !== 'modern-header' && layout !== 'compact-ats' && renderStandardHeader()}
 
       {renderBodyContent()}
+      {renderDeclaration()}
     </div>
   );
 };

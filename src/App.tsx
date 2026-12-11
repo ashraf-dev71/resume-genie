@@ -40,6 +40,7 @@ import {
 } from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
 import { parseRoute, isKnownRoute, routeForTab, pageTitle, PAGE_TITLES } from './lib/router';
+import { applyTemplate } from './data/templates';
 // Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
 const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
 const ImageCropperModal = lazy(() => import('./components/ImageCropperModal').then(m => ({ default: m.ImageCropperModal })));
@@ -309,14 +310,7 @@ export default function App() {
   };
 
   const handleSelectTemplate = (template: CVTemplate) => {
-    setCvData((prev) => ({
-      ...prev,
-      selectedTemplateId: template.id,
-      primaryColor: template.primaryColor,
-      secondaryColor: template.secondaryColor,
-      fontFamily: template.fontFamily,
-      showPhoto: template.hasPhoto,
-    }));
+    setCvData((prev) => applyTemplate(prev, template));
   };
 
   const handleSelectIdCardTemplate = (template: IDCardTemplate) => {
@@ -350,7 +344,7 @@ export default function App() {
       borderStyle: template.borderStyle,
       sealType: template.sealType,
       fontPairing: template.fontPairing,
-      description: template.description || prev.description,
+      outputLanguage: template.outputLanguage ?? prev.outputLanguage ?? 'en',
     }));
   };
 

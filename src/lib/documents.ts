@@ -68,6 +68,10 @@ export function mergeCVData(saved: Partial<CVData> | null | undefined): CVData {
     languages: arr(s.languages, INITIAL_CV_DATA.languages),
     customSections: arr(s.customSections, INITIAL_CV_DATA.customSections),
     activeSectionsOrder: arr(s.activeSectionsOrder, INITIAL_CV_DATA.activeSectionsOrder),
+    personalDetails: { ...INITIAL_CV_DATA.personalDetails!, ...((s.personalDetails as object) || {}) },
+    showPersonalDetails: typeof s.showPersonalDetails === 'boolean' ? s.showPersonalDetails : false,
+    references: arr(s.references, []),
+    showDeclaration: typeof s.showDeclaration === 'boolean' ? s.showDeclaration : false,
   };
 }
 
@@ -79,6 +83,8 @@ export function blankCVData(): CVData {
     summary: '',
     experiences: [], educations: [], skillCategories: [], projects: [],
     certifications: [], awards: [], languages: [], customSections: [],
+    personalDetails: { fathersName: '', mothersName: '', dateOfBirth: '', nationality: 'Bangladeshi', religion: '', maritalStatus: '', bloodGroup: '', presentAddress: '', permanentAddress: '', district: '', division: '' },
+    showPersonalDetails: true, references: [], showDeclaration: true,
   };
 }
 

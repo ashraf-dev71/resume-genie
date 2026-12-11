@@ -2,7 +2,7 @@ export type Language = 'en' | 'bn';
 export type AppTab = 'dashboard' | 'cv-builder' | 'cover-letter' | 'id-creator' | 'skill-badges' | 'certificate-maker';
 export type ThemeMode = 'light' | 'dark';
 
-export type TemplateCategory = 'simple' | 'professional' | 'creative' | 'student' | 'academic';
+export type TemplateCategory = 'bangladesh' | 'simple' | 'professional' | 'creative' | 'student' | 'academic';
 
 export type CVLayoutType = 
   | 'single'
@@ -33,6 +33,11 @@ export interface CVTemplate {
   bestForBn?: string;
   recommended?: boolean;
   borderStyle?: 'none' | 'thin' | 'accent-top' | 'frame';
+  /** Bangladesh-first template: show personal details + photo by default. */
+  bangladesh?: boolean;
+  /** CV heading language this template selects (e.g. Bangla CV). */
+  outputLanguage?: Language;
+  showPersonalDetails?: boolean;
 }
 
 export interface ExperienceItem {
@@ -51,6 +56,10 @@ export interface EducationItem {
   institution: string;
   degree: string;
   field: string;
+  /** BD: education board / university authority, e.g. Dhaka Education Board */
+  board?: string;
+  /** BD: group — Science / Business Studies / Humanities */
+  group?: string;
   location: string;
   startDate: string;
   endDate: string;
@@ -125,6 +134,33 @@ export interface CVProfile {
   photoShape: 'circle' | 'rounded' | 'square';
 }
 
+/** Bangladesh-style personal details — every field optional.
+ * NID is deliberately NOT collected: modern guidance is to give it only
+ * on verified employer forms, never on a widely-sent CV. */
+export interface CVPersonalDetails {
+  fathersName: string;
+  mothersName: string;
+  dateOfBirth: string;
+  nationality: string;
+  religion: string;
+  maritalStatus: string;
+  bloodGroup: string;
+  presentAddress: string;
+  permanentAddress: string;
+  district: string;
+  division: string;
+}
+
+export interface ReferenceItem {
+  id: string;
+  name: string;
+  designation: string;
+  organization: string;
+  phone: string;
+  email: string;
+  relation: string;
+}
+
 export interface CVData {
   profile: CVProfile;
   summary: string;
@@ -144,6 +180,10 @@ export interface CVData {
   awards: AwardItem[];
   languages: LanguageItem[];
   customSections: CustomSection[];
+  personalDetails?: CVPersonalDetails;
+  showPersonalDetails?: boolean;
+  references?: ReferenceItem[];
+  showDeclaration?: boolean;
 }
 
 // Student ID Card Types
@@ -168,7 +208,7 @@ export type IDCardDesignType =
 export interface IDCardTemplate {
   id: string;
   name: string;
-  category: 'school' | 'university' | 'employee' | 'event' | 'medical' | 'modern';
+  category: 'bangladesh' | 'school' | 'university' | 'employee' | 'event' | 'medical' | 'modern';
   layout: IDCardLayout;
   designType?: IDCardDesignType;
   primaryColor: string;
@@ -183,6 +223,7 @@ export interface IDCardTemplate {
   bestForEn?: string;
   bestForBn?: string;
   recommended?: boolean;
+  bangladesh?: boolean;
 }
 
 export interface StudentIDData {
@@ -214,6 +255,18 @@ export interface StudentIDData {
   headerStyle?: 'gradient' | 'curved' | 'slanted' | 'minimal' | 'badge-top' | 'split-vertical' | 'frame' | 'cyber' | 'shield';
   bgPattern?: 'dots' | 'grid' | 'waves' | 'hex' | 'circuit' | 'stripes' | 'none';
   accentColor?: string;
+  // Bangladesh fields (optional; old saved cards load without them)
+  instituteNameBn?: string;
+  className?: string;
+  section?: string;
+  shift?: string;
+  roll?: string;
+  session?: string;
+  group?: string;
+  guardianName?: string;
+  guardianPhone?: string;
+  designation?: string;
+  joiningDate?: string;
 }
 
 // Skill Badge Types
@@ -275,7 +328,7 @@ export type CertificateFontPairing =
 export interface CertificateTemplate {
   id: string;
   name: string;
-  category: 'academic' | 'course' | 'appreciation' | 'participation' | 'employee' | 'sports';
+  category: 'bangladesh' | 'academic' | 'course' | 'appreciation' | 'participation' | 'employee' | 'sports';
   layoutType?: CertificateLayoutType;
   borderStyle: CertificateBorderStyle;
   primaryColor: string;
@@ -291,6 +344,8 @@ export interface CertificateTemplate {
   bestForEn?: string;
   bestForBn?: string;
   recommended?: boolean;
+  bangladesh?: boolean;
+  outputLanguage?: Language;
 }
 
 export interface CertificateData {
@@ -323,6 +378,12 @@ export interface CertificateData {
   primaryColor?: string;
   secondaryColor?: string;
   backgroundColor?: string;
+  // Bangladesh fields (optional; old saved certificates load without them)
+  recipientClass?: string;
+  roll?: string;
+  session?: string;
+  position?: string;
+  outputLanguage?: Language;
 }
 
 export type { RoleSuggestion } from './data/suggestions';

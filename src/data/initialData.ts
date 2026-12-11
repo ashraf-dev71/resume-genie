@@ -14,14 +14,14 @@ export const INITIAL_CV_DATA: CVData = {
     photoShape: 'circle',
   },
   summary: 'Results-driven Senior Full Stack Engineer with 5+ years of experience architecting distributed cloud systems and high-throughput web applications with TypeScript, React, and Node.js. Successfully scaled platforms to 2M+ active users and reduced API latency by 35%. Passionate about clean architecture, CI/CD automation, and mentoring junior engineers.',
-  selectedTemplateId: 'clean-professional',
+  selectedTemplateId: 'bdjobs-professional',
   primaryColor: '#0f172a',
   secondaryColor: '#3b82f6',
   fontFamily: 'sans',
   fontSize: 'normal',
   outputLanguage: 'en',
   showPhoto: true,
-  activeSectionsOrder: ['experience', 'education', 'skills', 'projects', 'certifications', 'awards', 'languages'],
+  activeSectionsOrder: ['experience', 'education', 'skills', 'projects', 'certifications', 'awards', 'languages', 'personal', 'references'],
   experiences: [
     {
       id: 'exp-1',
@@ -142,7 +142,18 @@ export const INITIAL_CV_DATA: CVData = {
     { id: 'lang-1', language: 'Bengali (বাংলা)', proficiency: 'Native' },
     { id: 'lang-2', language: 'English', proficiency: 'Fluent (Professional Proficiency)' }
   ],
-  customSections: []
+  customSections: [],
+  personalDetails: {
+    fathersName: 'Md. Abdul Karim', mothersName: 'Fatema Begum', dateOfBirth: '15 March 1998',
+    nationality: 'Bangladeshi', religion: '', maritalStatus: 'Single', bloodGroup: 'B+',
+    presentAddress: 'Mirpur-10, Dhaka-1216', permanentAddress: 'Village: Charpara, Cumilla',
+    district: 'Dhaka', division: 'Dhaka',
+  },
+  showPersonalDetails: true,
+  references: [
+    { id: 'ref-1', name: 'Prof. Dr. Mahbubur Rahman', designation: 'Professor', organization: 'University of Dhaka', phone: '+880 1711-000000', email: '', relation: 'Academic' },
+  ],
+  showDeclaration: true,
 };
 
 export const INITIAL_STUDENT_ID_DATA: StudentIDData = {
@@ -169,6 +180,9 @@ export const INITIAL_STUDENT_ID_DATA: StudentIDData = {
   theme: 'university-blue',
   primaryColor: '#1e3a8a',
   secondaryColor: '#0284c7',
+  instituteNameBn: 'ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়',
+  className: '', section: '', shift: '', roll: '', session: '2025-26', group: '',
+  guardianName: '', guardianPhone: '+880 1819-876543', designation: '', joiningDate: '',
 };
 
 export const INITIAL_SKILL_BADGES: SkillBadge[] = [
@@ -223,16 +237,18 @@ export const INITIAL_CERTIFICATE_DATA: CertificateData = {
   recipientName: 'Sadia Jahan Mim',
   title: 'Certificate of Excellence',
   courseOrEvent: 'Advanced Full Stack Web Development & Cloud Deployment',
-  organizationName: 'Open Tech Innovation Guild',
+  organizationName: 'Mirpur Govt. High School, Dhaka',
+  organization: 'Mirpur Govt. High School, Dhaka',
   organizationLogoUrl: '',
-  description: 'In recognition of outstanding dedication, technical proficiency, and exemplary completion of the intensive 12-week workshop program.',
+  description: 'This is to certify that the above student has secured First Position in the Annual Examination and is congratulated for outstanding academic achievement.',
   issueDate: 'September 2026',
   signatory1Name: 'Prof. Mahbubur Rahman, Ph.D.',
-  signatory1Title: 'Director of Academic Affairs',
+  signatory1Title: 'Principal (with seal)',
   signatory1SignatureUrl: '',
   signatory2Name: 'Farhana Akhter',
-  signatory2Title: 'Lead Program Coordinator',
+  signatory2Title: 'Class Teacher',
   signatory2SignatureUrl: '',
   sealStyle: 'gold',
   themeColor: '#1e3a8a',
+  recipientClass: 'Class 10', roll: 'Roll 05', session: 'Session 2025-26', position: 'First Position', outputLanguage: 'en',
 };

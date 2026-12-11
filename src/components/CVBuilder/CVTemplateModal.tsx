@@ -13,7 +13,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { CVTemplate, TemplateCategory, Language, CVData } from '../../types';
-import { CV_TEMPLATES, CATEGORY_LABELS, resolveTemplate } from '../../data/templates';
+import { CV_TEMPLATES, CATEGORY_LABELS, resolveTemplate, applyTemplate } from '../../data/templates';
 import { TRANSLATIONS } from '../../data/i18n';
 import { CVRenderer } from './CVRenderer';
 
@@ -298,14 +298,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
   const renderInteractivePreviewModal = () => {
     if (!previewTemplate) return null;
 
-    const previewCvData: CVData = currentCvData ? {
-      ...currentCvData,
-      selectedTemplateId: previewTemplate.id,
-      primaryColor: previewTemplate.primaryColor,
-      secondaryColor: previewTemplate.secondaryColor,
-      fontFamily: previewTemplate.fontFamily,
-      showPhoto: previewTemplate.hasPhoto,
-    } : {
+    const previewCvData: CVData = currentCvData ? applyTemplate(currentCvData, previewTemplate) : {
       ...CV_TEMPLATES[0] as any,
       selectedTemplateId: previewTemplate.id,
     };

@@ -6,7 +6,7 @@ import {
 import { CVData, CVFontFamily, Language } from '../../types';
 import { CVEditor } from './CVEditor';
 import { ATSChecker } from './ATSChecker';
-import { CV_TEMPLATES } from '../../data/templates';
+import { CV_TEMPLATES, applyTemplate } from '../../data/templates';
 import {
   WIZARD_STEPS, STEP_SECTIONS, OPTIONAL_STEPS, PROFESSION_SAMPLES, SKILL_SUGGESTIONS,
   WizardStepId, stepComplete, wizardProgress, clampStep, isMostlyEmptyCV,
@@ -31,12 +31,12 @@ interface Props {
 const STORE_KEY = 'resumegenie_cv_wizard_v1';
 
 const STEP_META: Record<WizardStepId, { en: string; bn: string; guideEn: string; guideBn: string }> = {
-  profile: { en: 'Profile', bn: 'প্রোফাইল', guideEn: 'Your name, job title and contact — this goes at the very top of your CV.', guideBn: 'আপনার নাম, পদের নাম ও যোগাযোগ — এটা CV-র একদম উপরে থাকবে।' },
+  profile: { en: 'Profile', bn: 'প্রোফাইল', guideEn: 'Your name, job title, mobile (+880…) and contact. Below, optional Bangladesh personal details (father/mother name, district) for govt/bank/NGO jobs.', guideBn: 'আপনার নাম, পদের নাম, মোবাইল (+880…) ও যোগাযোগ। নিচে সরকারি/ব্যাংক/NGO চাকরির জন্য ঐচ্ছিক ব্যক্তিগত তথ্য (পিতা-মাতার নাম, জেলা) আছে।' },
   summary: { en: 'Summary', bn: 'সারসংক্ষেপ', guideEn: '2–4 lines about you. Tap a ready sample below, then edit it in your own words.', guideBn: 'আপনার সম্পর্কে ২–৪ লাইন। নিচের তৈরি নমুনায় ট্যাপ করে নিজের ভাষায় বদলে নিন।' },
   experience: { en: 'Experience', bn: 'অভিজ্ঞতা', guideEn: 'Jobs or work you have done. No job yet? Use the fresher button — projects and volunteer work count too.', guideBn: 'আপনার করা কাজ বা চাকরি। এখনো চাকরি না থাকলে ফ্রেশার বাটন ব্যবহার করুন — প্রজেক্ট ও স্বেচ্ছাসেবী কাজও চলবে।' },
-  education: { en: 'Education', bn: 'শিক্ষা', guideEn: 'Your school, college or university and the degree you completed or are studying.', guideBn: 'আপনার স্কুল, কলেজ বা বিশ্ববিদ্যালয় এবং সম্পন্ন করা বা চলমান ডিগ্রি।' },
+  education: { en: 'Education', bn: 'শিক্ষা', guideEn: 'Tap SSC/HSC/Honours to add. Write board, group and result exactly as on your certificate (GPA /5.00, CGPA /4.00), newest first.', guideBn: 'SSC/HSC/অনার্স ট্যাপ করে যোগ করুন। সার্টিফিকেট অনুযায়ী বোর্ড, বিভাগ ও ফলাফল লিখুন (GPA /5.00, CGPA /4.00), নতুনটা আগে।' },
   skills: { en: 'Skills', bn: 'দক্ষতা', guideEn: 'Tap skills to add them. Aim for 6 or more, using words from the job post.', guideBn: 'ট্যাপ করে দক্ষতা যোগ করুন। ৬টি বা তার বেশি রাখুন, চাকরির বিজ্ঞপ্তির শব্দ ব্যবহার করে।' },
-  more: { en: 'More', bn: 'আরও', guideEn: 'Optional: projects, certificates, languages and awards. Skip if you have none.', guideBn: 'ঐচ্ছিক: প্রজেক্ট, সার্টিফিকেট, ভাষা ও পুরস্কার। না থাকলে বাদ দিন।' },
+  more: { en: 'More', bn: 'আরও', guideEn: 'Optional: projects, certificates, languages and 2 references (teacher/manager, with permission). Skip if you have none.', guideBn: 'ঐচ্ছিক: প্রজেক্ট, সার্টিফিকেট, ভাষা ও ২ জন রেফারেন্স (শিক্ষক/ম্যানেজার, অনুমতি নিয়ে)। না থাকলে বাদ দিন।' },
   design: { en: 'Design & ATS', bn: 'ডিজাইন ও ATS', guideEn: 'Pick a clean recommended template, set colours and font, and check your ATS score.', guideBn: 'পরিষ্কার প্রস্তাবিত টেমপ্লেট বেছে নিন, রঙ ও ফন্ট ঠিক করুন, ATS স্কোর দেখুন।' },
   download: { en: 'Download', bn: 'ডাউনলোড', guideEn: 'Final check, then download your CV as PDF. Free, no watermark.', guideBn: 'শেষবার দেখে PDF ডাউনলোড করুন। ফ্রি, কোনো ওয়াটারমার্ক নেই।' },
 };
@@ -328,7 +328,7 @@ export const CVWizard: React.FC<Props> = ({
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
               {recommended.map((tpl) => (
                 <button key={tpl.id} type="button"
-                  onClick={() => onChange({ ...data, selectedTemplateId: tpl.id, primaryColor: tpl.primaryColor, secondaryColor: tpl.secondaryColor, fontFamily: tpl.fontFamily })}
+                  onClick={() => onChange(applyTemplate(data, tpl))}
                   aria-pressed={data.selectedTemplateId === tpl.id}
                   className={`p-3 min-h-[64px] rounded-2xl text-left border transition active:scale-95 ${
                     data.selectedTemplateId === tpl.id

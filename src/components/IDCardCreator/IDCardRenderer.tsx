@@ -1379,7 +1379,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
               <h3 className="font-bold text-xs uppercase tracking-wider">
                 {data.instituteName || 'Institution Name'}
               </h3>
-              <p className="text-[9px] text-white/80">{data.instituteSub || 'Student Identity Card'}</p>
+              <p className="text-[9px] text-white/80">{data.instituteNameBn || data.instituteSub || 'Student Identity Card'}</p>
             </div>
           </div>
           <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white uppercase tracking-wider">
@@ -1420,6 +1420,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
               <div><span className="font-medium text-slate-400">Batch:</span> <span className="font-semibold text-slate-800">{data.batch || '2023-2027'}</span></div>
               <div><span className="font-medium text-slate-400">Blood Group:</span> <span className="font-bold text-rose-600">{data.bloodGroup || 'B+'}</span></div>
               <div><span className="font-medium text-slate-400">Valid Till:</span> <span className="font-semibold text-emerald-700">{data.validity || 'Dec 2026'}</span></div>
+              {(data.className || data.roll || data.session) && (
+                <div className="font-semibold text-slate-700">{[data.className, data.section && `Section ${data.section}`, data.roll && `Roll ${data.roll}`, data.session && `Session ${data.session}`].filter(Boolean).join(' • ')}</div>
+              )}
             </div>
           </div>
 
@@ -1512,7 +1515,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
               • Must be carried at all times and produced on demand by campus authorities or examination halls.
             </p>
             <p className="text-[9px] text-indigo-800 dark:text-indigo-900 font-medium truncate">
-              • If found, return to: <span className="underline">{data.address || 'Campus Security & Registrar Office'}</span>
+              • If found, please return to / পেলে ফেরত দিন: <span className="underline">{data.address || 'Campus Security & Registrar Office'}</span>
             </p>
           </div>
         </div>
@@ -1534,6 +1537,12 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 <span className="text-[8px] font-normal text-slate-400">({data.dob || 'Valid'})</span>
               </span>
             </div>
+            {(data.guardianName || data.guardianPhone) && (
+              <div className="space-y-0.5 col-span-2 pt-0.5 border-t border-slate-200/60 flex justify-between">
+                <span className="text-slate-400 text-[9px]">Guardian{data.guardianName ? ` (${data.guardianName})` : ''}:</span>
+                <span className="font-semibold text-slate-700 font-mono text-[9.5px]">{data.guardianPhone}</span>
+              </div>
+            )}
             {data.studentPhone && (
               <div className="space-y-0.5 col-span-2 pt-0.5 border-t border-slate-200/60 flex justify-between">
                 <span className="text-slate-400 text-[9px]">Student Tel:</span>
@@ -1633,7 +1642,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           </h3>
         </div>
         <p className="text-[10px] text-white/85 font-medium tracking-wide relative z-10">
-          {data.instituteSub || 'Student Identity Card'}
+          {data.instituteNameBn || data.instituteSub || 'Student Identity Card'}
         </p>
       </div>
 

@@ -67,6 +67,9 @@ export interface TranslationDictionary {
     languages: string;
     custom: string;
     present: string;
+    personalDetails: string;
+    references: string;
+    declaration: string;
   };
   cvEditor: {
     personalDetails: string;
@@ -251,6 +254,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       languages: 'Languages',
       custom: 'Additional Information',
       present: 'Present',
+      personalDetails: 'Personal Details',
+      references: 'References',
+      declaration: 'Declaration',
     },
     cvEditor: {
       personalDetails: 'Personal & Contact Information',
@@ -433,6 +439,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       languages: 'ভাষাসমূহ',
       custom: 'অন্যান্য তথ্য',
       present: 'বর্তমান',
+      personalDetails: 'ব্যক্তিগত তথ্য',
+      references: 'রেফারেন্স',
+      declaration: 'ঘোষণা',
     },
     cvEditor: {
       personalDetails: 'ব্যক্তিগত ও যোগাযোগের বিবরণ',

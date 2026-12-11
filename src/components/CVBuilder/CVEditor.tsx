@@ -45,6 +45,7 @@ import {
   BangladeshiJobPreset, 
   BangladeshiEducationPreset 
 } from '../../data/bangladeshiData';
+import { BD_DISTRICTS, BD_DIVISIONS, BD_BLOOD_GROUPS, BD_EDUCATION_PRESETS, bdPhoneHint } from '../../lib/bangladesh';
 
 interface CVEditorProps {
   data: CVData;
@@ -78,6 +79,12 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   const toggleSection = (section: string) => {
     setOpenSection((prev) => (prev === section ? '' : section));
   };
+
+  const pd = data.personalDetails || { fathersName:'', mothersName:'', dateOfBirth:'', nationality:'Bangladeshi', religion:'', maritalStatus:'', bloodGroup:'', presentAddress:'', permanentAddress:'', district:'', division:'' };
+  const setPd = (field: string, value: string) =>
+    onChange({ ...data, personalDetails: { ...pd, [field]: value } });
+  const bdInput = 'w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white';
+  const bdLabel = 'font-semibold text-slate-700 dark:text-slate-300 block mb-1';
 
   // Photo upload handler
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -502,7 +509,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <label htmlFor="cv-fullName" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.fullName}</label>
                 <input
                   type="text"
-                  id="cv-fullName" autoComplete="name" value={data.profile.fullName}
+                  id="cv-fullName" autoComplete="name" placeholder={lang === 'bn' ? 'যেমন: মোঃ আরিফুল ইসলাম' : 'e.g. Md. Ariful Islam'} value={data.profile.fullName}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, fullName: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                 />
@@ -535,12 +542,12 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <label htmlFor="cv-phone" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.phone}</label>
                 <input
                   type="tel"
-                  id="cv-phone" autoComplete="tel" value={data.profile.phone}
+                  id="cv-phone" autoComplete="tel" placeholder="01712-345678" value={data.profile.phone}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, phone: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                  />
-                {data.profile.phone && data.profile.phone.replace(/[^0-9]/g, '').length < 7 && (
-                  <p role="alert" className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{lang === 'bn' ? 'ফোন নম্বর খুব ছোট মনে হচ্ছে — দেশের কোডসহ দিন' : 'Phone number looks short — include country code'}</p>
+                {bdPhoneHint(data.profile.phone, lang) && (
+                  <p role="alert" className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{bdPhoneHint(data.profile.phone, lang)}</p>
                 )}
               </div>
 
@@ -582,6 +589,65 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, github: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                 />
+
+            {/* Bangladesh personal details — all optional */}
+            <div className="mt-4 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-bold text-emerald-900 dark:text-emerald-200 block">🇧🇩 {lang === 'bn' ? 'ব্যক্তিগত তথ্য (বাংলাদেশি CV)' : 'Personal Details (Bangladesh CV)'}</span>
+                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                    {lang === 'bn' ? 'সরকারি/ব্যাংক/NGO চাকরিতে এগুলো চায়। সবই ঐচ্ছিক — যা দিতে চান না, খালি রাখুন। NID নম্বর CV-তে দেবেন না।' : 'Govt/bank/NGO jobs in BD ask for these. All optional — leave blank what you do not want to share. Never put your NID number on a CV.'}
+                  </span>
+                </div>
+                <button type="button" onClick={() => onChange({ ...data, showPersonalDetails: !data.showPersonalDetails })}
+                  aria-pressed={Boolean(data.showPersonalDetails)}
+                  className={`px-3 py-2 min-h-[40px] rounded-lg border font-semibold ${data.showPersonalDetails ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>
+                  {data.showPersonalDetails ? (lang === 'bn' ? 'CV-তে দেখাবে ✓' : 'Shown on CV ✓') : (lang === 'bn' ? 'CV-তে লুকানো' : 'Hidden on CV')}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label className={bdLabel}>{lang === 'bn' ? 'পিতার নাম' : "Father's Name"}</label>
+                  <input type="text" value={pd.fathersName} onChange={(e) => setPd('fathersName', e.target.value)} placeholder={lang === 'bn' ? 'যেমন: মোঃ আব্দুল করিম' : 'e.g. Md. Abdul Karim'} className={bdInput} /></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'মাতার নাম' : "Mother's Name"}</label>
+                  <input type="text" value={pd.mothersName} onChange={(e) => setPd('mothersName', e.target.value)} placeholder={lang === 'bn' ? 'যেমন: ফাতেমা বেগম' : 'e.g. Fatema Begum'} className={bdInput} /></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'জন্ম তারিখ' : 'Date of Birth'}</label>
+                  <input type="text" value={pd.dateOfBirth} onChange={(e) => setPd('dateOfBirth', e.target.value)} placeholder="15 March 1998" className={bdInput} /></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'জাতীয়তা' : 'Nationality'}</label>
+                  <input type="text" value={pd.nationality} onChange={(e) => setPd('nationality', e.target.value)} placeholder="Bangladeshi" className={bdInput} /></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'ধর্ম (ঐচ্ছিক)' : 'Religion (optional)'}</label>
+                  <input type="text" value={pd.religion} onChange={(e) => setPd('religion', e.target.value)} placeholder={lang === 'bn' ? 'খালি রাখলেও চলবে' : 'You may leave this blank'} className={bdInput} /></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'বৈবাহিক অবস্থা (ঐচ্ছিক)' : 'Marital Status (optional)'}</label>
+                  <select value={pd.maritalStatus} onChange={(e) => setPd('maritalStatus', e.target.value)} className={bdInput}>
+                    <option value="">{lang === 'bn' ? '— বেছে নিন / খালি রাখুন —' : '— Select / leave blank —'}</option>
+                    <option value="Single">{lang === 'bn' ? 'অবিবাহিত' : 'Single'}</option>
+                    <option value="Married">{lang === 'bn' ? 'বিবাহিত' : 'Married'}</option>
+                  </select></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'রক্তের গ্রুপ (ঐচ্ছিক)' : 'Blood Group (optional)'}</label>
+                  <select value={pd.bloodGroup} onChange={(e) => setPd('bloodGroup', e.target.value)} className={bdInput}>
+                    <option value="">{lang === 'bn' ? '— বেছে নিন / খালি রাখুন —' : '— Select / leave blank —'}</option>
+                    {BD_BLOOD_GROUPS.map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'জেলা' : 'District'}</label>
+                  <select value={pd.district} onChange={(e) => setPd('district', e.target.value)} className={bdInput}>
+                    <option value="">{lang === 'bn' ? '— জেলা বেছে নিন —' : '— Select district —'}</option>
+                    {BD_DISTRICTS.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+                  </select></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'বিভাগ' : 'Division'}</label>
+                  <select value={pd.division} onChange={(e) => setPd('division', e.target.value)} className={bdInput}>
+                    <option value="">{lang === 'bn' ? '— বিভাগ বেছে নিন —' : '— Select division —'}</option>
+                    {BD_DIVISIONS.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+                  </select></div>
+                <div><label className={bdLabel}>{lang === 'bn' ? 'বর্তমান ঠিকানা' : 'Present Address'}</label>
+                  <input type="text" value={pd.presentAddress} onChange={(e) => setPd('presentAddress', e.target.value)} placeholder={lang === 'bn' ? 'যেমন: মিরপুর-১০, ঢাকা-১২১৬' : 'e.g. Mirpur-10, Dhaka-1216'} className={bdInput} /></div>
+                <div className="sm:col-span-2"><label className={bdLabel}>{lang === 'bn' ? 'স্থায়ী ঠিকানা' : 'Permanent Address'}</label>
+                  <input type="text" value={pd.permanentAddress} onChange={(e) => setPd('permanentAddress', e.target.value)} placeholder={lang === 'bn' ? 'যেমন: গ্রাম: চরপাড়া, উপজেলা: সদর, জেলা: কুমিল্লা' : 'e.g. Village: Charpara, Upazila: Sadar, District: Cumilla'} className={bdInput} /></div>
+              </div>
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 cursor-pointer">
+                <input type="checkbox" checked={Boolean(data.showDeclaration)}
+                  onChange={(e) => onChange({ ...data, showDeclaration: e.target.checked })} className="w-4 h-4" />
+                {lang === 'bn' ? 'শেষে ঘোষণা ও স্বাক্ষরের জায়গা দেখান (সরকারি/ব্যাংক CV-তে লাগে)' : 'Show declaration & signature line at the end (govt/bank CVs)'}
+              </label>
+            </div>
               </div>
             </div>
           </div>
@@ -962,6 +1028,17 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               ))}
             </datalist>
 
+            <div className="flex flex-wrap gap-1.5" aria-label={lang === 'bn' ? 'শিক্ষা যোগ করুন' : 'Add education'}>
+              <span className="w-full text-[11px] font-bold text-slate-500">{lang === 'bn' ? 'এক ট্যাপে যোগ করুন — তারপর প্রতিষ্ঠান, সাল ও ফলাফল বদলে নিন:' : 'Tap to add — then edit institution, year & result:'}</span>
+              {BD_EDUCATION_PRESETS.map((preset) => (
+                <button key={preset.id} type="button"
+                  onClick={() => onChange({ ...data, educations: [...data.educations, { id: `edu-${Date.now()}`, institution: '', degree: preset.degree, field: '', group: preset.group, board: preset.boardHint, location: '', startDate: '', endDate: '', grade: preset.resultHint, bullets: [] }] })}
+                  className="px-3 py-2 min-h-[40px] rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 active:scale-95 transition">
+                  + {lang === 'bn' ? preset.labelBn : preset.labelEn}
+                </button>
+              ))}
+            </div>
+
             {data.educations.map((edu, idx) => (
               <div key={edu.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2.5">
                 <div className="flex justify-between items-center">
@@ -983,7 +1060,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       list="bd-institutions-list"
                       value={edu.institution}
                       onChange={(e) => updateEducation(edu.id, 'institution', e.target.value)}
-                      placeholder="e.g. University of Dhaka / Harvard / MIT"
+                      placeholder="e.g. Dhaka College / University of Dhaka / National University"
                       className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md"
                     />
                   </div>
@@ -995,7 +1072,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={edu.degree}
                       onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
-                      placeholder="e.g. B.Sc. in Computer Science / High School Diploma"
+                      placeholder="e.g. SSC / HSC / B.Sc. (Honours) / BBA"
                       className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md"
                     />
                   </div>
@@ -1014,13 +1091,31 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                   <div>
                     <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      CGPA / Grade
+                      {lang === 'bn' ? 'বোর্ড / বিশ্ববিদ্যালয় কর্তৃপক্ষ' : 'Board / University Authority'}
+                    </label>
+                    <input type="text" list="bd-boards-list" value={edu.board || ''}
+                      onChange={(e) => updateEducation(edu.id, 'board', e.target.value)}
+                      placeholder="e.g. Dhaka Education Board"
+                      className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md" />
+                  </div>
+                  <div>
+                    <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
+                      {lang === 'bn' ? 'বিভাগ / গ্রুপ' : 'Group'}
+                    </label>
+                    <input type="text" value={edu.group || ''}
+                      onChange={(e) => updateEducation(edu.id, 'group', e.target.value)}
+                      placeholder="Science / Business Studies / Humanities"
+                      className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md" />
+                  </div>
+                  <div>
+                    <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
+                      {lang === 'bn' ? 'ফলাফল (GPA / CGPA)' : 'Result (GPA / CGPA)'}
                     </label>
                     <input
                       type="text"
                       value={edu.grade}
                       onChange={(e) => updateEducation(edu.id, 'grade', e.target.value)}
-                      placeholder="e.g. CGPA: 3.85 / 4.00"
+                      placeholder="e.g. GPA 5.00 / 5.00 or CGPA 3.50 / 4.00"
                       className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md"
                     />
                   </div>
@@ -1346,6 +1441,59 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
+
+      {/* References (Bangladesh style) */}
+      {showSection('references') && (
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
+        <button onClick={() => toggleSection('references')}
+          className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <div className="flex items-center gap-2.5">
+            <User className="w-4 h-4 text-indigo-600" />
+            <span>{lang === 'bn' ? 'রেফারেন্স (ঐচ্ছিক)' : 'References (optional)'} ({(data.references || []).length})</span>
+          </div>
+          {isOpen('references') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+        </button>
+        {isOpen('references') && (
+          <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <p className="text-slate-500 dark:text-slate-400">
+              {lang === 'bn' ? 'বাংলাদেশে সাধারণত ২ জন রেফারেন্স দিতে হয় — শিক্ষক বা আগের অফিসের স্যার/ম্যাডাম। অনুমতি নিয়ে তাদের নাম ও মোবাইল নম্বর দিন।' : 'BD CVs usually list 2 referees — a teacher or previous manager. Ask their permission before adding name and mobile number.'}
+            </p>
+            {(data.references || []).map((r) => (
+              <div key={r.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{r.name || (lang === 'bn' ? 'রেফারেন্স' : 'Reference')}</span>
+                  <button onClick={() => onChange({ ...data, references: (data.references || []).filter((x) => x.id !== r.id) })}
+                    className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {([
+                    ['name', lang === 'bn' ? 'নাম' : 'Name', lang === 'bn' ? 'যেমন: অধ্যাপক ড. মাহবুবুর রহমান' : 'e.g. Prof. Dr. Mahbubur Rahman'],
+                    ['designation', lang === 'bn' ? 'পদবী' : 'Designation', lang === 'bn' ? 'যেমন: অধ্যাপক / ম্যানেজার' : 'e.g. Professor / Manager'],
+                    ['organization', lang === 'bn' ? 'প্রতিষ্ঠান' : 'Organization', lang === 'bn' ? 'যেমন: ঢাকা বিশ্ববিদ্যালয়' : 'e.g. University of Dhaka'],
+                    ['phone', lang === 'bn' ? 'মোবাইল' : 'Mobile', '01711-000000'],
+                    ['email', lang === 'bn' ? 'ইমেইল (ঐচ্ছিক)' : 'Email (optional)', 'name@example.com'],
+                    ['relation', lang === 'bn' ? 'সম্পর্ক' : 'Relation', lang === 'bn' ? 'যেমন: শিক্ষক / আগের বস' : 'e.g. Teacher / Previous manager'],
+                  ] as const).map(([field, label, ph]) => (
+                    <div key={field}>
+                      <label className={bdLabel}>{label}</label>
+                      <input type="text" value={r[field]} placeholder={ph} className={bdInput}
+                        onChange={(e) => onChange({ ...data, references: (data.references || []).map((x) => x.id === r.id ? { ...x, [field]: e.target.value } : x) })} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <button type="button"
+              onClick={() => onChange({ ...data, references: [...(data.references || []), { id: `ref-${Date.now()}`, name: '', designation: '', organization: '', phone: '', email: '', relation: '' }] })}
+              className="w-full py-2.5 min-h-[44px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-slate-600 dark:text-slate-400 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1.5 transition">
+              <Plus className="w-4 h-4" /><span>{lang === 'bn' ? 'রেফারেন্স যোগ করুন' : 'Add Reference'}</span>
+            </button>
+          </div>
+        )}
+      </div>
       )}
       {/* Add Custom Section Button */}
       {(!onlySections || onlySections.includes('languages')) && (

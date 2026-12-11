@@ -81,6 +81,26 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
     onChange({ ...data, barcodeNumber: randomNum });
   };
 
+  const setBd = (patch: Partial<StudentIDData>) => {
+    const next = { ...data, ...patch };
+    // Keep generic fields in sync so every card design shows BD info.
+    const classLine = [next.className, next.section && `Section ${next.section}`, next.group, next.shift && `${next.shift} Shift`].filter(Boolean).join(' • ');
+    if (classLine) next.department = classLine;
+    if (next.designation) next.program = next.designation;
+    const batchLine = [next.session && `Session ${next.session}`, next.roll && `Roll ${next.roll}`].filter(Boolean).join(' • ');
+    if (batchLine) next.batch = batchLine;
+    if (next.guardianPhone) next.emergencyContact = next.guardianPhone;
+    onChange(next);
+  };
+  const bdField = (labelEn: string, labelBn: string, field: keyof StudentIDData, ph: string) => (
+    <div>
+      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{lang === 'bn' ? labelBn : labelEn}</label>
+      <input type="text" value={(data[field] as string) || ''} placeholder={ph}
+        onChange={(e) => setBd({ [field]: e.target.value } as Partial<StudentIDData>)}
+        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+    </div>
+  );
+
   const themePresets: { id: IDCardTheme; name: string; primary: string; secondary: string }[] = [
     { id: 'university-blue', name: 'University Blue', primary: '#1e3a8a', secondary: '#0284c7' },
     { id: 'tech-emerald', name: 'Tech Emerald', primary: '#047857', secondary: '#10b981' },
@@ -480,7 +500,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               type="text"
               value={data.studentName}
               onChange={(e) => onChange({ ...data, studentName: e.target.value })}
-              placeholder="e.g. Samantha Vance"
+              placeholder="e.g. Md. Ariful Islam / Fatema Akter"
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium"
             />
           </div>
@@ -494,7 +514,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               type="text"
               value={data.idNumber}
               onChange={(e) => onChange({ ...data, idNumber: e.target.value })}
-              placeholder="e.g. STU-2026-0042"
+              placeholder="e.g. 2025-10-005"
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-mono font-bold"
             />
           </div>
@@ -693,6 +713,29 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               </button>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Bangladesh fields */}
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-3 border border-emerald-200 dark:border-emerald-800/60">
+        <div>
+          <span className="text-sm font-bold text-emerald-800 dark:text-emerald-200 block">🇧🇩 {lang === 'bn' ? 'বাংলাদেশি তথ্য (স্কুল/কলেজ/মাদ্রাসা/অফিস)' : 'Bangladesh Info (School/College/Madrasa/Office)'}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            {lang === 'bn' ? 'শ্রেণি, শাখা, রোল, সেশন ও অভিভাবকের মোবাইল কার্ডে দেখাবে। শিশুদের কার্ডে বাড়ির ঠিকানা ও জন্ম তারিখ দেবেন না। রক্তের গ্রুপ ঐচ্ছিক।' : 'Class, section, roll, session and guardian mobile show on the card. For children, do not print home address or date of birth. Blood group is optional.'}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {bdField('Institute Name (Bangla)', 'প্রতিষ্ঠানের নাম (বাংলা)', 'instituteNameBn', 'যেমন: মিরপুর সরকারি উচ্চ বিদ্যালয়, ঢাকা')}
+          {bdField('Class', 'শ্রেণি', 'className', 'e.g. Class 10 / HSC 1st Year / Dakhil 9')}
+          {bdField('Section', 'শাখা', 'section', 'e.g. A / B / পদ্মা')}
+          {bdField('Shift', 'শিফট', 'shift', 'Morning / Day')}
+          {bdField('Group', 'বিভাগ', 'group', 'Science / Business Studies / Humanities')}
+          {bdField('Roll', 'রোল', 'roll', 'e.g. 05')}
+          {bdField('Session', 'সেশন', 'session', 'e.g. 2025-26')}
+          {bdField('Guardian Name', 'অভিভাবকের নাম', 'guardianName', 'e.g. Md. Abdul Karim')}
+          {bdField('Guardian Mobile', 'অভিভাবকের মোবাইল', 'guardianPhone', '01712-345678')}
+          {bdField('Designation (teacher/employee)', 'পদবী (শিক্ষক/কর্মী)', 'designation', 'e.g. Assistant Teacher / Senior Officer')}
+          {bdField('Joining Date (employee)', 'যোগদানের তারিখ (কর্মী)', 'joiningDate', 'e.g. 01 Jan 2024')}
         </div>
       </div>
 

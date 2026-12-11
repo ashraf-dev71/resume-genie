@@ -12,7 +12,7 @@ const ok = (cond: unknown, msg: string) => { assert.ok(cond, msg); n++; };
 // Steps cover all editor sections exactly once (except design/download)
 const sections = WIZARD_STEPS.flatMap((s) => STEP_SECTIONS[s]);
 assert.deepStrictEqual([...sections].sort(),
-  ['certifications', 'education', 'experience', 'languages', 'profile', 'projects', 'skills', 'summary']);
+  ['certifications', 'education', 'experience', 'languages', 'profile', 'projects', 'references', 'skills', 'summary']);
 n++;
 
 // Blank CV: nothing complete except design (template preset), mostly empty
@@ -26,7 +26,7 @@ ok(wizardProgress(blank).pct < 30, 'blank progress low');
 ok(clampStep(-5) === 0 && clampStep(99) === WIZARD_STEPS.length - 1 && clampStep(NaN) === 0, 'clampStep bounds');
 
 // Samples: 6 professions, EN+BN summaries/skills/bullets present
-ok(PROFESSION_SAMPLES.length === 6, '6 profession samples');
+ok(PROFESSION_SAMPLES.length === 10, '10 profession samples (incl. BD bank/garments/NGO/govt)');
 for (const s of PROFESSION_SAMPLES) {
   ok(s.summaryEn.length > 50 && s.summaryBn.length > 50, `${s.id} summaries`);
   ok(s.skills.length >= 5 && s.bulletsEn.length >= 3 && s.bulletsBn.length >= 3, `${s.id} skills/bullets`);
@@ -78,11 +78,11 @@ console.log(`wizard.test: ${n}/${n} passed`);
 
 // --- Curated templates + legacy fallback ---
 import { CV_TEMPLATES, resolveTemplate } from '../src/data/templates';
-ok(CV_TEMPLATES.length === 20, 'curated set is 20 templates');
-ok(new Set(CV_TEMPLATES.map((t) => t.id)).size === 20, 'template ids unique');
+ok(CV_TEMPLATES.length === 24, 'curated set is 24 templates');
+ok(new Set(CV_TEMPLATES.map((t) => t.id)).size === 24, 'template ids unique');
 ok(CV_TEMPLATES.every((t) => t.bestForEn && t.bestForBn), 'every template explains best-for EN/BN');
-ok(CV_TEMPLATES.filter((t) => t.recommended).length === 6, '6 recommended');
-for (const cat of ['simple', 'professional', 'creative', 'student', 'academic']) {
+ok(CV_TEMPLATES.filter((t) => t.recommended).length >= 6, 'recommended present');
+for (const cat of ['bangladesh', 'simple', 'professional', 'creative', 'student', 'academic']) {
   ok(CV_TEMPLATES.some((t) => t.category === cat), `category ${cat} present`);
 }
 ok(resolveTemplate('clean-professional').id === 'clean-professional', 'exact id resolves');

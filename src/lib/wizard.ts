@@ -17,7 +17,7 @@ export const STEP_SECTIONS: Record<WizardStepId, string[]> = {
   experience: ['experience'],
   education: ['education'],
   skills: ['skills'],
-  more: ['projects', 'certifications', 'languages'],
+  more: ['projects', 'certifications', 'languages', 'references'],
   design: [],
   download: [],
 };
@@ -141,13 +141,50 @@ export const PROFESSION_SAMPLES: ProfessionSample[] = [
     skills: ['Adobe Photoshop', 'Adobe Illustrator', 'Canva', 'Social Media Design', 'Logo & Branding', 'Typography'],
     bulletsEn: ['Designed social media posts, banners and marketing materials', 'Created logos and brand materials for small businesses', 'Delivered design files on time in print and digital formats'],
     bulletsBn: ['সোশ্যাল মিডিয়া পোস্ট, ব্যানার ও মার্কেটিং উপকরণ ডিজাইন করেছি', 'ছোট ব্যবসার জন্য লোগো ও ব্র্যান্ড উপকরণ তৈরি করেছি', 'প্রিন্ট ও ডিজিটাল ফরম্যাটে সময়মতো ডিজাইন ফাইল দিয়েছি'],
+  },  {
+    id: 'bank', labelEn: 'Bank Officer', labelBn: 'ব্যাংক অফিসার',
+    jobTitleEn: 'Bank Officer', jobTitleBn: 'ব্যাংক অফিসার',
+    summaryEn: 'Honours graduate seeking a bank officer role. Strong in mathematics, accounting basics and customer service, with computer skills in MS Excel and core banking concepts. Honest, punctual and ready to serve customers with a smile.',
+    summaryBn: 'ব্যাংক অফিসার পদে আগ্রহী অনার্স গ্র্যাজুয়েট। গণিত, হিসাবের মৌলিক জ্ঞান ও গ্রাহক সেবায় দক্ষ, MS Excel ও কোর ব্যাংকিং ধারণায় কম্পিউটার দক্ষতা আছে। সৎ, সময়নিষ্ঠ এবং হাসিমুখে গ্রাহক সেবা দিতে প্রস্তুত।',
+    skills: ['MS Excel', 'Accounting Basics', 'Customer Service', 'Cash Handling', 'Bangla & English Typing', 'Communication'],
+    bulletsEn: ['Served customers at a local business and kept daily cash records accurately', 'Prepared spreadsheets and reports using MS Excel', 'Helped customers fill forms and solve account-related questions'],
+    bulletsBn: ['স্থানীয় ব্যবসায় গ্রাহক সেবা দিয়ে দৈনিক নগদ হিসাব নির্ভুলভাবে রেখেছি', 'MS Excel ব্যবহার করে স্প্রেডশিট ও রিপোর্ট তৈরি করেছি', 'গ্রাহকদের ফর্ম পূরণ ও হিসাব সংক্রান্ত প্রশ্নে সাহায্য করেছি'],
   },
+  {
+    id: 'garments', labelEn: 'Garments / RMG', labelBn: 'গার্মেন্টস / RMG',
+    jobTitleEn: 'Merchandiser', jobTitleBn: 'মার্চেন্ডাইজার',
+    summaryEn: 'Garments merchandising professional with experience in order follow-up, sample approval and buyer communication. Knows production planning, quality checking and shipment deadlines in the RMG sector.',
+    summaryBn: 'অর্ডার ফলো-আপ, স্যাম্পল অনুমোদন ও বায়ার যোগাযোগে অভিজ্ঞ গার্মেন্টস মার্চেন্ডাইজিং পেশাজীবী। RMG খাতে প্রোডাকশন পরিকল্পনা, মান যাচাই ও শিপমেন্ট সময়সীমা জানি।',
+    skills: ['Merchandising', 'Buyer Communication', 'Order Follow-up', 'Quality Control', 'MS Excel', 'Production Planning'],
+    bulletsEn: ['Followed up orders from sample to shipment and met buyer deadlines', 'Checked product quality and reported defects to the production team', 'Communicated with buyers by email in English'],
+    bulletsBn: ['স্যাম্পল থেকে শিপমেন্ট পর্যন্ত অর্ডার ফলো-আপ করে বায়ারের সময়সীমা মেনেছি', 'পণ্যের মান যাচাই করে ত্রুটি প্রোডাকশন দলকে জানিয়েছি', 'ইংরেজিতে ইমেইলে বায়ারদের সঙ্গে যোগাযোগ করেছি'],
+  },
+  {
+    id: 'ngo', labelEn: 'NGO / Field Officer', labelBn: 'NGO / ফিল্ড অফিসার',
+    jobTitleEn: 'Field Officer', jobTitleBn: 'ফিল্ড অফিসার',
+    summaryEn: 'Development worker experienced in field visits, beneficiary surveys and community meetings in rural Bangladesh. Skilled in data collection, report writing in Bangla and English, and working with local government and community leaders.',
+    summaryBn: 'গ্রামীণ বাংলাদেশে ফিল্ড ভিজিট, উপকারভোগী জরিপ ও কমিউনিটি সভায় অভিজ্ঞ উন্নয়নকর্মী। তথ্য সংগ্রহ, বাংলা ও ইংরেজিতে রিপোর্ট লেখা এবং স্থানীয় সরকার ও কমিউনিটি নেতাদের সঙ্গে কাজে দক্ষ।',
+    skills: ['Field Survey', 'Data Collection', 'Report Writing', 'Community Mobilisation', 'MS Word & Excel', 'Motorcycle Driving'],
+    bulletsEn: ['Visited villages and collected beneficiary data for project reports', 'Organised community meetings with 50+ participants', 'Prepared monthly progress reports for the project manager'],
+    bulletsBn: ['গ্রামে গিয়ে প্রকল্প রিপোর্টের জন্য উপকারভোগীদের তথ্য সংগ্রহ করেছি', '৫০+ অংশগ্রহণকারী নিয়ে কমিউনিটি সভা আয়োজন করেছি', 'প্রকল্প ব্যবস্থাপকের জন্য মাসিক অগ্রগতি রিপোর্ট তৈরি করেছি'],
+  },
+  {
+    id: 'govt', labelEn: 'Govt Job Aspirant', labelBn: 'সরকারি চাকরি প্রত্যাশী',
+    jobTitleEn: 'Government Job Applicant', jobTitleBn: 'সরকারি চাকরি প্রত্যাশী',
+    summaryEn: 'Honours graduate preparing for government service. Strong academic record with SSC and HSC GPA 5.00, good knowledge of Bangladesh affairs, English and mathematics, and computer skills including Bangla typing.',
+    summaryBn: 'সরকারি চাকরির জন্য প্রস্তুতি নেওয়া অনার্স গ্র্যাজুয়েট। SSC ও HSC তে GPA 5.00 সহ শক্তিশালী শিক্ষাগত ফলাফল, বাংলাদেশ বিষয়াবলি, ইংরেজি ও গণিতে ভালো জ্ঞান এবং বাংলা টাইপিংসহ কম্পিউটার দক্ষতা আছে।',
+    skills: ['Bangla Typing (Bijoy/Avro)', 'English Typing', 'MS Word & Excel', 'General Knowledge', 'Mathematics', 'Email & Internet'],
+    bulletsEn: ['Completed honours degree with good CGPA and regular class attendance', 'Prepared for BCS/government exams with daily study routine', 'Volunteered in social and campus programmes'],
+    bulletsBn: ['ভালো CGPA ও নিয়মিত ক্লাস উপস্থিতিসহ অনার্স সম্পন্ন করেছি', 'দৈনিক পড়ার রুটিনে BCS/সরকারি পরীক্ষার প্রস্তুতি নিয়েছি', 'সামাজিক ও ক্যাম্পাস কর্মসূচিতে স্বেচ্ছাসেবী হিসেবে কাজ করেছি'],
+  },
+
 ];
 
 export const SKILL_SUGGESTIONS: { categoryEn: string; categoryBn: string; skills: string[] }[] = [
   { categoryEn: 'Computer', categoryBn: 'কম্পিউটার', skills: ['Microsoft Word', 'Microsoft Excel', 'Microsoft PowerPoint', 'Email & Internet', 'Bangla Typing', 'English Typing'] },
   { categoryEn: 'Communication', categoryBn: 'যোগাযোগ', skills: ['Communication', 'Teamwork', 'Customer Service', 'Public Speaking', 'Problem Solving', 'Time Management'] },
   { categoryEn: 'Technical', categoryBn: 'টেকনিক্যাল', skills: ['JavaScript', 'React', 'HTML & CSS', 'Git & GitHub', 'Photoshop', 'Data Entry'] },
+  { categoryEn: 'Bangladesh Jobs', categoryBn: 'বাংলাদেশের চাকরি', skills: ['Bangla Typing (Bijoy/Avro)', 'MS Word & Excel', 'Customer Service', 'Cash Handling', 'Field Survey', 'Report Writing', 'Merchandising', 'Quality Control'] },
 ];
 
 /**
