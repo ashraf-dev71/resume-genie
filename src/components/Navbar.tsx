@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">
                   ResumeGenie
                 </span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
                   v2.0
                 </span>
               </div>
@@ -122,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Action Tools & Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Auto-save status */}
             <div className="hidden lg:flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50">
               {isSaved ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
@@ -150,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-disclaimer-modal"
               onClick={onOpenDisclaimer}
-              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition"
+              className="hidden sm:flex p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition"
               title={t.actions.disclaimer} aria-label={t.actions.disclaimer}
             >
               <ShieldCheck className="w-4 h-4 text-amber-500" />
@@ -172,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-navbar-print"
               onClick={onPrint || onExport}
-              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+              className="hidden sm:flex p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
               title={t.actions.print} aria-label={t.actions.print}
             >
               <Printer className="w-4 h-4" />

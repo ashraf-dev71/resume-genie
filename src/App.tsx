@@ -101,17 +101,34 @@ export default function App() {
   };
 
   // Core Data models
+  // Merge saved data over defaults: old/partial saved objects (missing newer
+  // fields like fontSize) must never crash the editor or ATS checker.
   const [cvData, setCvData] = useState<CVData>(() => {
-    return loadFromLocalStorage<CVData>(CV_STORAGE_KEY, INITIAL_CV_DATA);
+    const saved = loadFromLocalStorage<Partial<CVData>>(CV_STORAGE_KEY, {});
+    return {
+      ...INITIAL_CV_DATA, ...saved,
+      profile: { ...INITIAL_CV_DATA.profile, ...(saved.profile || {}) },
+      experiences: Array.isArray(saved.experiences) ? saved.experiences : INITIAL_CV_DATA.experiences,
+      educations: Array.isArray(saved.educations) ? saved.educations : INITIAL_CV_DATA.educations,
+      skillCategories: Array.isArray(saved.skillCategories) ? saved.skillCategories : INITIAL_CV_DATA.skillCategories,
+      projects: Array.isArray(saved.projects) ? saved.projects : INITIAL_CV_DATA.projects,
+      certifications: Array.isArray(saved.certifications) ? saved.certifications : INITIAL_CV_DATA.certifications,
+      awards: Array.isArray(saved.awards) ? saved.awards : INITIAL_CV_DATA.awards,
+      languages: Array.isArray(saved.languages) ? saved.languages : INITIAL_CV_DATA.languages,
+      customSections: Array.isArray(saved.customSections) ? saved.customSections : INITIAL_CV_DATA.customSections,
+    };
   });
   const [studentIdData, setStudentIdData] = useState<StudentIDData>(() => {
-    return loadFromLocalStorage<StudentIDData>(ID_STORAGE_KEY, INITIAL_STUDENT_ID_DATA);
+    const saved = loadFromLocalStorage<Partial<StudentIDData>>(ID_STORAGE_KEY, {});
+    return { ...INITIAL_STUDENT_ID_DATA, ...saved };
   });
   const [skillBadges, setSkillBadges] = useState<SkillBadge[]>(() => {
-    return loadFromLocalStorage<SkillBadge[]>(BADGES_STORAGE_KEY, INITIAL_SKILL_BADGES);
+    const saved = loadFromLocalStorage<SkillBadge[]>(BADGES_STORAGE_KEY, INITIAL_SKILL_BADGES);
+    return Array.isArray(saved) ? saved : INITIAL_SKILL_BADGES;
   });
   const [certificateData, setCertificateData] = useState<CertificateData>(() => {
-    return loadFromLocalStorage<CertificateData>(CERT_STORAGE_KEY, INITIAL_CERTIFICATE_DATA);
+    const saved = loadFromLocalStorage<Partial<CertificateData>>(CERT_STORAGE_KEY, {});
+    return { ...INITIAL_CERTIFICATE_DATA, ...saved };
   });
 
   // Modal states
@@ -306,37 +323,46 @@ export default function App() {
   };
 
   const handleDownloadCurrentPDF = async () => {
+    // On mobile the preview column is hidden in editor view; capturing a
+    // display:none node yields a blank PDF. Reveal it before capturing.
+    if ((activeTab === 'cv-builder' || activeTab === 'id-creator') && mobileViewMode === 'editor' && window.innerWidth < 1024) {
+      setMobileViewMode('preview');
+      await new Promise((r) => setTimeout(r, 350));
+    }
     const { downloadElementAsPDF } = await import('./utils/exportUtils');
     if (activeTab === 'certificate-maker') {
       const el = document.getElementById('certificate-print-node');
       if (el) {
-        await downloadElementAsPDF(el, `${certificateData.recipientName || 'Certificate'}_Certificate`, {
+        const ok = await downloadElementAsPDF(el, `${certificateData.recipientName || 'Certificate'}_Certificate`, {
           orientation: 'landscape',
           format: 'a4',
           pixelRatio: 2.5,
         });
-        showToast(lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓');
+        showToast(ok ? (lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓') : (lang === 'bn' ? 'PDF তৈরি হয়নি — আবার চেষ্টা করুন' : 'PDF failed — please try again'));
         return;
       }
     } else if (activeTab === 'id-creator') {
       const el = document.getElementById('idcard-print-stage');
       if (el) {
-        await downloadElementAsPDF(el, `${studentIdData.studentName || 'Student'}_ID_Card`, {
+        const ok = await downloadElementAsPDF(el, `${studentIdData.studentName || 'Student'}_ID_Card`, {
           orientation: studentIdData.layout === 'vertical' ? 'portrait' : 'landscape',
           format: 'cr80',
           pixelRatio: 3,
         });
-        showToast(lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓');
+        showToast(ok ? (lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓') : (lang === 'bn' ? 'PDF তৈরি হয়নি — আবার চেষ্টা করুন' : 'PDF failed — please try again'));
         return;
       }
     } else if (activeTab === 'cv-builder') {
       const el = document.getElementById('cv-document-node');
       if (el) {
-        await downloadElementAsPDF(el, `${cvData.profile.fullName || 'Resume'}_CV`, {
+        const ok = await downloadElementAsPDF(el, `${cvData.profile.fullName || 'Resume'}_CV`, {
           orientation: 'portrait',
           format: 'a4',
           pixelRatio: 2.5,
         });
+        showToast(ok
+          ? (lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓')
+          : (lang === 'bn' ? 'PDF তৈরি হয়নি — প্রিভিউ থেকে আবার চেষ্টা করুন' : 'PDF failed — try again from the preview'));
         return;
       }
     }

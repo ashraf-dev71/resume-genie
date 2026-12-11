@@ -191,8 +191,8 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
           <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => handleZoom(-0.08)}
-              className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition"
-              title={t.actions.zoomOut}
+              className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition"
+              title={t.actions.zoomOut} aria-label={t.actions.zoomOut}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
@@ -205,8 +205,8 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             </button>
             <button
               onClick={() => handleZoom(0.08)}
-              className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition"
-              title={t.actions.zoomIn}
+              className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition"
+              title={t.actions.zoomIn} aria-label={t.actions.zoomIn}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -224,7 +224,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               title="Fit Full CV width to screen"
             >
               <Maximize2 className="w-3 h-3" />
-              <span>Fit</span>
+              <span>{lang === 'bn' ? 'ফিট' : 'Fit'}</span>
             </button>
 
             {/* 100% Actual Size Button */}
@@ -246,7 +246,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             {exportSuccess && (
               <span className="hidden md:flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-md">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Downloaded!</span>
+                <span>{lang === 'bn' ? 'ডাউনলোড হয়েছে!' : 'Downloaded!'}</span>
               </span>
             )}
 
@@ -309,7 +309,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                     className={`w-6 h-6 rounded-full border transition ${data.primaryColor === color ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110' : 'border-slate-300/60 hover:scale-105'}`} />
                 ))}
                 <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
-                  <input type="color" value={data.primaryColor} onChange={(e) => onChange({ ...data, primaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
+                  <input type="color" aria-label={lang === 'bn' ? 'প্রধান রঙ বাছুন' : 'Pick primary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.primaryColor) ? data.primaryColor : '#0f172a'} onChange={(e) => onChange({ ...data, primaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
                   <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
                 </label>
               </div>
@@ -324,7 +324,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                     className={`w-6 h-6 rounded-full border transition ${data.secondaryColor === color ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110' : 'border-slate-300/60 hover:scale-105'}`} />
                 ))}
                 <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
-                  <input type="color" value={data.secondaryColor} onChange={(e) => onChange({ ...data, secondaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
+                  <input type="color" aria-label={lang === 'bn' ? 'দ্বিতীয় রঙ বাছুন' : 'Pick secondary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.secondaryColor) ? data.secondaryColor : '#3b82f6'} onChange={(e) => onChange({ ...data, secondaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
                   <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
                 </label>
               </div>

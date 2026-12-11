@@ -70,7 +70,15 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
     const kwList = keywords.split(/[,\n]/).map((k) => k.trim()).filter(Boolean);
     let kw: { pct: number; missing: string[] } | null = null;
     if (kwList.length) {
-      const haystack = JSON.stringify(data).toLowerCase();
+      const haystack = [
+        p.fullName, p.jobTitle, p.location, data.summary,
+        ...data.experiences.flatMap((e) => [e.title, e.company, ...e.bullets]),
+        ...data.educations.flatMap((e) => [e.institution, e.degree, e.field, ...e.bullets]),
+        ...data.skillCategories.flatMap((c) => [c.categoryName, ...c.skills]),
+        ...data.projects.flatMap((pr) => [pr.title, pr.role, pr.tools, pr.description, ...pr.bullets]),
+        ...data.certifications.map((c) => c.name),
+        ...data.languages.map((l) => l.language),
+      ].join(' ').toLowerCase();
       const missing = kwList.filter((k) => !haystack.includes(k.toLowerCase()));
       kw = { pct: Math.round(((kwList.length - missing.length) / kwList.length) * 100), missing };
     }

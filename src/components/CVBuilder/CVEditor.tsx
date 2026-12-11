@@ -725,7 +725,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <button
                     onClick={() => removeExperience(exp.id)}
                     className="p-1 text-slate-400 hover:text-rose-500 rounded"
-                    title={t.actions.delete}
+                    title={t.actions.delete} aria-label={t.actions.delete}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -811,7 +811,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       />
                       <button
                         onClick={() => removeExperienceBullet(exp.id, bIdx)}
-                        className="p-1 text-slate-400 hover:text-rose-500"
+                        className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -954,7 +954,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     #{idx + 1} {edu.degree || 'Degree'} {edu.institution ? `@ ${edu.institution}` : ''}
                   </span>
-                  <button onClick={() => removeEducation(edu.id)} className="p-1 text-slate-400 hover:text-rose-500" title={t.actions.delete}>
+                  <button onClick={() => removeEducation(edu.id)} className="p-1 text-slate-400 hover:text-rose-500" title={t.actions.delete} aria-label={t.actions.delete}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1074,7 +1074,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     placeholder="Category Name (e.g. Languages, Cloud, Frameworks)"
                     className="font-bold px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md w-1/2 text-xs"
                   />
-                  <button onClick={() => removeSkillCategory(sc.id)} className="p-1 text-slate-400 hover:text-rose-500">
+                  <button onClick={() => removeSkillCategory(sc.id)} className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1124,7 +1124,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     placeholder="Project Name"
                     className="font-bold px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md w-1/2"
                   />
-                  <button onClick={() => removeProject(proj.id)} className="p-1 text-slate-400 hover:text-rose-500">
+                  <button onClick={() => removeProject(proj.id)} className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1197,7 +1197,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     placeholder="Certification Name (e.g. AWS Solutions Architect)"
                     className="font-bold px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md w-2/3"
                   />
-                  <button onClick={() => removeCertification(cert.id)} className="p-1 text-slate-400 hover:text-rose-500">
+                  <button onClick={() => removeCertification(cert.id)} className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1264,7 +1264,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     placeholder="Proficiency (e.g. Native, Fluent)"
                     className="w-40 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md"
                   />
-                  <button onClick={() => removeLanguage(l.id)} className="p-1 text-slate-400 hover:text-rose-500">
+                  <button onClick={() => removeLanguage(l.id)} className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1290,7 +1290,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       placeholder="Award Title (e.g. Hackathon Champion)"
                       className="font-bold px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md flex-1 mr-2"
                     />
-                    <button onClick={() => removeAward(aw.id)} className="p-1 text-slate-400 hover:text-rose-500">
+                    <button onClick={() => removeAward(aw.id)} className="p-1 text-slate-400 hover:text-rose-500" aria-label={t.actions.delete} title={t.actions.delete}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
