@@ -4,3 +4,12 @@
 
 - Website: https://resume-genie.bdhyperashraf71.me/
 - Source: https://github.com/ashraf-dev71/resume-genie
+
+## Pages (hash routes)
+
+- Dashboard: https://resume-genie.bdhyperashraf71.me/#/dashboard
+- CV Builder: https://resume-genie.bdhyperashraf71.me/#/cv
+- Cover Letter: https://resume-genie.bdhyperashraf71.me/#/cover-letter
+- ID Card Creator: https://resume-genie.bdhyperashraf71.me/#/id-card
+- Certificate Maker: https://resume-genie.bdhyperashraf71.me/#/certificate
+- Skill Badges: https://resume-genie.bdhyperashraf71.me/#/badges

@@ -11,6 +11,10 @@ screens, and stores working data locally in the browser.
 
 ## Highlights (v4 rebuild)
 
+- **Separate page per feature** (hash routing, deep-linkable, Back/Forward
+  works): `#/dashboard`, `#/cv`, `#/cover-letter`, `#/id-card`,
+  `#/certificate`, `#/badges`.
+
 - **My Documents dashboard**: Keep many CVs and cover letters, duplicate,
   rename, delete, and switch between them. Old single-CV data migrates
   automatically.

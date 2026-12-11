@@ -39,6 +39,7 @@ import {
   CV_LIBRARY_KEY, COVER_LIBRARY_KEY, type CVLibrary, type CoverLibrary, type CoverLetterData,
 } from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
+import { parseRoute, isKnownRoute, routeForTab, pageTitle, PAGE_TITLES } from './lib/router';
 import { ATSChecker } from './components/CVBuilder/ATSChecker';
 // Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
 const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
@@ -71,7 +72,33 @@ const HERO_STORAGE_KEY = 'resumegenie_hero_dismissed_v1';
 
 export default function App() {
   // App state
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+  const [mobileViewMode, setMobileViewMode] = useState<'editor' | 'preview'>('editor');
+  // Separate page per feature via hash routing (#/cv, #/id-card, ...):
+  // deep links, refresh and browser Back/Forward all work on GitHub Pages.
+  const [activeTab, setActiveTab] = useState<AppTab>(() => parseRoute(window.location.hash));
+  const pageHeadingRef = useRef<HTMLHeadingElement>(null);
+  const navigate = useCallback((tab: AppTab) => {
+    const route = routeForTab(tab);
+    if (window.location.hash === route) {
+      setActiveTab(tab);
+      setMobileViewMode('editor');
+    } else {
+      window.location.hash = route; // hashchange handler updates the page
+    }
+  }, []);
+  useEffect(() => {
+    const onHashChange = () => {
+      if (!isKnownRoute(window.location.hash)) {
+        window.history.replaceState(null, '', routeForTab('dashboard'));
+      }
+      setActiveTab(parseRoute(window.location.hash));
+      setMobileViewMode('editor');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      pageHeadingRef.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'bn' || saved === 'en') return saved;
@@ -90,6 +117,7 @@ export default function App() {
     document.documentElement.lang = lang;
     localStorage.setItem(LANG_STORAGE_KEY, lang);
   }, [lang]);
+  useEffect(() => { document.title = pageTitle(activeTab, lang); }, [activeTab, lang]);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const showToast = useCallback((msg: string) => {
@@ -99,13 +127,9 @@ export default function App() {
   }, []);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(true);
-  const [mobileViewMode, setMobileViewMode] = useState<'editor' | 'preview'>('editor');
   const [showHero, setShowHero] = useState<boolean>(() => localStorage.getItem(HERO_STORAGE_KEY) !== '1');
   const dismissHero = () => { setShowHero(false); localStorage.setItem(HERO_STORAGE_KEY, '1'); };
-  const startFromHero = (tab: AppTab) => {
-    setActiveTab(tab); setMobileViewMode('editor');
-    requestAnimationFrame(() => document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  };
+  const startFromHero = (tab: AppTab) => { navigate(tab); };
 
   // Core Data models
   // Merge saved data over defaults: old/partial saved objects (missing newer
@@ -237,25 +261,25 @@ export default function App() {
     historyRef.current = { past: [], future: [], lastPush: 0, applying: false };
     setCvLibrary((lib) => ({ ...lib, activeId: id }));
     setCvData(doc.data);
-    setActiveTab('cv-builder'); setMobileViewMode('editor');
+    navigate('cv-builder');
   };
   const newCV = () => {
     const doc = { id: uid('cv'), name: lang === 'bn' ? 'নতুন সিভি' : 'Untitled CV', updatedAt: Date.now(), data: blankCVData() };
     setCvLibrary((lib) => ({ activeId: doc.id, documents: [...lib.documents, doc] }));
     historyRef.current = { past: [], future: [], lastPush: 0, applying: false };
-    setCvData(doc.data); setActiveTab('cv-builder'); setMobileViewMode('editor');
+    setCvData(doc.data); navigate('cv-builder');
   };
   const switchCover = (id: string) => {
     const doc = coverLibrary.documents.find((d) => d.id === id);
     if (!doc) return;
     setCoverLibrary((lib) => ({ ...lib, activeId: id }));
     setCoverData(doc.data);
-    setActiveTab('cover-letter');
+    navigate('cover-letter');
   };
   const newCover = () => {
     const doc = { id: uid('cover'), name: lang === 'bn' ? 'নতুন কভার লেটার' : 'Cover Letter', updatedAt: Date.now(), data: defaultCoverLetter(cvData) };
     setCoverLibrary((lib) => ({ activeId: doc.id, documents: [...lib.documents, doc] }));
-    setCoverData(doc.data); setActiveTab('cover-letter');
+    setCoverData(doc.data); navigate('cover-letter');
   };
   const exportBackup = () => {
     downloadTextFile('resumegenie-backup.json', serializeBackup(cvLibrary, coverLibrary));
@@ -474,21 +498,14 @@ export default function App() {
 
   return (
     <div className="rg-app-bg min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans overflow-x-clip">
-      <a href="#workspace" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white text-sm font-semibold">
+      <a href="#workspace" onClick={(e) => { e.preventDefault(); document.getElementById('workspace')?.focus(); document.getElementById('workspace')?.scrollIntoView(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white text-sm font-semibold">
         {lang === 'bn' ? 'মূল অংশে যান' : 'Skip to workspace'}
       </a>
       
       {/* Top Main Navigation Bar */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={(tab) => {
-          setActiveTab(tab);
-          setMobileViewMode('editor');
-        }}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setMobileViewMode('editor');
-        }}
+        onTabChange={navigate}
         lang={lang}
         onToggleLanguage={handleToggleLanguage}
         onOpenDisclaimer={() => setIsDisclaimerOpen(true)}
@@ -501,18 +518,19 @@ export default function App() {
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
-      {showHero ? (
-        <HeroWelcome lang={lang} onDismiss={dismissHero} onStart={startFromHero} onBrowseTemplates={() => { setActiveTab('cv-builder'); setIsTemplateModalOpen(true); }} />
+      {activeTab === 'dashboard' && (showHero ? (
+        <HeroWelcome lang={lang} onDismiss={dismissHero} onStart={startFromHero} onBrowseTemplates={() => { navigate('cv-builder'); setIsTemplateModalOpen(true); }} />
       ) : (
         <div className="no-print flex justify-end px-3 py-1.5">
           <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-indigo-500 transition py-1">
             <CircleHelp className="w-3.5 h-3.5" />{lang === 'bn' ? 'কীভাবে কাজ করে' : 'How it works'}
           </button>
         </div>
-      )}
+      ))}
 
       {/* Main Workspace Stage */}
-      <main id="workspace" className="flex-1 min-h-0 flex flex-col overflow-hidden relative scroll-mt-2">
+      <main id="workspace" tabIndex={-1} className="flex-1 min-h-0 flex flex-col overflow-hidden relative scroll-mt-2 outline-none">
+        <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only outline-none">{PAGE_TITLES[activeTab][lang]}</h1>
         
         {/* Mobile View Toggle (Editor vs Preview) for CV and ID Maker */}
         {(activeTab === 'cv-builder' || activeTab === 'id-creator') && (
@@ -553,7 +571,7 @@ export default function App() {
             onDeleteCover={(id) => setCoverLibrary((lib) => ({ ...lib, documents: removeDocument(lib.documents, id) }))}
             onRenameCover={(id, name) => setCoverLibrary((lib) => ({ ...lib, documents: renameDocument(lib.documents, id, name) }))}
             onExportBackup={exportBackup} onImportFile={importBackup}
-            onGoTab={(tab) => { setActiveTab(tab); setMobileViewMode('editor'); }} />
+            onGoTab={navigate} />
         )}
 
         {activeTab === 'cover-letter' && (<Suspense fallback={<TabSkeleton />}>

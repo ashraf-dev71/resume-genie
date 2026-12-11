@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AppTab, Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
+import { routeForTab } from '../lib/router';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -37,8 +38,6 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
-  setActiveTab,
-  onTabChange,
   lang,
   setLang,
   onToggleLanguage,
@@ -52,14 +51,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleTheme,
 }) => {
   const t = TRANSLATIONS[lang];
-
-  const handleTabClick = (tabId: AppTab) => {
-    if (onTabChange) {
-      onTabChange(tabId);
-    } else if (setActiveTab) {
-      setActiveTab(tabId);
-    }
-  };
 
   const handleLanguageToggle = () => {
     if (onToggleLanguage) {
@@ -84,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3">
+          <a href={routeForTab('dashboard')} aria-label="ResumeGenie home" className="flex items-center gap-3 shrink-0">
             <div className="rg-logo w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
               <FileText className="w-5 h-5" />
             </div>
@@ -99,24 +90,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {lang === 'bn' ? 'ATS CV ও স্টুডেন্ট ID ক্রিয়েটর' : 'ATS CV & Student ID Creator'}
               </p>
             </div>
-          </div>
+          </a>
 
           {/* Module Navigation Pills */}
           <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="rg-segmented hidden md:flex items-center gap-1">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
-                <button
+                <a
                   key={tab.id}
                   id={`nav-tab-${tab.id}`}
-                  onClick={() => handleTabClick(tab.id)} aria-current={isActive ? 'page' : undefined}
+                  href={routeForTab(tab.id)} aria-current={isActive ? 'page' : undefined}
                   className={`rg-tab flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-semibold ${
                     isActive ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -186,16 +177,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <a
                 key={tab.id}
-                onClick={() => handleTabClick(tab.id)}
+                href={routeForTab(tab.id)} aria-current={isActive ? 'page' : undefined}
                 className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold whitespace-nowrap ${
                   isActive ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-              </button>
+              </a>
             );
           })}
         </div>
