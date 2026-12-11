@@ -1,4 +1,4 @@
-import type { CVData } from '../types';
+import type { CVData, Language } from '../types';
 import { INITIAL_CV_DATA } from '../data/initialData';
 
 /** ResumeGenie v4 document store.
@@ -38,6 +38,8 @@ export interface CoverLetterData {
   closing: string;
   style: CoverStyle;
   primaryColor: string;
+  /** Letter output language — subject/placeholder/font follow it. */
+  outputLanguage?: Language;
 }
 
 export interface CoverDocument {
@@ -72,6 +74,9 @@ export function mergeCVData(saved: Partial<CVData> | null | undefined): CVData {
     showPersonalDetails: typeof s.showPersonalDetails === 'boolean' ? s.showPersonalDetails : false,
     references: arr(s.references, []),
     showDeclaration: typeof s.showDeclaration === 'boolean' ? s.showDeclaration : false,
+    outputLanguage: s.outputLanguage === 'bn' || s.outputLanguage === 'en'
+      ? s.outputLanguage
+      : (s.selectedTemplateId === 'bangla-cv' || s.selectedTemplateId === 'bangla-academic' ? 'bn' : 'en'),
   };
 }
 
@@ -125,22 +130,9 @@ export function loadCVLibrary(storage: Pick<Storage, 'getItem'>): CVLibrary {
   return { activeId: doc.id, documents: [doc] };
 }
 
-export function defaultCoverLetter(cv?: CVData): CoverLetterData {
-  const p = cv?.profile;
-  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  return {
-    senderName: p?.fullName || '',
-    senderTitle: p?.jobTitle || '',
-    email: p?.email || '',
-    phone: p?.phone || '',
-    location: p?.location || '',
-    date: today,
+export const COVER_DEFAULTS: Record<Language, { recipientName: string; greeting: string; body: string; closing: string; companyLocation: string }> = {
+  en: {
     recipientName: 'Hiring Manager',
-    recipientTitle: '',
-    company: '',
-    companyLocation: 'Dhaka, Bangladesh',
-    role: p?.jobTitle || '',
-    subject: '',
     greeting: 'Dear Hiring Manager,',
     body: [
       'I am excited to apply for this position. With my experience and skills, I believe I can contribute meaningfully to your team from day one.',
@@ -148,8 +140,65 @@ export function defaultCoverLetter(cv?: CVData): CoverLetterData {
       'Thank you for considering my application. I look forward to the opportunity to discuss how my background fits your needs.',
     ].join('\n\n'),
     closing: 'Sincerely,',
+    companyLocation: 'Dhaka, Bangladesh',
+  },
+  bn: {
+    recipientName: 'নিয়োগ ব্যবস্থাপক',
+    greeting: 'মাননীয় নিয়োগ ব্যবস্থাপক,',
+    body: [
+      'আমি এই পদের জন্য আবেদন করতে আগ্রহী। আমার অভিজ্ঞতা ও দক্ষতা দিয়ে প্রথম দিন থেকেই আপনার দলে অর্থবহ অবদান রাখতে পারব বলে বিশ্বাস করি।',
+      'আগের কাজে আমি পরিমাপযোগ্য ফলাফল, দলগত সহযোগিতা এবং কাজের মান ক্রমাগত উন্নত করার দিকে মনোযোগ দিয়েছি। একই উদ্যম ও শৃঙ্খলা আপনার প্রতিষ্ঠানে নিয়ে আসার সুযোগ পেলে কৃতজ্ঞ থাকব।',
+      'আমার আবেদন বিবেচনা করার জন্য ধন্যবাদ। আমার পটভূমি আপনার প্রয়োজন অনুযায়ী কীভাবে উপযুক্ত, তা আলোচনার সুযোগের অপেক্ষায় রইলাম।',
+    ].join('\n\n'),
+    closing: 'বিনীত,',
+    companyLocation: 'ঢাকা, বাংলাদেশ',
+  },
+};
+
+/** Convert an English "12 December 2026" style date to Bangla, and back. */
+export function localizeCoverDate(date: string, lang: Language): string {
+  const monthsEn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const monthsBn = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const toBnDigits = (v: string) => v.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  const toEnDigits = (v: string) => v.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  let out = date;
+  if (lang === 'bn') {
+    monthsEn.forEach((m, i) => { out = out.replace(m, monthsBn[i]); });
+    out = toBnDigits(out);
+  } else {
+    monthsBn.forEach((m, i) => { out = out.replace(m, monthsEn[i]); });
+    out = toEnDigits(out);
+  }
+  return out;
+}
+
+export function defaultCoverLetter(cv?: CVData, lang?: Language): CoverLetterData {
+  const p = cv?.profile;
+  const outputLanguage: Language = lang ?? (cv?.outputLanguage === 'bn' ? 'bn' : 'en');
+  const d = COVER_DEFAULTS[outputLanguage];
+  const today = localizeCoverDate(
+    new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    outputLanguage,
+  );
+  return {
+    senderName: p?.fullName || '',
+    senderTitle: p?.jobTitle || '',
+    email: p?.email || '',
+    phone: p?.phone || '',
+    location: p?.location || '',
+    date: today,
+    recipientName: d.recipientName,
+    recipientTitle: '',
+    company: '',
+    companyLocation: d.companyLocation,
+    role: p?.jobTitle || '',
+    subject: '',
+    greeting: d.greeting,
+    body: d.body,
+    closing: d.closing,
     style: 'modern',
     primaryColor: cv?.primaryColor || '#4f46e5',
+    outputLanguage,
   };
 }
 

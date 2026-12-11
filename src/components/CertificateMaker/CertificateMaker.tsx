@@ -32,6 +32,8 @@ import { INITIAL_CERTIFICATE_DATA } from '../../data/initialData';
 import { triggerPrint } from '../../utils/helpers';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
 import { CERTIFICATE_TEMPLATES } from '../../data/certificateTemplates';
+import { CERT_LABELS, CERT_WORDING } from '../../lib/certificateLabels';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 
 interface CertificateMakerProps {
   data: CertificateData;
@@ -54,8 +56,27 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const certificateCardRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  const bdLine = [data.recipientClass, data.roll, data.session, data.position].filter(Boolean).join(' • ');
-  const certDescription = bdLine ? `${bdLine}. ${data.description || ''}` : data.description;
+  const bn = lang === 'bn';
+  // Printed labels follow the CERTIFICATE language, not website UI language.
+  const outLang: Language = data.outputLanguage === 'bn' || data.outputLanguage === 'en'
+    ? data.outputLanguage
+    : (data.selectedTemplateId === 'bangla-certificate' ? 'bn' : 'en');
+  const L = CERT_LABELS[outLang];
+  const stripPrefix = (v: string | undefined, words: string[]) => {
+    let out = (v || '').trim();
+    for (const w of words) out = out.replace(new RegExp(`^${w}\\s*`, 'i'), '');
+    return out;
+  };
+  const positionText = outLang === 'bn'
+    ? (data.position || '').replace(/First Position/i, 'প্রথম স্থান').replace(/Second Position/i, 'দ্বিতীয় স্থান').replace(/Third Position/i, 'তৃতীয় স্থান')
+    : (data.position || '');
+  const bdLine = [
+    data.recipientClass && `${L.classLabel} ${stripPrefix(data.recipientClass, ['Class', 'শ্রেণি'])}`,
+    data.roll && `${L.roll} ${stripPrefix(data.roll, ['Roll', 'রোল'])}`,
+    data.session && `${L.session} ${stripPrefix(data.session, ['Session', 'শিক্ষাবর্ষ', 'সেশন'])}`,
+    positionText,
+  ].filter(Boolean).join(' • ');
+  const certDescription = bdLine ? `${bdLine}. ${data.description || L.description}` : data.description;
 
   // Responsive Auto-Scaling Calculation
   useEffect(() => {
@@ -82,14 +103,14 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
   }, []);
 
   const handlePrint = () => {
-    triggerPrint(`${data.recipientName || 'Certificate'}_Certificate`, 'landscape');
+    triggerPrint(`${data.recipientName || L.recipientName}_Certificate`, 'landscape');
   };
 
   const handleDownloadPDF = async () => {
     if (!certificateCardRef.current || isExporting) return;
     setIsExporting('pdf');
     try {
-      const filename = `${data.recipientName || 'Certificate'}_Certificate`;
+      const filename = `${data.recipientName || L.recipientName}_Certificate`;
       const ok = await downloadElementAsPDF(certificateCardRef.current, filename, {
         orientation: 'landscape',
         format: 'a4',
@@ -108,7 +129,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
     if (!certificateCardRef.current || isExporting) return;
     setIsExporting('png');
     try {
-      const filename = `${data.recipientName || 'Certificate'}_Certificate`;
+      const filename = `${data.recipientName || L.recipientName}_Certificate`;
       const ok = await downloadElementAsPNG(certificateCardRef.current, filename, 2.5);
       if (ok) {
         setExportSuccess(true);
@@ -152,6 +173,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
 
   // Determine font family classes
   const getHeadingFont = () => {
+    if (outLang === 'bn') return 'font-bengali';
     if (fontPairing === 'cinzel-academic') return 'font-cinzel';
     if (fontPairing === 'playfair-modern') return 'font-serif-display';
     if (fontPairing === 'sans-tech') return 'font-mono uppercase';
@@ -159,6 +181,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
   };
 
   const getRecipientFont = () => {
+    if (outLang === 'bn') return 'font-bengali font-bold';
     if (fontPairing === 'cinzel-academic') return 'font-cinzel';
     if (fontPairing === 'playfair-modern') return 'font-serif-display italic';
     if (fontPairing === 'sans-tech') return 'font-mono font-bold tracking-widest';
@@ -173,10 +196,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           <div className="w-16 h-16 rounded-full border-2 border-slate-300 bg-gradient-to-tr from-slate-200 via-slate-100 to-white flex flex-col items-center justify-center p-1 shadow-md text-center">
             <Star className="w-5 h-5 mb-0.5 text-slate-700 fill-slate-700" />
             <span className="text-[7px] font-bold uppercase tracking-widest leading-none text-slate-800">
-              ACCREDITED
+              {L.accredited}
             </span>
           </div>
-          <span className="text-[9px] font-mono text-slate-400 mt-1">ID: {data.certificateId || 'CERT-2026'}</span>
+          <span className="text-[9px] font-mono text-slate-400 mt-1">{L.id}: {data.certificateId || 'CERT-2026'}</span>
         </div>
       );
     }
@@ -187,10 +210,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           <div className="w-16 h-16 rounded-full border-2 border-emerald-600 bg-gradient-to-tr from-emerald-100 to-emerald-50 flex flex-col items-center justify-center p-1 shadow-md text-center">
             <ShieldCheck className="w-5 h-5 mb-0.5 text-emerald-700" />
             <span className="text-[7px] font-bold uppercase tracking-widest leading-none text-emerald-800">
-              EXCELLENCE
+              {L.excellence}
             </span>
           </div>
-          <span className="text-[9px] font-mono text-slate-400 mt-1">ID: {data.certificateId || 'CERT-2026'}</span>
+          <span className="text-[9px] font-mono text-slate-400 mt-1">{L.id}: {data.certificateId || 'CERT-2026'}</span>
         </div>
       );
     }
@@ -201,10 +224,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           <div className="w-16 h-16 rounded-full border-2 border-blue-600 bg-gradient-to-tr from-blue-100 to-blue-50 flex flex-col items-center justify-center p-1 shadow-md text-center">
             <CheckCircle2 className="w-5 h-5 mb-0.5 text-blue-700" />
             <span className="text-[7px] font-bold uppercase tracking-widest leading-none text-blue-800">
-              VERIFIED
+              {L.verified}
             </span>
           </div>
-          <span className="text-[9px] font-mono text-slate-400 mt-1">ID: {data.certificateId || 'CERT-2026'}</span>
+          <span className="text-[9px] font-mono text-slate-400 mt-1">{L.id}: {data.certificateId || 'CERT-2026'}</span>
         </div>
       );
     }
@@ -218,14 +241,14 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         >
           <Award className="w-5 h-5 mb-0.5" style={{ color: primaryColor }} />
           <span className="text-[7px] font-bold uppercase tracking-widest leading-none" style={{ color: primaryColor }}>
-            OFFICIAL SEAL
+            {L.officialSeal}
           </span>
         </div>
         <span className="text-[9px] font-mono text-slate-400 mt-1">
-          ID: {data.certificateId || 'CERT-2026-001'}
+          {L.id}: {data.certificateId || 'CERT-2026-001'}
         </span>
         <span className="text-[9px] text-slate-500">
-          {data.issueDate || 'Issued 2026'}
+          {data.issueDate || L.issued}
         </span>
       </div>
     );
@@ -246,19 +269,19 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             <Award className="w-6 h-6 text-white" />
           </div>
           <h3 className="font-bold text-xs uppercase tracking-widest text-white/90">
-            {(data.organization || data.organizationName) || 'DESIGN ACADEMY'}
+            {(data.organization || data.organizationName) || L.organization}
           </h3>
         </div>
 
         {/* Rotated Vertical Title */}
         <div className="my-auto transform -rotate-90 origin-left translate-y-24 translate-x-4">
           <span className="text-xl font-black uppercase tracking-[0.3em] whitespace-nowrap text-white/95">
-            HONORARY AWARD // 2026
+            {L.honoraryAward}
           </span>
         </div>
 
         <div className="space-y-1 font-mono text-[10px] text-white/80 border-t border-white/20 pt-3">
-          <div>CREDENTIAL ID:</div>
+          <div>{L.credentialId}:</div>
           <div className="font-bold text-white">{data.certificateId || 'CERT-2026-001'}</div>
           <div>DATE: {data.issueDate || '2026'}</div>
         </div>
@@ -269,9 +292,9 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         <div className="space-y-1">
           <div className="w-6 h-6 bg-rose-600 mb-2" />
           <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase">
-            {data.title || 'Certificate of Excellence'}
+            {data.title || L.title}
           </h1>
-          <p className="text-xs text-slate-500 font-medium">This is officially conferred upon:</p>
+          <p className="text-xs text-slate-500 font-medium">{L.conferredUpon}</p>
         </div>
 
         <div className="my-auto py-4">
@@ -279,10 +302,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             className="text-4xl font-black tracking-tight text-slate-950 pb-2 border-b-4 inline-block"
             style={{ borderColor: primaryColor }}
           >
-            {data.recipientName || 'Candidate Full Name'}
+            {data.recipientName || L.recipientName}
           </h2>
           <p className="max-w-xl text-xs text-slate-600 mt-4 leading-relaxed font-sans">
-            {certDescription || 'For outstanding architectural design and exceptional dedication to creative research.'}
+            {certDescription || L.description}
           </p>
         </div>
 
@@ -294,12 +317,12 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             ) : (
               <div className="h-6 w-32 border-b-2 border-slate-900" />
             )}
-            <span className="font-bold text-xs block text-slate-900">{data.signatory1Name || 'Signatory Name'}</span>
-            <span className="text-[10px] text-slate-500 block">{data.signatory1Title || 'Director of Academy'}</span>
+            <span className="font-bold text-xs block text-slate-900">{data.signatory1Name || L.signatoryName}</span>
+            <span className="text-[10px] text-slate-500 block">{data.signatory1Title || L.authorizedSignatory}</span>
           </div>
 
           <div className="w-16 h-16 rounded-full border-4 border-slate-900 flex items-center justify-center p-1 text-center font-bold text-[8px] uppercase tracking-wider">
-            OFFICIAL STAMP
+            {L.officialStamp}
           </div>
 
           <div className="space-y-1 text-right">
@@ -308,8 +331,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             ) : (
               <div className="h-6 w-32 border-b-2 border-slate-900 ml-auto" />
             )}
-            <span className="font-bold text-xs block text-slate-900">{data.signatory2Name || 'Lead Authority'}</span>
-            <span className="text-[10px] text-slate-500 block">{data.signatory2Title || 'Program Dean'}</span>
+            <span className="font-bold text-xs block text-slate-900">{data.signatory2Name || L.signatoryName}</span>
+            <span className="text-[10px] text-slate-500 block">{data.signatory2Title || L.authorizedSignatory}</span>
           </div>
         </div>
       </div>
@@ -326,31 +349,31 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         className="absolute -top-7 -left-12 w-48 py-2 text-white text-center font-bold text-[10px] tracking-widest uppercase shadow-lg transform -rotate-45"
         style={{ backgroundColor: primaryColor }}
       >
-        ★ EXCELLENCE ★
+        ★ {L.excellence} ★
       </div>
 
       {/* Corporate Header */}
       <div className="text-center pt-2 pl-12 pr-4">
         <h3 className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: primaryColor }}>
-          {(data.organization || data.organizationName) || 'EXECUTIVE LEADERSHIP COUNCIL'}
+          {(data.organization || data.organizationName) || L.organization}
         </h3>
         <h1 className="text-3xl font-serif font-bold text-slate-900 mt-1 uppercase tracking-wide">
-          {data.title || 'Corporate Achievement Award'}
+          {data.title || L.title}
         </h1>
         <div className="w-24 h-0.5 mx-auto mt-2" style={{ backgroundColor: primaryColor }} />
       </div>
 
       {/* Recipient */}
       <div className="text-center my-auto py-2">
-        <span className="text-xs text-slate-500 italic block mb-1">Presented with distinction to</span>
+        <span className="text-xs text-slate-500 italic block mb-1">{L.presentedDistinction}</span>
         <h2
           className="text-4xl font-serif font-bold tracking-tight pb-2 inline-block px-8"
           style={{ color: secondaryColor }}
         >
-          {data.recipientName || 'Candidate Full Name'}
+          {data.recipientName || L.recipientName}
         </h2>
         <p className="max-w-xl mx-auto text-xs text-slate-600 mt-3 leading-relaxed">
-          {certDescription || 'For demonstrating peerless leadership, corporate vision, and transformative milestones.'}
+          {certDescription || L.description}
         </p>
       </div>
 
@@ -363,8 +386,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             <div className="h-7 w-28 border-b border-slate-400 mx-auto" />
           )}
           <div className="border-t border-slate-300 pt-1 mt-1">
-            <span className="font-bold text-xs block text-slate-900">{data.signatory1Name || 'Chief Executive'}</span>
-            <span className="text-[10px] text-slate-500">{data.signatory1Title || 'Managing Director'}</span>
+            <span className="font-bold text-xs block text-slate-900">{data.signatory1Name || L.signatoryName}</span>
+            <span className="text-[10px] text-slate-500">{data.signatory1Title || L.authorizedSignatory}</span>
           </div>
         </div>
 
@@ -377,8 +400,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             <div className="h-7 w-28 border-b border-slate-400 mx-auto" />
           )}
           <div className="border-t border-slate-300 pt-1 mt-1">
-            <span className="font-bold text-xs block text-slate-900">{data.signatory2Name || 'Board Chair'}</span>
-            <span className="text-[10px] text-slate-500">{data.signatory2Title || 'Executive Vice President'}</span>
+            <span className="font-bold text-xs block text-slate-900">{data.signatory2Name || L.signatoryName}</span>
+            <span className="text-[10px] text-slate-500">{data.signatory2Title || L.authorizedSignatory}</span>
           </div>
         </div>
       </div>
@@ -402,53 +425,53 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           <Cpu className="w-6 h-6 text-cyan-400" />
           <div>
             <h3 className="font-bold text-xs uppercase tracking-widest text-cyan-200">
-              {(data.organization || data.organizationName) || 'QUANTUM CODE FOUNDATION'}
+              {(data.organization || data.organizationName) || L.organization}
             </h3>
-            <p className="text-[9px] text-cyan-500">ENGINEERING CREDENTIAL VERIFICATION NODE</p>
+            <p className="text-[9px] text-cyan-500">{L.engineeringNode}</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-950 border border-cyan-500 text-[10px] text-cyan-300">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>VERIFIED ON-CHAIN</span>
+          <span>{L.verifiedOnChain}</span>
         </div>
       </div>
 
       {/* Center Body */}
       <div className="text-center my-auto py-2">
         <span className="text-[10px] text-cyan-500 tracking-widest uppercase block mb-1">
-          // CERTIFICATE OF MASTERY //
+          {L.mastery}
         </span>
         <h1 className="text-2xl font-bold tracking-wider text-white uppercase mb-4">
-          {data.title || 'Fullstack Cloud Architect'}
+          {data.title || L.title}
         </h1>
 
-        <span className="text-xs text-slate-400 block mb-1">CONFERRED UNTO OPERATOR:</span>
+        <span className="text-xs text-slate-400 block mb-1">{L.conferredOperator}</span>
         <h2 className="text-3xl font-black tracking-widest text-cyan-300 uppercase py-1 border-b border-cyan-800 inline-block px-8">
-          {data.recipientName || 'ALEX CHEN'}
+          {data.recipientName || L.recipientName}
         </h2>
         <p className="max-w-xl mx-auto text-[11px] text-slate-400 mt-3 leading-relaxed">
-          {certDescription || 'Demonstrated master-level competencies in distributed algorithms, cryptographic systems, and microservices.'}
+          {certDescription || L.description}
         </p>
       </div>
 
       {/* Cryptographic Verification Box + Signatures */}
       <div className="flex items-end justify-between border-t border-cyan-900 pt-3 text-[10px]">
         <div className="space-y-0.5">
-          <span className="text-slate-500 block">AUTHORIZED LEAD:</span>
-          <span className="font-bold text-white block">{data.signatory1Name || 'Principal Engineer'}</span>
-          <span className="text-cyan-600 block">{data.signatory1Title || 'Core Kernel'}</span>
+          <span className="text-slate-500 block">{L.authorizedLead}</span>
+          <span className="font-bold text-white block">{data.signatory1Name || L.signatoryName}</span>
+          <span className="text-cyan-600 block">{data.signatory1Title || L.authorizedSignatory}</span>
         </div>
 
         <div className="p-2 bg-slate-900 rounded border border-cyan-700 text-center font-mono">
-          <div className="text-[8px] text-slate-400">SHA-256 HASH VERIFICATION</div>
+          <div className="text-[8px] text-slate-400">{L.hashVerification}</div>
           <div className="text-[10px] text-emerald-400 font-bold">8f4b-2a99-10e3-4c91</div>
-          <div className="text-[8px] text-cyan-500 mt-0.5">ID: {data.certificateId || 'CERT-CYBER-01'}</div>
+          <div className="text-[8px] text-cyan-500 mt-0.5">{L.id}: {data.certificateId || 'CERT-CYBER-01'}</div>
         </div>
 
         <div className="space-y-0.5 text-right">
-          <span className="text-slate-500 block">SECURITY CHAIR:</span>
-          <span className="font-bold text-white block">{data.signatory2Name || 'Chief Architect'}</span>
-          <span className="text-cyan-600 block">{data.signatory2Title || 'Security Fellow'}</span>
+          <span className="text-slate-500 block">{L.securityChair}</span>
+          <span className="font-bold text-white block">{data.signatory2Name || L.signatoryName}</span>
+          <span className="text-cyan-600 block">{data.signatory2Title || L.authorizedSignatory}</span>
         </div>
       </div>
     </div>
@@ -469,10 +492,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
       {/* Header */}
       <div className="text-center pt-2">
         <h3 className="text-xs font-bold uppercase tracking-[0.35em] text-amber-400">
-          {(data.organization || data.organizationName) || 'THE SOCIETY OF HONORS'}
+          {(data.organization || data.organizationName) || L.organization}
         </h3>
         <h1 className="text-3xl font-serif font-black tracking-widest text-amber-200 mt-2 uppercase">
-          {data.title || 'Distinguished Fellow Award'}
+          {data.title || L.title}
         </h1>
         <div className="flex items-center justify-center gap-2 mt-2">
           <div className="w-8 h-px bg-amber-500" />
@@ -483,12 +506,12 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
 
       {/* Recipient */}
       <div className="text-center my-auto py-2">
-        <span className="text-xs text-amber-500 italic block mb-1 tracking-widest">IS BESTOWED WITH ADMIRATION UPON</span>
+        <span className="text-xs text-amber-500 italic block mb-1 tracking-widest">{L.presentedAdmiration}</span>
         <h2 className="text-4xl font-serif font-bold tracking-wider text-amber-100 pb-2 inline-block px-10 border-b-2 border-amber-500">
-          {data.recipientName || 'Candidate Full Name'}
+          {data.recipientName || L.recipientName}
         </h2>
         <p className="max-w-xl mx-auto text-xs text-amber-200/80 mt-4 leading-relaxed font-serif">
-          {certDescription || 'For unparalleled merit, enduring stewardship, and exemplary contributions to the profession.'}
+          {certDescription || L.description}
         </p>
       </div>
 
@@ -496,8 +519,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
       <div className="flex items-end justify-between px-6 pb-2 text-xs">
         <div className="text-center w-44">
           <div className="h-7 w-28 border-b border-amber-500/60 mx-auto" />
-          <span className="font-bold text-amber-300 block text-xs mt-1">{data.signatory1Name || 'Grand Chancellor'}</span>
-          <span className="text-[10px] text-amber-500">{data.signatory1Title || 'Presiding Fellow'}</span>
+          <span className="font-bold text-amber-300 block text-xs mt-1">{data.signatory1Name || L.signatoryName}</span>
+          <span className="text-[10px] text-amber-500">{data.signatory1Title || L.authorizedSignatory}</span>
         </div>
 
         <div className="flex flex-col items-center">
@@ -509,8 +532,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
 
         <div className="text-center w-44">
           <div className="h-7 w-28 border-b border-amber-500/60 mx-auto" />
-          <span className="font-bold text-amber-300 block text-xs mt-1">{data.signatory2Name || 'Secretary General'}</span>
-          <span className="text-[10px] text-amber-500">{data.signatory2Title || 'Executive Dean'}</span>
+          <span className="font-bold text-amber-300 block text-xs mt-1">{data.signatory2Name || L.signatoryName}</span>
+          <span className="text-[10px] text-amber-500">{data.signatory2Title || L.authorizedSignatory}</span>
         </div>
       </div>
     </div>
@@ -531,36 +554,36 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
 
       <div className="text-center pt-2">
         <h3 className="text-xs font-serif uppercase tracking-[0.25em] text-emerald-800 font-semibold">
-          {(data.organization || data.organizationName) || 'INSTITUTE OF ARTS & DESIGN'}
+          {(data.organization || data.organizationName) || L.organization}
         </h3>
         <h1 className="text-3xl font-serif italic text-emerald-900 mt-1">
-          {data.title || 'Certificate of Artistry'}
+          {data.title || L.title}
         </h1>
       </div>
 
       <div className="text-center my-auto py-2">
-        <span className="text-xs text-emerald-700 italic block mb-1 font-serif">Graciously presented to</span>
+        <span className="text-xs text-emerald-700 italic block mb-1 font-serif">{L.graciouslyPresented}</span>
         <h2 className="text-4xl font-serif font-bold tracking-tight text-emerald-950 pb-2 inline-block px-10 border-b border-emerald-600">
-          {data.recipientName || 'Candidate Full Name'}
+          {data.recipientName || L.recipientName}
         </h2>
         <p className="max-w-xl mx-auto text-xs text-emerald-800 mt-3 leading-relaxed font-serif">
-          {certDescription || 'For completing the master culinary & botanic design curriculum with highest distinction.'}
+          {certDescription || L.description}
         </p>
       </div>
 
       <div className="flex items-end justify-between px-6 pb-2 text-xs font-serif">
         <div className="text-center w-44">
           <div className="h-6 w-28 border-b border-emerald-600 mx-auto" />
-          <span className="font-bold text-emerald-900 block text-xs mt-1">{data.signatory1Name || 'Lead Master'}</span>
-          <span className="text-[10px] text-emerald-700">{data.signatory1Title || 'Program Curator'}</span>
+          <span className="font-bold text-emerald-900 block text-xs mt-1">{data.signatory1Name || L.signatoryName}</span>
+          <span className="text-[10px] text-emerald-700">{data.signatory1Title || L.authorizedSignatory}</span>
         </div>
 
         {renderSeal()}
 
         <div className="text-center w-44">
           <div className="h-6 w-28 border-b border-emerald-600 mx-auto" />
-          <span className="font-bold text-emerald-900 block text-xs mt-1">{data.signatory2Name || 'Dean of Arts'}</span>
-          <span className="text-[10px] text-emerald-700">{data.signatory2Title || 'Honorary Trustee'}</span>
+          <span className="font-bold text-emerald-900 block text-xs mt-1">{data.signatory2Name || L.signatoryName}</span>
+          <span className="text-[10px] text-emerald-700">{data.signatory2Title || L.authorizedSignatory}</span>
         </div>
       </div>
     </div>
@@ -584,44 +607,44 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           <Trophy className="w-8 h-8 text-amber-400" />
         </div>
         <h3 className="text-xs font-black uppercase tracking-widest text-amber-400">
-          {(data.organization || data.organizationName) || 'CHAMPIONSHIP ATHLETIC FEDERATION'}
+          {(data.organization || data.organizationName) || L.organization}
         </h3>
         <h1 className="text-3xl font-black uppercase tracking-wider text-white mt-1">
-          {data.title || 'FIRST PLACE • CHAMPION'}
+          {data.title || L.title}
         </h1>
       </div>
 
       <div className="text-center my-auto py-2 z-10">
         <span className="text-xs text-amber-300 uppercase tracking-widest font-bold block mb-1">
-          AWARDED TO ATHLETE
+          {L.awardedAthlete}
         </span>
         <h2 className="text-4xl font-black tracking-wider text-amber-400 uppercase pb-2 inline-block px-10 border-b-4 border-amber-500">
-          {data.recipientName || 'MARCUS VANCE'}
+          {data.recipientName || L.recipientName}
         </h2>
         <p className="max-w-xl mx-auto text-xs text-slate-300 mt-3 leading-relaxed font-sans">
-          {certDescription || 'For outstanding endurance, championship sportsmanship, and record-breaking performance in the National Tournament.'}
+          {certDescription || L.description}
         </p>
       </div>
 
       <div className="flex items-end justify-between px-6 pb-2 text-xs font-mono z-10">
         <div className="text-center w-44">
           <div className="h-6 w-28 border-b border-amber-400 mx-auto" />
-          <span className="font-bold text-white block text-xs mt-1">{data.signatory1Name || 'Tournament Referee'}</span>
-          <span className="text-[10px] text-slate-400">{data.signatory1Title || 'Chief Official'}</span>
+          <span className="font-bold text-white block text-xs mt-1">{data.signatory1Name || L.signatoryName}</span>
+          <span className="text-[10px] text-slate-400">{data.signatory1Title || L.authorizedSignatory}</span>
         </div>
 
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 text-slate-950 flex flex-col items-center justify-center font-black shadow-lg">
             <Award className="w-5 h-5 mb-0.5 text-slate-950" />
-            <span className="text-[8px] tracking-widest">GOLD</span>
+            <span className="text-[8px] tracking-widest">{L.gold}</span>
           </div>
-          <span className="text-[9px] text-slate-400 mt-1 font-mono">RECORD ID: {data.certificateId || 'ATH-2026'}</span>
+          <span className="text-[9px] text-slate-400 mt-1 font-mono">RECORD {L.id}: {data.certificateId || 'ATH-2026'}</span>
         </div>
 
         <div className="text-center w-44">
           <div className="h-6 w-28 border-b border-amber-400 mx-auto" />
-          <span className="font-bold text-white block text-xs mt-1">{data.signatory2Name || 'Federation President'}</span>
-          <span className="text-[10px] text-slate-400">{data.signatory2Title || 'Commissioner'}</span>
+          <span className="font-bold text-white block text-xs mt-1">{data.signatory2Name || L.signatoryName}</span>
+          <span className="text-[10px] text-slate-400">{data.signatory2Title || L.authorizedSignatory}</span>
         </div>
       </div>
     </div>
@@ -634,44 +657,44 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
     <div className="relative h-full w-full p-12 flex flex-col justify-between bg-white text-slate-900 border border-slate-300 select-none font-sans">
       <div className="flex items-center justify-between border-b border-slate-900 pb-3">
         <span className="font-mono text-xs font-bold text-slate-900 tracking-widest">
-          {(data.organization || data.organizationName) || 'STUDIO MONOLINE'}
+          {(data.organization || data.organizationName) || L.organization}
         </span>
-        <span className="font-mono text-xs text-slate-400">CREDENTIAL ARCHIVE // 2026</span>
+        <span className="font-mono text-xs text-slate-400">{L.credentialArchive}</span>
       </div>
 
       <div className="my-auto py-4">
         <h1 className="text-2xl font-light tracking-[0.2em] text-slate-900 uppercase">
-          {data.title || 'CERTIFICATE OF COMPLETION'}
+          {data.title || L.title}
         </h1>
         <div className="mt-8">
-          <span className="text-xs text-slate-400 block mb-1">CONFERRED UPON</span>
+          <span className="text-xs text-slate-400 block mb-1">{L.conferredUponShort}</span>
           <h2 className="text-4xl font-bold tracking-tight text-slate-950">
-            {data.recipientName || 'Candidate Full Name'}
+            {data.recipientName || L.recipientName}
           </h2>
           <p className="max-w-lg text-xs text-slate-500 mt-4 leading-relaxed">
-            {certDescription || 'For completing the specialized program and demonstrating rigorous conceptual proficiency.'}
+            {certDescription || L.description}
           </p>
         </div>
       </div>
 
       <div className="flex items-end justify-between border-t border-slate-200 pt-4 text-xs font-mono">
         <div className="space-y-1">
-          <span className="text-slate-400 block text-[10px]">SIGNATURE 01</span>
-          <span className="font-bold text-slate-900 block">{data.signatory1Name || 'Authorized Signatory'}</span>
-          <span className="text-slate-500 block text-[10px]">{data.signatory1Title || 'Lead Curator'}</span>
+          <span className="text-slate-400 block text-[10px]">{L.signature1}</span>
+          <span className="font-bold text-slate-900 block">{data.signatory1Name || L.signatoryName}</span>
+          <span className="text-slate-500 block text-[10px]">{data.signatory1Title || L.authorizedSignatory}</span>
         </div>
 
         <div className="text-center">
           <div className="w-12 h-12 rounded-full border border-slate-900 flex items-center justify-center text-[8px] font-bold">
-            SEAL
+            {L.seal}
           </div>
-          <span className="text-[9px] text-slate-400 mt-1 block">ID: {data.certificateId || 'CERT-001'}</span>
+          <span className="text-[9px] text-slate-400 mt-1 block">{L.id}: {data.certificateId || 'CERT-001'}</span>
         </div>
 
         <div className="space-y-1 text-right">
-          <span className="text-slate-400 block text-[10px]">SIGNATURE 02</span>
-          <span className="font-bold text-slate-900 block">{data.signatory2Name || 'Executive Dean'}</span>
-          <span className="text-slate-500 block text-[10px]">{data.signatory2Title || 'Academy Director'}</span>
+          <span className="text-slate-400 block text-[10px]">{L.signature2}</span>
+          <span className="font-bold text-slate-900 block">{data.signatory2Name || L.signatoryName}</span>
+          <span className="text-slate-500 block text-[10px]">{data.signatory2Title || L.authorizedSignatory}</span>
         </div>
       </div>
     </div>
@@ -707,13 +730,13 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <Award className="w-8 h-8" style={{ color: primaryColor}} />
         </div>
  <h3 className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: primaryColor}}>
-          {(data.organization || data.organizationName) || 'ACADEMIC EXCELLENCE COUNCIL'}
+          {(data.organization || data.organizationName) || L.organization}
         </h3>
  <h1 className={`text-3xl ${getHeadingFont()} font-bold text-slate-900 mt-2 tracking-wide uppercase`}>
-          {data.title || 'Certificate of Achievement'}
+          {data.title || L.title}
         </h1>
  <p className="text-xs italic text-slate-500 mt-1">
-          This acknowledgment is honorably presented to:
+          {L.acknowledgmentPresented}
         </p>
       </div>
 
@@ -723,16 +746,16 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  className={`text-4xl ${getRecipientFont()} font-bold tracking-tight pb-2 inline-block border-b-2 px-12`}
           style={{ color: secondaryColor, borderColor: primaryColor }}
         >
-          {data.recipientName || 'Candidate Full Name'}
+          {data.recipientName || L.recipientName}
         </h2>
  <p className="max-w-xl mx-auto text-xs text-slate-600 mt-4 leading-relaxed font-sans">
-          {certDescription || 'For demonstrating exceptional performance and proficiency in the prescribed coursework.'}
+          {certDescription || L.description}
         </p>
       </div>
 
       {/* Bottom Signatories and Verification */}
  <div className="flex items-end justify-between px-6 pb-2 text-xs">
-        {/* Signatory 1 */}
+        {/* {bn ? 'স্বাক্ষরকারী ১' : 'Signatory 1'} */}
  <div className="text-center w-48">
           {data.signatory1Signature ? (
  <img src={data.signatory1Signature} alt="Signature 1" className="h-10 max-w-[130px] object-contain mx-auto" />
@@ -740,15 +763,15 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="h-9 w-32 border-b border-slate-400 mx-auto" />
           )}
  <div className="border-t border-slate-400 pt-1 mt-1">
- <span className="font-bold text-slate-800 block text-xs">{data.signatory1Name || 'Authorized Signatory'}</span>
- <span className="text-[10px] text-slate-500">{data.signatory1Title || 'Program Director'}</span>
+ <span className="font-bold text-slate-800 block text-xs">{data.signatory1Name || L.signatoryName}</span>
+ <span className="text-[10px] text-slate-500">{data.signatory1Title || L.authorizedSignatory}</span>
           </div>
         </div>
 
         {/* Central Seal / Badge */}
         {renderSeal()}
 
-        {/* Signatory 2 */}
+        {/* {bn ? 'স্বাক্ষরকারী ২' : 'Signatory 2'} */}
  <div className="text-center w-48">
           {data.signatory2Signature ? (
  <img src={data.signatory2Signature} alt="Signature 2" className="h-10 max-w-[130px] object-contain mx-auto" />
@@ -756,8 +779,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="h-9 w-32 border-b border-slate-400 mx-auto" />
           )}
  <div className="border-t border-slate-400 pt-1 mt-1">
- <span className="font-bold text-slate-800 block text-xs">{data.signatory2Name || 'Lead Authority'}</span>
- <span className="text-[10px] text-slate-500">{data.signatory2Title || 'Executive Dean'}</span>
+ <span className="font-bold text-slate-800 block text-xs">{data.signatory2Name || L.signatoryName}</span>
+ <span className="text-[10px] text-slate-500">{data.signatory2Title || L.authorizedSignatory}</span>
           </div>
         </div>
       </div>
@@ -787,7 +810,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white rg-btn-primary shadow-xs transition"
               >
  <Sparkles className="w-3.5 h-3.5 text-gray-300" />
-                <span>{CERTIFICATE_TEMPLATES.length} Templates</span>
+                <span>{bn ? `${CERTIFICATE_TEMPLATES.length}টি টেমপ্লেট` : `${CERTIFICATE_TEMPLATES.length} Templates`}</span>
               </button>
             )}
 
@@ -801,12 +824,18 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           </div>
         </div>
 
+ <div className="rg-card rounded-lg p-4">
+          <DocumentLanguageToggle uiLang={lang} value={outLang}
+            onChange={(l) => onChange({ ...data, outputLanguage: l })}
+            labelEn="Certificate Language / সার্টিফিকেটের ভাষা" labelBn="সার্টিফিকেটের ভাষা / Certificate Language" />
+        </div>
+
         {/* Design Architecture Selector */}
  <div className="space-y-1.5 p-3 rounded-xl bg-[#f7f7f5] dark:bg-[#2f2f2f]/60 border border-[#e9e9e7] dark:border-[#3a3a3a]">
  <label className="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
  <span className="flex items-center gap-1.5">
  <Layers className="w-3.5 h-3.5 text-[#2383e2]" />
-              <span>Design Layout Architecture</span>
+              <span>{bn ? 'ডিজাইন লেআউটের ধরন' : 'Design Layout Architecture'}</span>
             </span>
  <span className="text-[10px] text-[#2383e2] dark:text-[#4a9be8] font-mono font-semibold">
               {effectiveLayoutType}
@@ -814,14 +843,14 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           </label>
  <div className="grid grid-cols-2 gap-1.5 pt-1">
             {[
-              { id: 'classic-royal', label: 'Classic Royal Guilloche' },
-              { id: 'modern-bauhaus', label: 'Modern Bauhaus Split' },
-              { id: 'corporate-sash', label: 'Corporate Corner Sash' },
-              { id: 'cyber-matrix', label: 'Cyber Tech Matrix' },
-              { id: 'art-deco', label: '1920s Art Deco Gatsby' },
-              { id: 'botanical-ivy', label: 'Botanical Leaf Frame' },
-              { id: 'sports-championship', label: 'Athletic Championship' },
-              { id: 'minimalist-monoline', label: 'Minimalist Monoline' },
+              { id: 'classic-royal', label: 'Classic Royal Guilloche', labelBn: 'ক্লাসিক রাজকীয়' },
+              { id: 'modern-bauhaus', label: 'Modern Bauhaus Split', labelBn: 'আধুনিক ভাগ করা' },
+              { id: 'corporate-sash', label: 'Corporate Corner Sash', labelBn: 'কর্পোরেট কোণা' },
+              { id: 'cyber-matrix', label: 'Cyber Tech Matrix', labelBn: 'সাইবার টেক' },
+              { id: 'art-deco', label: '1920s Art Deco Gatsby', labelBn: 'আর্ট ডেকো' },
+              { id: 'botanical-ivy', label: 'Botanical Leaf Frame', labelBn: 'পাতার ফ্রেম' },
+              { id: 'sports-championship', label: 'Athletic Championship', labelBn: 'ক্রীড়া চ্যাম্পিয়নশিপ' },
+              { id: 'minimalist-monoline', label: 'Minimalist Monoline', labelBn: 'সাধারণ এক লাইন' },
             ].map((arch) => (
               <button
                 key={arch.id}
@@ -833,7 +862,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                     : 'border-[#e9e9e7] dark:border-[#3a3a3a] bg-white dark:bg-[#202020] text-slate-700 dark:text-slate-300 hover:bg-[#f7f7f5] dark:hover:bg-slate-800'
                 }`}
               >
-                {arch.label}
+                {bn ? arch.labelBn : arch.label}
               </button>
             ))}
           </div>
@@ -844,7 +873,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="flex items-center justify-between">
  <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
  <Palette className="w-3.5 h-3.5 text-[#2383e2]" />
-              <span>Color Themes</span>
+              <span>{bn ? 'রঙের থিম' : 'Color Themes'}</span>
             </label>
             {onOpenTemplates && (
               <button
@@ -852,19 +881,19 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 onClick={onOpenTemplates}
  className="text-[#2383e2] dark:text-[#4a9be8] font-semibold hover:underline"
               >
-                Browse all 75
+                {bn ? `সব ${CERTIFICATE_TEMPLATES.length}টি দেখুন` : `Browse all ${CERTIFICATE_TEMPLATES.length}`}
               </button>
             )}
           </div>
 
  <div className="grid grid-cols-2 gap-2">
             {[
-              { id: 'gold-classic', label: 'Gold Classic', p: '#b45309', s: '#78350f', a: '#fef3c7', b: '#fcfbf7' },
-              { id: 'navy-ivy', label: 'Navy Ivy League', p: '#1e3a8a', s: '#172554', a: '#eff6ff', b: '#ffffff' },
-              { id: 'emerald-modern', label: 'Emerald Modern', p: '#047857', s: '#064e3b', a: '#ecfdf5', b: '#f9fdfa' },
-              { id: 'burgundy-royal', label: 'Royal Burgundy', p: '#831843', s: '#500724', a: '#fdf2f8', b: '#fcfafc' },
-              { id: 'midnight-onyx', label: 'Midnight Onyx', p: '#09090b', s: '#d97706', a: '#fef3c7', b: '#fafafa' },
-              { id: 'sapphire-executive', label: 'Sapphire Tech', p: '#0284c7', s: '#0369a1', a: '#e0f2fe', b: '#ffffff' },
+              { id: 'gold-classic', label: 'Gold Classic', labelBn: 'সোনালি ক্লাসিক', p: '#b45309', s: '#78350f', a: '#fef3c7', b: '#fcfbf7' },
+              { id: 'navy-ivy', label: 'Navy Ivy League', labelBn: 'নেভি নীল', p: '#1e3a8a', s: '#172554', a: '#eff6ff', b: '#ffffff' },
+              { id: 'emerald-modern', label: 'Emerald Modern', labelBn: 'সবুজ আধুনিক', p: '#047857', s: '#064e3b', a: '#ecfdf5', b: '#f9fdfa' },
+              { id: 'burgundy-royal', label: 'Royal Burgundy', labelBn: 'রাজকীয় লাল', p: '#831843', s: '#500724', a: '#fdf2f8', b: '#fcfafc' },
+              { id: 'midnight-onyx', label: 'Midnight Onyx', labelBn: 'মাঝরাত কালো', p: '#09090b', s: '#d97706', a: '#fef3c7', b: '#fafafa' },
+              { id: 'sapphire-executive', label: 'Sapphire Tech', labelBn: 'নীল টেক', p: '#0284c7', s: '#0369a1', a: '#e0f2fe', b: '#ffffff' },
             ].map((preset) => (
               <button
                 key={preset.id}
@@ -882,7 +911,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 }`}
               >
  <span className="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: preset.p}} />
- <span className="truncate">{preset.label}</span>
+ <span className="truncate">{bn ? preset.labelBn : preset.label}</span>
               </button>
             ))}
           </div>
@@ -920,8 +949,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             </label>
             <input
               type="text"
-              value={data.organization || data.organizationName || ''}
-              placeholder="e.g. Mirpur Govt. High School, Dhaka"
+              value={data.organization || data.organizationName || L.organization}
+              placeholder={bn ? 'যেমন: মিরপুর সরকারি উচ্চ বিদ্যালয়, ঢাকা' : 'e.g. Mirpur Govt. High School, Dhaka'}
               onChange={(e) => onChange({ ...data, organization: e.target.value, organizationName: e.target.value })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
             />
@@ -970,10 +999,10 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           </div>
  <div className="grid grid-cols-2 gap-2">
             {([
-              ['recipientClass', lang === 'bn' ? 'শ্রেণি' : 'Class', 'Class 10 / HSC 2nd Year'],
-              ['roll', lang === 'bn' ? 'রোল' : 'Roll', 'Roll 05'],
-              ['session', lang === 'bn' ? 'সেশন' : 'Session', 'Session 2025-26'],
-              ['position', lang === 'bn' ? 'স্থান / ফলাফল' : 'Position / Result', 'First Position / GPA 5.00'],
+              ['recipientClass', lang === 'bn' ? 'শ্রেণি' : 'Class', bn ? 'দশম শ্রেণি / HSC ২য় বর্ষ' : 'Class 10 / HSC 2nd Year'],
+              ['roll', lang === 'bn' ? 'রোল' : 'Roll', bn ? 'রোল ০৫' : 'Roll 05'],
+              ['session', lang === 'bn' ? 'সেশন' : 'Session', bn ? 'শিক্ষাবর্ষ ২০২৫-২৬' : 'Session 2025-26'],
+              ['position', lang === 'bn' ? 'স্থান / ফলাফল' : 'Position / Result', bn ? 'প্রথম স্থান / GPA 5.00' : 'First Position / GPA 5.00'],
             ] as const).map(([field, label, ph]) => (
               <div key={field}>
  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{label}</label>
@@ -985,16 +1014,11 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           </div>
  <span className="font-bold text-slate-700 dark:text-slate-300 block">{lang === 'bn' ? 'তৈরি লেখা — এক ট্যাপে বসান:' : 'Ready wording — tap to use:'}</span>
  <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: lang === 'bn' ? 'মেধা' : 'Merit', title: 'Certificate of Merit', text: 'This is to certify that the above student has secured First Position in the Annual Examination and is congratulated for outstanding academic achievement.' },
-              { label: lang === 'bn' ? 'বার্ষিক ক্রীড়া' : 'Annual Sports', title: 'Certificate of Merit', text: 'This is to certify that the above student participated in the Annual Sports & Cultural Competition and secured First Position. The institution congratulates the student and wishes continued success.' },
-              { label: lang === 'bn' ? 'কোর্স/প্রশিক্ষণ' : 'Course/Training', title: 'Certificate of Completion', text: 'This is to certify that the above participant has successfully completed the training course and demonstrated sincere effort and good conduct throughout the programme.' },
-              { label: lang === 'bn' ? 'বাংলা মেধা' : 'Bangla Merit', title: 'মেধা সনদপত্র', text: 'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, উপরে উল্লিখিত শিক্ষার্থী বার্ষিক পরীক্ষায় প্রথম স্থান অধিকার করেছে। প্রতিষ্ঠান তাকে অভিনন্দন জানায় ও তার উজ্জ্বল ভবিষ্যৎ কামনা করে।' },
-            ].map((w) => (
-              <button key={w.label} type="button"
-                onClick={() => onChange({ ...data, title: w.title, description: w.text, outputLanguage: w.title === 'মেধা সনদপত্র' ? 'bn' : data.outputLanguage })}
+            {CERT_WORDING.map((w) => (
+              <button key={w.id} type="button"
+                onClick={() => onChange({ ...data, title: w.title, description: w.text, outputLanguage: w.lang })}
  className="px-3 py-2 min-h-[40px] rounded-md font-bold bg-white dark:bg-[#202020] text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700 transition">
-                {w.label}
+                {bn ? w.labelBn : w.labelEn}
               </button>
             ))}
           </div>
@@ -1003,32 +1027,32 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         {/* Signatures Configuration */}
  <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-[#2f2f2f]">
  <span className="font-bold text-slate-800 dark:text-slate-200 block">
-            Authorized Signatories
+            {bn ? 'অনুমোদিত স্বাক্ষরকারী' : 'Authorized Signatories'}
           </span>
 
           {/* Signer 1 */}
  <div className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 rounded-xl space-y-2 border border-[#e9e9e7] dark:border-[#3a3a3a]">
  <div className="flex justify-between items-center">
- <span className="font-semibold">Signatory 1</span>
+ <span className="font-semibold">{bn ? 'স্বাক্ষরকারী ১' : 'Signatory 1'}</span>
               <button
                 type="button"
                 onClick={() => onOpenSignature('sign1')}
  className="flex items-center gap-1 text-[#2383e2] dark:text-[#4a9be8] hover:underline text-[11px]"
               >
  <PenTool className="w-3 h-3" />
-                <span>Draw / Upload Signature</span>
+                <span>{bn ? 'স্বাক্ষর আঁকুন / আপলোড করুন' : 'Draw / Upload Signature'}</span>
               </button>
             </div>
             <input
               type="text"
-              placeholder="Signer Name"
+              placeholder={bn ? 'স্বাক্ষরকারীর নাম' : 'Signer Name'}
               value={data.signatory1Name}
               onChange={(e) => onChange({ ...data, signatory1Name: e.target.value })}
  className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
             />
             <input
               type="text"
-              placeholder="e.g. Principal (with seal) / Head Teacher"
+              placeholder={bn ? 'যেমন: অধ্যক্ষ (সিলসহ) / প্রধান শিক্ষক' : 'e.g. Principal (with seal) / Head Teacher'}
               value={data.signatory1Title}
               onChange={(e) => onChange({ ...data, signatory1Title: e.target.value })}
  className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
@@ -1038,26 +1062,26 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
           {/* Signer 2 */}
  <div className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 rounded-xl space-y-2 border border-[#e9e9e7] dark:border-[#3a3a3a]">
  <div className="flex justify-between items-center">
- <span className="font-semibold">Signatory 2</span>
+ <span className="font-semibold">{bn ? 'স্বাক্ষরকারী ২' : 'Signatory 2'}</span>
               <button
                 type="button"
                 onClick={() => onOpenSignature('sign2')}
  className="flex items-center gap-1 text-[#2383e2] dark:text-[#4a9be8] hover:underline text-[11px]"
               >
  <PenTool className="w-3 h-3" />
-                <span>Draw / Upload Signature</span>
+                <span>{bn ? 'স্বাক্ষর আঁকুন / আপলোড করুন' : 'Draw / Upload Signature'}</span>
               </button>
             </div>
             <input
               type="text"
-              placeholder="Signer Name"
+              placeholder={bn ? 'স্বাক্ষরকারীর নাম' : 'Signer Name'}
               value={data.signatory2Name}
               onChange={(e) => onChange({ ...data, signatory2Name: e.target.value })}
  className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
             />
             <input
               type="text"
-              placeholder="e.g. Class Teacher / Convener"
+              placeholder={bn ? 'যেমন: শ্রেণি শিক্ষক / আহ্বায়ক' : 'e.g. Class Teacher / Convener'}
               value={data.signatory2Title}
               onChange={(e) => onChange({ ...data, signatory2Title: e.target.value })}
  className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
@@ -1074,7 +1098,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="no-print p-3 bg-white/90 dark:bg-[#202020]/90 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-3 z-10 text-xs">
 
  <div className="flex items-center gap-2">
- <span className="font-mono text-slate-500 font-semibold">A4 Landscape</span>
+ <span className="font-mono text-slate-500 font-semibold">{bn ? 'A4 আনুভূমিক' : 'A4 Landscape'}</span>
  <span className="text-slate-300 dark:text-slate-700">•</span>
  <span className="text-slate-500">Auto-Scale: {Math.round(zoom * 100)}%</span>
           </div>
@@ -1083,24 +1107,24 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             <button
               onClick={() => setZoom((z) => Math.max(0.3, z - 0.05))}
  className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200"
-              title="Zoom Out"
+              title={bn ? 'ছোট করুন' : 'Zoom Out'}
             >
  <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setZoom((z) => Math.min(1.2, z + 0.05))}
  className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200"
-              title="Zoom In"
+              title={bn ? 'বড় করুন' : 'Zoom In'}
             >
  <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleFitScreen}
  className="px-2 py-1 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200 font-medium flex items-center gap-1"
-              title="Fit to Screen width"
+              title={bn ? 'স্ক্রিনের প্রস্থে ফিট করুন' : 'Fit to Screen width'}
             >
  <Maximize2 className="w-3.5 h-3.5" />
-              <span>Fit</span>
+              <span>{bn ? 'ফিট' : 'Fit'}</span>
             </button>
             <button
               onClick={() => setZoom(1.0)}
@@ -1118,7 +1142,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               onClick={handleDownloadPNG}
               disabled={isExporting !== null}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] hover:bg-[#e3eef9] dark:hover:bg-[#24384d] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] transition disabled:opacity-50 cursor-pointer"
-              title="Download High-Res PNG"
+              title={bn ? 'PNG ছবি ডাউনলোড করুন' : 'Download High-Res PNG'}
             >
  {isExporting === 'png' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
               <span>PNG</span>
@@ -1130,7 +1154,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               onClick={handleDownloadPDF}
               disabled={isExporting !== null}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#0f7b6c] hover:bg-[#0b5f54] text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
-              title="Download Vector PDF"
+              title={bn ? 'PDF ডাউনলোড করুন' : 'Download Vector PDF'}
             >
  {isExporting === 'pdf' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
               <span>PDF</span>
@@ -1141,7 +1165,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               id="btn-certificate-print"
               onClick={handlePrint}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#d9d9d6] dark:border-[#3a3a3a] transition cursor-pointer"
-              title="Print Certificate"
+              title={bn ? 'সার্টিফিকেট প্রিন্ট করুন' : 'Print Certificate'}
             >
  <Printer className="w-3.5 h-3.5" />
               <span>{t.actions.print}</span>
@@ -1158,7 +1182,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  className="certificate-outer-wrapper transition-transform duration-150 origin-center shadow-sm rounded-sm"
             style={{ transform: `scale(${zoom})` }}
           >
-            {/* A4 Landscape Document Box: 297mm x 210mm (at screen ratio: 842px x 595px) */}
+            {/* {bn ? 'A4 আনুভূমিক' : 'A4 Landscape'} Document Box: 297mm x 210mm (at screen ratio: 842px x 595px) */}
             <div
               ref={certificateCardRef}
               id="certificate-print-node"
@@ -1166,6 +1190,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               style={{
                 boxSizing: 'border-box',
                 backgroundColor: backgroundColor,
+                fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined,
               }}
             >
               {/* Conditional Layout Architectures */}

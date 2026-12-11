@@ -19,6 +19,7 @@ import { TRANSLATIONS } from '../../data/i18n';
 import { CV_TEMPLATES, resolveTemplate } from '../../data/templates';
 import { triggerPrint } from '../../utils/helpers';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 
 interface CVPreviewProps {
   data: CVData;
@@ -199,7 +200,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             <button
               onClick={handleFitScreen}
  className="px-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 min-w-[38px] text-center hover:text-blue-400"
-              title="Click to Fit to Screen"
+              title={lang === 'bn' ? 'স্ক্রিনে ফিট করতে ক্লিক করুন' : 'Click to Fit to Screen'}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -221,7 +222,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                   ? 'bg-[#2383e2] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
-              title="Fit Full CV width to screen"
+              title={lang === 'bn' ? 'পুরো সিভি স্ক্রিনের প্রস্থে ফিট করুন' : 'Fit Full CV width to screen'}
             >
  <Maximize2 className="w-3 h-3" />
               <span>{lang === 'bn' ? 'ফিট' : 'Fit'}</span>
@@ -235,7 +236,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                   ? 'bg-[#2383e2] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
-              title="View at 100% full scale"
+              title={lang === 'bn' ? '১০০% আসল সাইজে দেখুন' : 'View at 100% full scale'}
             >
               100%
             </button>
@@ -255,7 +256,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               onClick={handleDownloadPDF}
               disabled={isExporting !== null}
  className="flex items-center gap-1 sm:gap-1.5 px-3 py-2 min-h-[38px] rounded-lg font-semibold rg-btn-primary disabled:opacity-60 text-white shadow-xs transition cursor-pointer"
-              title="Download CV as PDF"
+              title={lang === 'bn' ? 'PDF হিসেবে সিভি ডাউনলোড করুন' : 'Download CV as PDF'}
             >
               {isExporting === 'pdf' ? (
  <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -270,7 +271,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               onClick={handleDownloadPNG}
               disabled={isExporting !== null}
  className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[#2f2f2f] hover:bg-[#f1f1ef] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#e9e9e7] dark:border-[#3a3a3a] disabled:opacity-60 transition cursor-pointer"
-              title="Download as PNG Image"
+              title={lang === 'bn' ? 'PNG ছবি হিসেবে ডাউনলোড করুন' : 'Download as PNG Image'}
             >
               {isExporting === 'png' ? (
  <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -284,7 +285,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               id="btn-cv-print"
               onClick={handlePrint}
  className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a] transition cursor-pointer"
-              title="Print CV"
+              title={lang === 'bn' ? 'সিভি প্রিন্ট করুন' : 'Print CV'}
             >
  <Printer className="w-3.5 h-3.5" />
               <span>{t.actions.print}</span>
@@ -298,6 +299,12 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
       {/* Design customizer panel: colors, font, size */}
       {showDesign && (
  <div className="no-print rg-card rg-rise mx-2 sm:mx-3 mt-2 rounded-lg px-4 py-4 text-xs">
+          <div className="mb-4 pb-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+            <DocumentLanguageToggle uiLang={lang}
+              value={data.outputLanguage === 'bn' ? 'bn' : 'en'}
+              onChange={(l) => onChange({ ...data, outputLanguage: l })}
+              labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
+          </div>
  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <div>
  <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
@@ -305,7 +312,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               </div>
  <div className="flex flex-wrap items-center gap-1.5">
                 {PRIMARY_COLORS.map((color) => (
-                  <button key={color} onClick={() => onChange({ ...data, primaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`Primary ${color}`}
+                  <button key={color} onClick={() => onChange({ ...data, primaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`${lang === 'bn' ? 'প্রধান রঙ' : 'Primary'} ${color}`}
  className={`w-6 h-6 rounded-full border transition ${data.primaryColor === color ? 'ring-2 ring-[#2383e2] ring-offset-1 scale-110' : 'border-[#d9d9d6]/60 '}`} />
                 ))}
  <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
@@ -320,7 +327,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               </div>
  <div className="flex flex-wrap items-center gap-1.5">
                 {SECONDARY_COLORS.map((color) => (
-                  <button key={color} onClick={() => onChange({ ...data, secondaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`Secondary ${color}`}
+                  <button key={color} onClick={() => onChange({ ...data, secondaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`${lang === 'bn' ? 'দ্বিতীয় রঙ' : 'Secondary'} ${color}`}
  className={`w-6 h-6 rounded-full border transition ${data.secondaryColor === color ? 'ring-2 ring-[#2383e2] ring-offset-1 scale-110' : 'border-[#d9d9d6]/60 '}`} />
                 ))}
  <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
@@ -346,7 +353,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                 {(['compact', 'normal', 'spacious'] as const).map((size) => (
                   <button key={size} onClick={() => onChange({ ...data, fontSize: size })}
  className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'rg-btn-primary border-transparent' : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#e9e9e7] dark:hover:bg-slate-700'}`}>
-                    {lang === 'bn' ? (size === 'compact' ? 'কমপ্যাক্ট' : size === 'normal' ? 'নরমাল' : 'স্পেসিয়াস') : size}
+                    {lang === 'bn' ? (size === 'compact' ? 'ছোট' : size === 'normal' ? 'সাধারণ' : 'বড়') : size}
                   </button>
                 ))}
                 <button

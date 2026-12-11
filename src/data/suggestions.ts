@@ -1,7 +1,9 @@
 export interface RoleSuggestion {
   roleId: string;
   title: string;
+  titleBn: string;
   category: string;
+  categoryBn: string;
   summaries: { en: string; bn: string }[];
   bulletPoints: { en: string; bn: string }[];
   recommendedSkills: string[];
@@ -11,7 +13,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'swe',
     title: 'Software Engineer / Fullstack Developer',
+    titleBn: 'সফটওয়্যার ইঞ্জিনিয়ার / ফুলস্ট্যাক ডেভেলপার',
     category: 'IT & Software',
+    categoryBn: 'আইটি ও সফটওয়্যার',
     summaries: [
       {
         en: 'Results-driven Fullstack Software Engineer with 4+ years of expertise in architecting high-throughput distributed systems, scalable microservices, and modern React/Node.js web applications. Passionate about clean code, automated CI/CD pipelines, and cloud optimization.',
@@ -45,7 +49,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'pm',
     title: 'Product Manager',
+    titleBn: 'প্রোডাক্ট ম্যানেজার',
     category: 'Corporate',
+    categoryBn: 'কর্পোরেট',
     summaries: [
       {
         en: 'Strategic Product Manager with a proven record of leading cross-functional squads to launch consumer-facing digital products from 0 to 1. Adept at user research, data-driven prioritization, and roadmapping to drive retention and ARR growth.',
@@ -71,7 +77,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'ds',
     title: 'Data Scientist / AI Engineer',
+    titleBn: 'ডেটা সায়েন্টিস্ট / এআই ইঞ্জিনিয়ার',
     category: 'IT & Software',
+    categoryBn: 'আইটি ও সফটওয়্যার',
     summaries: [
       {
         en: 'Analytical Data Scientist with strong background in predictive modeling, NLP, and machine learning pipelines. Experienced in translating raw data into actionable enterprise insights and deploying LLM applications to production.',
@@ -97,7 +105,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'uiux',
     title: 'UI/UX & Product Designer',
+    titleBn: 'UI/UX ও প্রোডাক্ট ডিজাইনার',
     category: 'Creative',
+    categoryBn: 'ডিজাইন',
     summaries: [
       {
         en: 'Creative Product Designer with a passion for human-centered design systems, clean typography, and seamless micro-interactions. Adept at translating ambiguous problem statements into elegant, accessible multi-platform user journeys.',
@@ -123,7 +133,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'marketing',
     title: 'Digital Marketing & Growth Manager',
+    titleBn: 'ডিজিটাল মার্কেটিং ও গ্রোথ ম্যানেজার',
     category: 'Corporate',
+    categoryBn: 'মার্কেটিং',
     summaries: [
       {
         en: 'Data-informed Growth Marketer with 5+ years of experience orchestrating omnichannel acquisition campaigns, SEO strategies, and lifecycle email automation to scale CAC and maximize LTV.',
@@ -145,7 +157,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'acad',
     title: 'Academic Researcher / University Lecturer',
+    titleBn: 'অ্যাকাডেমিক গবেষক / বিশ্ববিদ্যালয় শিক্ষক',
     category: 'Academic',
+    categoryBn: 'শিক্ষা',
     summaries: [
       {
         en: 'Dedicated Academic Researcher and Educator with 6+ years of university teaching and peer-reviewed research experience. Author of 8 publications in high-impact international journals with expertise in curriculum design and research grant procurement.',
@@ -171,7 +185,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-bank',
     title: 'Bank Management Trainee Officer (MTO) / Senior Officer',
-    category: 'Banking & Finance (বাংলাদেশি ব্যাংক)',
+    titleBn: 'ব্যাংক MTO / সিনিয়র অফিসার',
+    category: 'Banking & Finance (Bangladesh)',
+    categoryBn: 'ব্যাংক ও অর্থ',
     summaries: [
       {
         en: 'Proactive and analytically rigorous Banking Professional with expertise in credit risk assessment, SME loan appraisal, foreign exchange operations (LC/RTGS), and regulatory compliance under Bangladesh Bank prudential guidelines.',
@@ -197,7 +213,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-rmg',
     title: 'RMG Apparel Merchandiser / QA Manager',
-    category: 'RMG & Textile (গার্মেন্টস ও মার্চেন্ডাইজিং)',
+    titleBn: 'গার্মেন্টস মার্চেন্ডাইজার / QA ম্যানেজার',
+    category: 'RMG & Textile',
+    categoryBn: 'গার্মেন্টস ও টেক্সটাইল',
     summaries: [
       {
         en: 'Result-oriented Apparel Merchandiser with 5+ years of experience managing global buyer accounts (H&M, Zara, Inditex) across knit and woven categories. Skilled in CM costing, Tech Pack execution, AQL 1.5 inspection, and achieving 98%+ on-time shipment.',
@@ -223,7 +241,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-ngo',
     title: 'NGO Project Coordinator / M&E Officer',
-    category: 'Development & NGO (এনজিও - BRAC / ICDDR,B)',
+    titleBn: 'NGO প্রজেক্ট কো-অর্ডিনেটর / M&E অফিসার',
+    category: 'Development & NGO (BRAC / icddr,b)',
+    categoryBn: 'NGO ও উন্নয়ন',
     summaries: [
       {
         en: 'Development practitioner with extensive field experience coordinating donor-funded livelihood, climate adaptation, and public health projects in Bangladesh (BRAC, ICDDR,B, UNDP). Expert in qualitative/quantitative research, M&E framework design, and local government liaisons.',
@@ -249,7 +269,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-mfs',
     title: 'MFS & Telecom Operations Specialist',
-    category: 'FinTech & Telecom (বিকাশ / নগদ / জিপি)',
+    titleBn: 'মোবাইল ব্যাংকিং ও টেলিকম অপারেশনস বিশেষজ্ঞ',
+    category: 'FinTech & Telecom (bKash / Nagad / GP)',
+    categoryBn: 'মোবাইল ব্যাংকিং ও টেলিকম',
     summaries: [
       {
         en: 'Dynamic FinTech Operations Specialist with proven track record in agent banking, dynamic QR merchant onboarding, and daily transaction reconciliation across Bangladeshi digital payment rails (bKash, Nagad, NPSB).',
@@ -275,7 +297,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-fmcg',
     title: 'FMCG Area Sales Manager / Territory Officer',
-    category: 'Sales & FMCG (স্কয়ার / ইউনিলিভার / প্রাণ)',
+    titleBn: 'FMCG এরিয়া সেলস ম্যানেজার / টেরিটরি অফিসার',
+    category: 'Sales & FMCG (Square / Unilever / PRAN)',
+    categoryBn: 'বিক্রয় ও মার্কেটিং',
     summaries: [
       {
         en: 'Target-driven FMCG Sales Leader with solid experience driving primary and secondary distribution growth across urban and rural Bangladeshi retail markets (Square, Unilever, PRAN-RFL). Skilled in distributor management, team coaching, and market share expansion.',
@@ -301,7 +325,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-doctor',
     title: 'Medical Officer / Resident Physician',
-    category: 'Healthcare & Medical (চিকিৎসক ও স্বাস্থ্যসেবা)',
+    titleBn: 'মেডিকেল অফিসার / আবাসিক চিকিৎসক',
+    category: 'Healthcare & Medical',
+    categoryBn: 'স্বাস্থ্য',
     summaries: [
       {
         en: 'Compassionate BMDC-registered Medical Practitioner with 4+ years of clinical experience delivering emergency triage, inpatient ward management, and post-operative critical care in prominent Bangladeshi tertiary hospitals (Evercare, Square, DMC).',
@@ -327,7 +353,9 @@ export const ROLE_SUGGESTIONS: RoleSuggestion[] = [
   {
     roleId: 'bd-teacher',
     title: 'School / College Lecturer & Educator',
-    category: 'Education & Teaching (শিক্ষকতা ও শিক্ষা ব্যবস্থাপনা)',
+    titleBn: 'স্কুল / কলেজ শিক্ষক',
+    category: 'Education & Teaching',
+    categoryBn: 'শিক্ষা',
     summaries: [
       {
         en: 'Dedicated Educator with 5+ years of experience delivering curriculum-aligned classroom instruction in top Bangladeshi schools and colleges. Skilled in creative question paper setting (CQ/MCQ), digital multimedia teaching, and student mentoring.',

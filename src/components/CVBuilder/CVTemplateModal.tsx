@@ -16,6 +16,7 @@ import { CVTemplate, TemplateCategory, Language, CVData } from '../../types';
 import { CV_TEMPLATES, CATEGORY_LABELS, resolveTemplate, applyTemplate } from '../../data/templates';
 import { TRANSLATIONS } from '../../data/i18n';
 import { CVRenderer } from './CVRenderer';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 
 interface CVTemplateModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ interface CVTemplateModalProps {
   onSelectTemplate: (template: CVTemplate) => void;
   lang: Language;
   currentCvData?: CVData;
+  onCvLanguageChange?: (lang: Language) => void;
 }
 
 export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
@@ -33,6 +35,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
   onSelectTemplate,
   lang,
   currentCvData,
+  onCvLanguageChange,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<TemplateCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,7 +48,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     return CV_TEMPLATES.filter((tpl) => {
       const matchesCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
       const matchesQuery =
-        tpl.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (tpl.name.toLowerCase().includes(searchQuery.toLowerCase()) || (tpl.nameBn ?? '').includes(searchQuery) || (tpl.descriptionBn ?? '').includes(searchQuery)) ||
         tpl.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tpl.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesQuery;
@@ -201,7 +204,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             </div>
  <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
           </div>
- <div className="text-[8px] font-serif text-slate-400 text-center">HARVARD FORMAT</div>
+ <div className="text-[8px] font-serif text-slate-400 text-center">{lang === 'bn' ? 'হার্ভার্ড ফরম্যাট' : 'HARVARD FORMAT'}</div>
         </div>
       );
     }
@@ -227,7 +230,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="h-1 w-4/5 bg-slate-200 dark:bg-[#2f2f2f] rounded mt-0.5" />
             </div>
           </div>
- <div className="text-[8px] font-mono text-slate-400">TIMELINE PROGRESSION</div>
+ <div className="text-[8px] font-mono text-slate-400">{lang === 'bn' ? 'টাইমলাইন' : 'TIMELINE PROGRESSION'}</div>
         </div>
       );
     }
@@ -270,7 +273,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             </div>
  <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
           </div>
- <div className="text-[8px] font-mono font-bold text-[#0f7b6c]">ATS OPTIMIZED</div>
+ <div className="text-[8px] font-mono font-bold text-[#0f7b6c]">{lang === 'bn' ? 'ATS উপযোগী' : 'ATS OPTIMIZED'}</div>
         </div>
       );
     }
@@ -289,7 +292,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="h-1.5 w-1/4 rounded mt-1" style={{ backgroundColor: primary}} />
  <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
         </div>
- <div className="text-[8px] font-medium text-slate-400">CLASSIC CLEAN</div>
+ <div className="text-[8px] font-medium text-slate-400">{lang === 'bn' ? 'ক্লাসিক পরিষ্কার' : 'CLASSIC CLEAN'}</div>
       </div>
     );
   };
@@ -314,13 +317,13 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             <div>
  <div className="flex items-center gap-2">
  <span className="font-bold text-slate-900 dark:text-white text-sm">
-                  {previewTemplate.name}
+                  {lang === 'bn' ? (previewTemplate.nameBn ?? previewTemplate.name) : previewTemplate.name}
                 </span>
  <span className="text-[10px] font-semibold text-[#0f7b6c] bg-green-50 dark:bg-green-950/60 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">
                   {previewTemplate.atsScore}% ATS Match
                 </span>
               </div>
- <p className="text-xs text-slate-500">{previewTemplate.description}</p>
+ <p className="text-xs text-slate-500">{lang === 'bn' ? (previewTemplate.descriptionBn ?? previewTemplate.description) : previewTemplate.description}</p>
             </div>
 
  <div className="flex items-center gap-3">
@@ -351,7 +354,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg rg-btn-primary text-white font-semibold text-xs shadow-md transition"
               >
  <Check className="w-4 h-4" />
-                <span>Apply This Template</span>
+                <span>{lang === 'bn' ? 'এই টেমপ্লেট ব্যবহার করুন' : 'Apply This Template'}</span>
               </button>
 
               <button
@@ -407,6 +410,20 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
           </button>
         </div>
 
+        {currentCvData && onCvLanguageChange && (
+ <div className="px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+            <DocumentLanguageToggle uiLang={lang}
+              value={currentCvData.outputLanguage === 'bn' ? 'bn' : 'en'}
+              onChange={onCvLanguageChange}
+              labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
+ <p className="mt-1 text-[11px] text-slate-400">
+              {lang === 'bn'
+                ? 'বাংলা টেমপ্লেট বাছলে সিভির ভাষা বাংলা হবে, অন্য টেমপ্লেটে English — পরে এই টগল দিয়ে বদলাতে পারবেন।'
+                : 'Bangla templates set CV language to বাংলা, other templates to English — change it anytime with this toggle.'}
+            </p>
+          </div>
+        )}
+
         {/* Filter and Search Bar */}
  <div className="px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#202020]">
           
@@ -420,9 +437,9 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:bg-[#f1f1ef] dark:hover:bg-slate-800'
               }`}
             >
-              All ({CV_TEMPLATES.length})
+              {lang === 'bn' ? 'সব' : 'All'} ({CV_TEMPLATES.length})
             </button>
-            {(['simple', 'professional', 'creative', 'student', 'academic'] as TemplateCategory[]).map((cat) => {
+            {(['bangladesh', 'simple', 'professional', 'creative', 'student', 'academic'] as TemplateCategory[]).map((cat) => {
               const count = CV_TEMPLATES.filter((tpl) => tpl.category === cat).length;
               return (
                 <button
@@ -495,7 +512,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/95 text-slate-900 font-bold text-xs shadow-md hover:bg-white"
                       >
  <Eye className="w-3.5 h-3.5 text-[#2383e2]" />
-                        <span>Preview</span>
+                        <span>{lang === 'bn' ? 'প্রিভিউ' : 'Preview'}</span>
                       </button>
                       <button
                         type="button"
@@ -507,7 +524,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#2383e2] text-white font-bold text-xs shadow-md hover:bg-[#1a6fc4]"
                       >
  <Check className="w-3.5 h-3.5" />
-                        <span>Apply</span>
+                        <span>{lang === 'bn' ? 'ব্যবহার করুন' : 'Apply'}</span>
                       </button>
                     </div>
                   </div>
@@ -517,7 +534,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                     <div>
  <div className="flex items-center justify-between">
  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {template.name}
+                          {lang === 'bn' ? (template.nameBn ?? template.name) : template.name}
                         </h4>
  <span className="flex items-center gap-0.5 text-[10px] font-semibold text-green-700 dark:text-[#4dab9a] bg-green-50 dark:bg-green-950/60 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800/40">
  <Award className="w-2.5 h-2.5" />
@@ -528,7 +545,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                         {lang === 'bn' ? template.bestForBn : template.bestForEn}
                       </p>
  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed">
-                        {template.description}
+                        {lang === 'bn' ? (template.descriptionBn ?? template.description) : template.description}
                       </p>
                     </div>
 
@@ -544,12 +561,12 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  className="text-[#2383e2] dark:text-[#4a9be8] font-semibold hover:underline flex items-center gap-0.5"
                         >
  <Eye className="w-3 h-3" />
-                          <span>Full View</span>
+                          <span>{lang === 'bn' ? 'পুরো দেখুন' : 'Full View'}</span>
                         </button>
                         <div 
  className="w-3 h-3 rounded-full border border-[#d9d9d6]" 
                           style={{ backgroundColor: template.primaryColor }}
-                          title="Primary Color"
+                          title={lang === 'bn' ? 'প্রধান রঙ' : 'Primary Color'}
                         />
                       </div>
                     </div>
@@ -561,14 +578,14 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
 
           {filteredTemplates.length === 0 && (
  <div className="text-center py-12 text-slate-500">
-              <p>No templates found matching "{searchQuery}". Try selecting another category.</p>
+              <p>{lang === 'bn' ? `“${searchQuery}” দিয়ে কোনো টেমপ্লেট পাওয়া যায়নি। অন্য বিভাগ বেছে দেখুন।` : `No templates found matching "${searchQuery}". Try selecting another category.`}</p>
             </div>
           )}
         </div>
 
         {/* Modal Footer */}
  <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 flex items-center justify-between text-xs text-slate-500">
-          <span>Showing {filteredTemplates.length} of {CV_TEMPLATES.length} templates</span>
+          <span>{lang === 'bn' ? `${CV_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি টেমপ্লেট দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${CV_TEMPLATES.length} templates`}</span>
           <button
             onClick={onClose}
  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300"

@@ -124,10 +124,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Language toggle */}
             <button type="button" onClick={handleLanguageToggle}
-              aria-label={lang === 'en' ? 'Switch language to Bengali' : 'ভাষা English করুন'}
+              aria-label={lang === 'en' ? 'Website language: switch to Bangla' : 'ওয়েবসাইটের ভাষা: English করুন'}
  className="rg-icon-btn flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[40px]">
  <Globe className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />
-              <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
+              <span>{lang === 'en' ? 'Website: বাংলা' : 'ওয়েবসাইট: English'}</span>
             </button>
             {/* Theme toggle */}
             <button type="button" onClick={onToggleTheme}
@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="btn-navbar-download-pdf"
               onClick={onDownloadPDF || onExport}
  className="rg-btn-primary flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md text-xs font-bold cursor-pointer"
-              title="Download Document as PDF"
+              title={lang === 'bn' ? 'PDF হিসেবে ডকুমেন্ট ডাউনলোড করুন' : 'Download Document as PDF'}
             >
  <Download className="w-4 h-4" />
  <span className="hidden sm:inline">{t.actions.downloadPdf}</span>

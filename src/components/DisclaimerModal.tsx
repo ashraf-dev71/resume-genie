@@ -66,13 +66,13 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
             </p>
  <div className="pt-2 flex flex-wrap gap-2 text-xs">
  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-100/70 dark:bg-green-950/60 text-green-800 dark:text-green-300 font-medium">
- <Check className="w-3 h-3" /> No Remote Database
+ <Check className="w-3 h-3" /> {lang === 'bn' ? 'কোনো রিমোট ডেটাবেস নেই' : 'No Remote Database'}
               </span>
  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-100/70 dark:bg-green-950/60 text-green-800 dark:text-green-300 font-medium">
- <Check className="w-3 h-3" /> Zero Server Tracking
+ <Check className="w-3 h-3" /> {lang === 'bn' ? 'সার্ভারে কোনো ট্র্যাকিং নেই' : 'Zero Server Tracking'}
               </span>
  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-100/70 dark:bg-green-950/60 text-green-800 dark:text-green-300 font-medium">
- <Check className="w-3 h-3" /> Pure Browser Storage
+ <Check className="w-3 h-3" /> {lang === 'bn' ? 'শুধু ব্রাউজারে সেভ' : 'Pure Browser Storage'}
               </span>
             </div>
           </div>

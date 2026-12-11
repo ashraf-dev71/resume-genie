@@ -269,3 +269,29 @@ export function addBulletSuggestion(data: CVData, bullet: string): CVData {
     ],
   };
 }
+
+/**
+ * When the CV language switches, only EXACT untouched sample text may be
+ * swapped to the same sample in the new language — and only after the
+ * user confirms (caller asks). User-edited text never matches exactly,
+ * so it is never touched. Returns null when nothing sample-exact exists.
+ */
+export function translateSampleContent(data: CVData, toLang: Language): CVData | null {
+  const fromLang: Language = toLang === 'bn' ? 'en' : 'bn';
+  const sample = PROFESSION_SAMPLES.find(
+    (s) => data.summary.trim() === (fromLang === 'bn' ? s.summaryBn : s.summaryEn).trim(),
+  );
+  const categoryFrom = fromLang === 'bn' ? 'প্রধান দক্ষতা' : 'Key Skills';
+  const categoryTo = toLang === 'bn' ? 'প্রধান দক্ষতা' : 'Key Skills';
+  const hasSampleCategory = data.skillCategories.some((c) => c.categoryName === categoryFrom);
+  if (!sample && !hasSampleCategory) return null;
+  return {
+    ...data,
+    summary: sample ? (toLang === 'bn' ? sample.summaryBn : sample.summaryEn) : data.summary,
+    profile: sample && data.profile.jobTitle.trim() === (fromLang === 'bn' ? sample.jobTitleBn : sample.jobTitleEn).trim()
+      ? { ...data.profile, jobTitle: toLang === 'bn' ? sample.jobTitleBn : sample.jobTitleEn }
+      : data.profile,
+    skillCategories: data.skillCategories.map((c) =>
+      c.categoryName === categoryFrom ? { ...c, categoryName: categoryTo } : c),
+  };
+}

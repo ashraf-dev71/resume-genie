@@ -143,13 +143,13 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                     : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]'
                 }`}
               >
-                {s}
+                {lang === 'bn' ? ({ circle: 'গোল', rounded: 'গোল কোণা', square: 'চারকোণা' } as const)[s] : s}
               </button>
             ))}
             <button
               onClick={() => setRotation((r) => (r + 90) % 360)}
  className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]"
-              title="Rotate 90 degrees"
+              title={lang === 'bn' ? '৯০ ডিগ্রি ঘোরান' : 'Rotate 90 degrees'}
             >
  <RotateCw className="w-4 h-4" />
             </button>
@@ -158,7 +158,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           {/* Zoom Slider */}
  <div className="space-y-1.5">
  <div className="flex justify-between text-xs text-slate-500 font-medium">
- <span className="flex items-center gap-1"><ZoomOut className="w-3.5 h-3.5" /> Scale</span>
+ <span className="flex items-center gap-1"><ZoomOut className="w-3.5 h-3.5" /> {lang === 'bn' ? 'সাইজ' : 'Scale'}</span>
               <span>{Math.round(zoom * 100)}%</span>
             </div>
             <input
@@ -175,7 +175,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           {/* Pan X / Y Sliders */}
  <div className="grid grid-cols-2 gap-3">
  <div className="space-y-1">
- <span className="text-[11px] text-slate-500 font-medium">Horizontal Pan</span>
+ <span className="text-[11px] text-slate-500 font-medium">{lang === 'bn' ? 'ডানে-বামে সরান' : 'Horizontal Pan'}</span>
               <input
                 type="range"
                 min="-120"
@@ -186,7 +186,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
               />
             </div>
  <div className="space-y-1">
- <span className="text-[11px] text-slate-500 font-medium">Vertical Pan</span>
+ <span className="text-[11px] text-slate-500 font-medium">{lang === 'bn' ? 'উপরে-নিচে সরান' : 'Vertical Pan'}</span>
               <input
                 type="range"
                 min="-120"

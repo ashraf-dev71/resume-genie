@@ -46,6 +46,7 @@ import {
   BangladeshiEducationPreset 
 } from '../../data/bangladeshiData';
 import { BD_DISTRICTS, BD_DIVISIONS, BD_BLOOD_GROUPS, BD_EDUCATION_PRESETS, bdPhoneHint } from '../../lib/bangladesh';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 
 interface CVEditorProps {
   data: CVData;
@@ -75,6 +76,18 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   const [showBdEduPresets, setShowBdEduPresets] = useState(false);
   const [selectedBdEduCategory, setSelectedBdEduCategory] = useState<string>('All');
   const t = TRANSLATIONS[lang];
+  const bn = lang === 'bn';
+  const cvLang: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
+  const catBn: Record<string, string> = {
+    All: 'সব', 'Banking & Finance': 'ব্যাংক ও অর্থ', 'RMG & Textile': 'গার্মেন্টস ও টেক্সটাইল',
+    'Software & IT': 'সফটওয়্যার ও আইটি', 'NGO & Development': 'NGO ও উন্নয়ন', 'MFS & Telecom': 'মোবাইল ব্যাংকিং ও টেলিকম',
+    'FMCG Sales & Marketing': 'বিক্রয় ও মার্কেটিং', 'Healthcare & Pharma': 'স্বাস্থ্য ও ফার্মা',
+    'Teaching & Academia': 'শিক্ষকতা', 'Govt & Administration': 'সরকারি ও প্রশাসন',
+    'Secondary (SSC)': 'মাধ্যমিক (SSC)', 'Higher Secondary (HSC)': 'উচ্চ মাধ্যমিক (HSC)',
+    Diploma: 'ডিপ্লোমা', 'Bachelor / Honours': 'স্নাতক / অনার্স', 'Masters / Postgrad': 'স্নাতকোত্তর',
+    'Medical & Health': 'মেডিকেল ও স্বাস্থ্য',
+  };
+  const catLabel = (cat: string) => (bn ? (catBn[cat] ?? cat) : cat);
 
   const toggleSection = (section: string) => {
     setOpenSection((prev) => (prev === section ? '' : section));
@@ -143,7 +156,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       startDate: preset.startDate,
       endDate: preset.endDate,
       current: preset.current,
-      bullets: [...preset.bulletsEn],
+      bullets: [...(cvLang === 'bn' ? preset.bulletsBn : preset.bulletsEn)],
     };
     onChange({ ...data, experiences: [...data.experiences, newItem] });
   };
@@ -227,7 +240,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       startDate: preset.data.startDate,
       endDate: preset.data.endDate,
       grade: preset.data.grade,
-      bullets: [...preset.data.bullets],
+      bullets: cvLang === 'bn' ? [] : [...preset.data.bullets],
     };
     onChange({ ...data, educations: [...data.educations, newItem] });
   };
@@ -236,8 +249,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   const addSkillCategory = () => {
     const newItem: SkillCategoryItem = {
       id: `sc-${Date.now()}`,
-      categoryName: 'Technical Skills',
-      skills: ['Skill 1', 'Skill 2'],
+      categoryName: cvLang === 'bn' ? 'কারিগরি দক্ষতা' : 'Technical Skills',
+      skills: cvLang === 'bn' ? ['দক্ষতা ১', 'দক্ষতা ২'] : ['Skill 1', 'Skill 2'],
     };
     onChange({ ...data, skillCategories: [...data.skillCategories, newItem] });
   };
@@ -350,7 +363,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     const newItem: LanguageItem = {
       id: `lang-${Date.now()}`,
       language: '',
-      proficiency: 'Fluent',
+      proficiency: cvLang === 'bn' ? 'সাবলীল' : 'Fluent',
     };
     onChange({ ...data, languages: [...data.languages, newItem] });
   };
@@ -375,14 +388,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   const addCustomSection = () => {
     const newSec: CustomSection = {
       id: `custom-${Date.now()}`,
-      title: 'Publications & Speaking',
+      title: cvLang === 'bn' ? 'প্রকাশনা ও বক্তৃতা' : 'Publications & Speaking',
       items: [
         {
           id: `item-${Date.now()}`,
-          heading: 'Keynote Speaker at Tech Summit',
-          subheading: 'Annual Developer Conference',
+          heading: cvLang === 'bn' ? 'টেক সামিটে মূল বক্তা' : 'Keynote Speaker at Tech Summit',
+          subheading: cvLang === 'bn' ? 'বার্ষিক ডেভেলপার সম্মেলন' : 'Annual Developer Conference',
           date: '2024',
-          bullets: ['Delivered keynote on distributed systems to 500+ attendees'],
+          bullets: [cvLang === 'bn' ? '৫০০+ অংশগ্রহণকারীর সামনে ডিস্ট্রিবিউটেড সিস্টেম নিয়ে বক্তৃতা দিয়েছি' : 'Delivered keynote on distributed systems to 500+ attendees'],
         }
       ],
     };
@@ -414,17 +427,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
 
  <div className="flex items-center gap-2">
           {/* Output Language Selector */}
- <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-            <span>CV Language:</span>
-            <select
-              value={data.outputLanguage || 'en'}
-              onChange={(e) => onChange({ ...data, outputLanguage: e.target.value as Language })}
- className="px-2 py-1 bg-[#f1f1ef] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md text-xs font-semibold text-slate-800 dark:text-slate-200"
-            >
-              <option value="en">English Headings</option>
-              <option value="bn">বাংলা শিরোনাম</option>
-            </select>
-          </div>
+ <DocumentLanguageToggle uiLang={lang} value={cvLang}
+              onChange={(l) => onChange({ ...data, outputLanguage: l })}
+              labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
 
           <button
             onClick={() => onChange(INITIAL_CV_DATA)}
@@ -471,10 +476,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                 )}
                 <div>
- <span className="font-bold text-slate-900 dark:text-white block">Profile Picture</span>
+ <span className="font-bold text-slate-900 dark:text-white block">{bn ? 'প্রোফাইল ছবি' : 'Profile Picture'}</span>
  <label className="text-[11px] text-[#2383e2] dark:text-[#4a9be8] font-medium hover:underline cursor-pointer inline-flex items-center gap-1 mt-0.5">
  <Upload className="w-3 h-3" />
-                    <span>Upload New Photo</span>
+                    <span>{bn ? 'নতুন ছবি আপলোড করুন' : 'Upload New Photo'}</span>
  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                   </label>
                 </div>
@@ -497,7 +502,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         : 'bg-[#f1f1ef] text-slate-500 border-[#e9e9e7]'
                     }`}
                   >
-                    {data.showPhoto ? 'Visible on CV' : 'Hidden on CV'}
+                    {data.showPhoto ? (bn ? 'সিভিতে দেখাবে' : 'Visible on CV') : (bn ? 'সিভিতে লুকানো' : 'Hidden on CV')}
                   </button>
                 </div>
               )}
@@ -611,9 +616,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <div><label className={bdLabel}>{lang === 'bn' ? 'মাতার নাম' :"Mother's Name"}</label>
  <input type="text" value={pd.mothersName} onChange={(e) => setPd('mothersName', e.target.value)} placeholder={lang === 'bn' ? 'যেমন: ফাতেমা বেগম' : 'e.g. Fatema Begum'} className={bdInput} /></div>
  <div><label className={bdLabel}>{lang === 'bn' ? 'জন্ম তারিখ' : 'Date of Birth'}</label>
- <input type="text" value={pd.dateOfBirth} onChange={(e) => setPd('dateOfBirth', e.target.value)} placeholder="15 March 1998" className={bdInput} /></div>
+ <input type="text" value={pd.dateOfBirth} onChange={(e) => setPd('dateOfBirth', e.target.value)} placeholder={bn ? '১৫ মার্চ ১৯৯৮' : '15 March 1998'} className={bdInput} /></div>
  <div><label className={bdLabel}>{lang === 'bn' ? 'জাতীয়তা' : 'Nationality'}</label>
- <input type="text" value={pd.nationality} onChange={(e) => setPd('nationality', e.target.value)} placeholder="Bangladeshi" className={bdInput} /></div>
+ <input type="text" value={pd.nationality} onChange={(e) => setPd('nationality', e.target.value)} placeholder={bn ? 'বাংলাদেশি' : 'Bangladeshi'} className={bdInput} /></div>
  <div><label className={bdLabel}>{lang === 'bn' ? 'ধর্ম (ঐচ্ছিক)' : 'Religion (optional)'}</label>
  <input type="text" value={pd.religion} onChange={(e) => setPd('religion', e.target.value)} placeholder={lang === 'bn' ? 'খালি রাখলেও চলবে' : 'You may leave this blank'} className={bdInput} /></div>
  <div><label className={bdLabel}>{lang === 'bn' ? 'বৈবাহিক অবস্থা (ঐচ্ছিক)' : 'Marital Status (optional)'}</label>
@@ -672,13 +677,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         {isOpen('summary') && (
  <div className="px-5 pb-5 pt-1 space-y-2 border-t border-slate-100 dark:border-[#2f2f2f] text-xs">
  <div className="flex justify-between items-center mb-1">
- <span className="text-slate-500">2-3 sentences summarizing your value proposition and metrics:</span>
+ <span className="text-slate-500">{bn ? 'আপনার মূল্য ও অর্জন নিয়ে ২-৩টি বাক্য:' : '2-3 sentences summarizing your value proposition and metrics:'}</span>
               <button
                 onClick={onOpenSuggestions}
  className="flex items-center gap-1 text-[11px] font-semibold text-[#2383e2] dark:text-[#4a9be8] hover:underline"
               >
  <Sparkles className="w-3 h-3" />
-                <span>Get AI Role Suggestions</span>
+                <span>{bn ? 'পদ অনুযায়ী সাজেশন নিন' : 'Get Role Suggestions'}</span>
               </button>
             </div>
             <textarea
@@ -729,7 +734,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f7b6c] hover:bg-[#0b5f54] text-white shadow-2xs transition flex items-center gap-1 cursor-pointer"
                 >
  <Sparkles className="w-3 h-3" />
-                  <span>{showBdJobPresets ? 'Hide' : 'Explore Presets'}</span>
+                  <span>{showBdJobPresets ? (bn ? 'লুকান' : 'Hide') : (bn ? 'নমুনা দেখুন' : 'Explore Presets')}</span>
                 </button>
               </div>
 
@@ -748,7 +753,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             : 'bg-white dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-green-100/60 border border-green-200/80 dark:border-green-800'
                         }`}
                       >
-                        {cat}
+                        {catLabel(cat)}
                       </button>
                     ))}
                   </div>
@@ -768,7 +773,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                                 {preset.title}
                               </span>
  <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300 font-semibold shrink-0">
-                                {preset.category.split(' ')[0]}
+                                {catLabel(preset.category)}
                               </span>
                             </div>
  <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 font-medium">
@@ -785,7 +790,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  className="w-full py-1 px-2 rounded-md bg-[#0f7b6c] hover:bg-[#0b5f54] text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer transition"
                           >
  <Plus className="w-3 h-3" />
-                            <span>+ Add to CV</span>
+                            <span>{bn ? '+ সিভিতে যোগ করুন' : '+ Add to CV'}</span>
                           </button>
                         </div>
                       ))}
@@ -798,7 +803,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <div key={exp.id} className="p-3.5 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/60 space-y-3">
  <div className="flex items-center justify-between">
  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    #{idx + 1} {exp.title || 'Job Position'} {exp.company ? `@ ${exp.company}` : ''}
+                    #{idx + 1} {exp.title || (bn ? 'পদের নাম' : 'Job Position')} {exp.company ? `@ ${exp.company}` : ''}
                   </span>
                   <button
                     onClick={() => removeExperience(exp.id)}
@@ -816,7 +821,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={exp.title}
                       onChange={(e) => updateExperience(exp.id, 'title', e.target.value)}
-                      placeholder="e.g. Senior Software Engineer"
+                      placeholder={bn ? 'যেমন: সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার' : 'e.g. Senior Software Engineer'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -826,7 +831,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={exp.company}
                       onChange={(e) => updateExperience(exp.id, 'company', e.target.value)}
-                      placeholder="e.g. Acme Corp"
+                      placeholder={bn ? 'যেমন: ব্র্যাক / গ্রামীণফোন' : 'e.g. Acme Corp'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -836,7 +841,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={exp.startDate}
                       onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
-                      placeholder="e.g. Jan 2022"
+                      placeholder={bn ? 'যেমন: জানুয়ারি ২০২২' : 'e.g. Jan 2022'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -846,7 +851,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={exp.endDate}
                       onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
-                      placeholder="e.g. Present"
+                      placeholder={bn ? 'যেমন: বর্তমান' : 'e.g. Present'}
                       disabled={exp.current}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md disabled:bg-[#f1f1ef]"
                     />
@@ -869,7 +874,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 {/* Bullets */}
  <div className="space-y-1.5 pt-1">
  <div className="flex justify-between items-center">
- <span className="font-medium text-slate-600 dark:text-slate-400">Accomplishment Bullets:</span>
+ <span className="font-medium text-slate-600 dark:text-slate-400">{bn ? 'অর্জনের বুলেট:' : 'Accomplishment Bullets:'}</span>
                     <button
                       onClick={() => addExperienceBullet(exp.id)}
  className="text-[#2383e2] font-semibold hover:underline flex items-center gap-1"
@@ -884,7 +889,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         type="text"
                         value={bullet}
                         onChange={(e) => updateExperienceBullet(exp.id, bIdx, e.target.value)}
-                        placeholder="Action verb + metric (e.g. Accelerated API response by 35%...)"
+                        placeholder={bn ? 'কাজ + ফলাফল (যেমন: API গতি ৩৫% বাড়িয়েছি...)' : 'Action verb + metric (e.g. Accelerated API response by 35%...)'}
  className="flex-1 px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                       />
                       <button
@@ -947,7 +952,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2383e2] hover:bg-[#1a6fc4] text-white shadow-2xs transition flex items-center gap-1 cursor-pointer"
                 >
  <Sparkles className="w-3 h-3" />
-                  <span>{showBdEduPresets ? 'Hide' : 'Explore Presets'}</span>
+                  <span>{showBdEduPresets ? (bn ? 'লুকান' : 'Hide') : (bn ? 'নমুনা দেখুন' : 'Explore Presets')}</span>
                 </button>
               </div>
 
@@ -966,7 +971,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             : 'bg-white dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e3eef9]/60 border border-[#cfe3f5]/80 dark:border-[#2c4a66]'
                         }`}
                       >
-                        {cat}
+                        {catLabel(cat)}
                       </button>
                     ))}
                   </div>
@@ -983,10 +988,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           <div>
  <div className="flex items-start justify-between gap-1">
  <span className="font-bold text-slate-900 dark:text-white text-xs leading-tight">
-                                {preset.label}
+                                {bn ? preset.labelBn : preset.label}
                               </span>
  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-[#4a9be8] font-semibold shrink-0">
-                                {preset.category.split(' ')[0]}
+                                {catLabel(preset.category)}
                               </span>
                             </div>
  <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 font-medium">
@@ -1003,7 +1008,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  className="w-full py-1 px-2 rounded-md bg-[#2383e2] hover:bg-[#1a6fc4] text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer transition"
                           >
  <Plus className="w-3 h-3" />
-                            <span>+ Add to Education</span>
+                            <span>{bn ? '+ শিক্ষায় যোগ করুন' : '+ Add to Education'}</span>
                           </button>
                         </div>
                       ))}
@@ -1043,7 +1048,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <div key={edu.id} className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/60 space-y-2.5">
  <div className="flex justify-between items-center">
  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    #{idx + 1} {edu.degree || 'Degree'} {edu.institution ? `@ ${edu.institution}` : ''}
+                    #{idx + 1} {edu.degree || (bn ? 'ডিগ্রি' : 'Degree')} {edu.institution ? `@ ${edu.institution}` : ''}
                   </span>
  <button onClick={() => removeEducation(edu.id)} className="p-1 text-slate-400 hover:text-red-500" title={t.actions.delete} aria-label={t.actions.delete}>
  <Trash2 className="w-3.5 h-3.5" />
@@ -1060,7 +1065,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       list="bd-institutions-list"
                       value={edu.institution}
                       onChange={(e) => updateEducation(edu.id, 'institution', e.target.value)}
-                      placeholder="e.g. Dhaka College / University of Dhaka / National University"
+                      placeholder={bn ? 'যেমন: ঢাকা কলেজ / ঢাকা বিশ্ববিদ্যালয় / জাতীয় বিশ্ববিদ্যালয়' : 'e.g. Dhaka College / University of Dhaka / National University'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1072,7 +1077,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={edu.degree}
                       onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
-                      placeholder="e.g. SSC / HSC / B.Sc. (Honours) / BBA"
+                      placeholder={bn ? 'যেমন: SSC / HSC / B.Sc. (অনার্স) / BBA' : 'e.g. SSC / HSC / B.Sc. (Honours) / BBA'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1085,7 +1090,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       list="bd-boards-list"
                       value={edu.field || ''}
                       onChange={(e) => updateEducation(edu.id, 'field', e.target.value)}
-                      placeholder="e.g. Computer Science & Engineering"
+                      placeholder={bn ? 'যেমন: কম্পিউটার সায়েন্স ও ইঞ্জিনিয়ারিং' : 'e.g. Computer Science & Engineering'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1095,7 +1100,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     </label>
                     <input type="text" list="bd-boards-list" value={edu.board || ''}
                       onChange={(e) => updateEducation(edu.id, 'board', e.target.value)}
-                      placeholder="e.g. Dhaka Education Board"
+                      placeholder={bn ? 'যেমন: ঢাকা শিক্ষা বোর্ড' : 'e.g. Dhaka Education Board'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
                   </div>
                   <div>
@@ -1104,7 +1109,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     </label>
                     <input type="text" value={edu.group || ''}
                       onChange={(e) => updateEducation(edu.id, 'group', e.target.value)}
-                      placeholder="Science / Business Studies / Humanities"
+                      placeholder={bn ? 'বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক' : 'Science / Business Studies / Humanities'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
                   </div>
                   <div>
@@ -1115,7 +1120,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={edu.grade}
                       onChange={(e) => updateEducation(edu.id, 'grade', e.target.value)}
-                      placeholder="e.g. GPA 5.00 / 5.00 or CGPA 3.50 / 4.00"
+                      placeholder={bn ? 'যেমন: GPA 5.00 / 5.00 বা CGPA 3.50 / 4.00' : 'e.g. GPA 5.00 / 5.00 or CGPA 3.50 / 4.00'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1127,7 +1132,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={edu.startDate}
                       onChange={(e) => updateEducation(edu.id, 'startDate', e.target.value)}
-                      placeholder="e.g. 2020"
+                      placeholder={bn ? 'যেমন: ২০২০' : 'e.g. 2020'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1139,7 +1144,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={edu.endDate}
                       onChange={(e) => updateEducation(edu.id, 'endDate', e.target.value)}
-                      placeholder="e.g. 2023 or Present"
+                      placeholder={bn ? 'যেমন: ২০২৩ বা বর্তমান' : 'e.g. 2023 or Present'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>
@@ -1168,7 +1173,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         >
  <div className="flex items-center gap-2.5">
  <Code2 className="w-4 h-4 text-[#2383e2]" />
-            <span>{t.cvHeadings.skills} ({data.skillCategories.length} categories)</span>
+            <span>{t.cvHeadings.skills} ({data.skillCategories.length} {bn ? 'বিভাগ' : 'categories'})</span>
           </div>
  {isOpen('skills') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
@@ -1182,7 +1187,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     type="text"
                     value={sc.categoryName}
                     onChange={(e) => updateSkillCategory(sc.id, 'categoryName', e.target.value)}
-                    placeholder="Category Name (e.g. Languages, Cloud, Frameworks)"
+                    placeholder={bn ? 'বিভাগের নাম (যেমন: ভাষা, কম্পিউটার, অফিস)' : 'Category Name (e.g. Languages, Cloud, Frameworks)'}
  className="font-bold px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md w-1/2 text-xs"
                   />
  <button onClick={() => removeSkillCategory(sc.id)} className="p-1 text-slate-400 hover:text-red-500" aria-label={t.actions.delete} title={t.actions.delete}>
@@ -1193,7 +1198,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   type="text"
                   value={sc.skills.join(', ')}
                   onChange={(e) => updateSkillCategory(sc.id, 'skills', e.target.value.split(',').map((s) => s.trim()))}
-                  placeholder="Enter skills separated by commas (e.g. TypeScript, React, Docker)"
+                  placeholder={bn ? 'কমা দিয়ে দক্ষতা লিখুন (যেমন: MS Word, Excel, বাংলা টাইপিং)' : 'Enter skills separated by commas (e.g. TypeScript, React, Docker)'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                 />
               </div>
@@ -1234,7 +1239,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     type="text"
                     value={proj.title}
                     onChange={(e) => updateProject(proj.id, 'title', e.target.value)}
-                    placeholder="Project Name"
+                    placeholder={bn ? 'প্রকল্পের নাম' : 'Project Name'}
  className="font-bold px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md w-1/2"
                   />
  <button onClick={() => removeProject(proj.id)} className="p-1 text-slate-400 hover:text-red-500" aria-label={t.actions.delete} title={t.actions.delete}>
@@ -1246,14 +1251,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     type="text"
                     value={proj.role}
                     onChange={(e) => updateProject(proj.id, 'role', e.target.value)}
-                    placeholder="Role (e.g. Creator, Lead Dev)"
+                    placeholder={bn ? 'ভূমিকা (যেমন: নির্মাতা, প্রধান ডেভেলপার)' : 'Role (e.g. Creator, Lead Dev)'}
  className="px-2 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
                   <input
                     type="text"
                     value={proj.link}
                     onChange={(e) => updateProject(proj.id, 'link', e.target.value)}
-                    placeholder="Project Link or GitHub URL"
+                    placeholder={bn ? 'প্রকল্পের লিংক বা GitHub URL' : 'Project Link or GitHub URL'}
  className="px-2 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
                 </div>
@@ -1261,14 +1266,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   type="text"
                   value={proj.tools}
                   onChange={(e) => updateProject(proj.id, 'tools', e.target.value)}
-                  placeholder="Tech Stack (e.g. React, Go, Docker)"
+                  placeholder={bn ? 'প্রযুক্তি (যেমন: React, Go, Docker)' : 'Tech Stack (e.g. React, Go, Docker)'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                 />
                 <textarea
                   rows={2}
                   value={proj.description}
                   onChange={(e) => updateProject(proj.id, 'description', e.target.value)}
-                  placeholder="Brief description of the project impact and problem solved..."
+                  placeholder={bn ? 'প্রকল্পের প্রভাব ও সমাধান করা সমস্যার সংক্ষিপ্ত বিবরণ...' : 'Brief description of the project impact and problem solved...'}
  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                 />
               </div>
@@ -1309,7 +1314,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     type="text"
                     value={cert.name}
                     onChange={(e) => updateCertification(cert.id, 'name', e.target.value)}
-                    placeholder="Certification Name (e.g. AWS Solutions Architect)"
+                    placeholder={bn ? 'সার্টিফিকেশনের নাম (যেমন: AWS Solutions Architect)' : 'Certification Name (e.g. AWS Solutions Architect)'}
  className="font-bold px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md w-2/3"
                   />
  <button onClick={() => removeCertification(cert.id)} className="p-1 text-slate-400 hover:text-red-500" aria-label={t.actions.delete} title={t.actions.delete}>
@@ -1321,14 +1326,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     type="text"
                     value={cert.issuer}
                     onChange={(e) => updateCertification(cert.id, 'issuer', e.target.value)}
-                    placeholder="Issuer (e.g. Amazon Web Services)"
+                    placeholder={bn ? 'প্রদানকারী (যেমন: Amazon Web Services)' : 'Issuer (e.g. Amazon Web Services)'}
  className="px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
                   <input
                     type="text"
                     value={cert.issueDate}
                     onChange={(e) => updateCertification(cert.id, 'issueDate', e.target.value)}
-                    placeholder="Date (e.g. Aug 2023)"
+                    placeholder={bn ? 'তারিখ (যেমন: আগস্ট ২০২৩)' : 'Date (e.g. Aug 2023)'}
  className="px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
                 </div>
@@ -1364,21 +1369,21 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         {isOpen('languages') && (
  <div className="px-5 pb-5 pt-1 space-y-4 border-t border-slate-100 dark:border-[#2f2f2f] text-xs">
  <div className="space-y-2">
- <span className="font-bold text-slate-700 dark:text-slate-300 block">Languages:</span>
+ <span className="font-bold text-slate-700 dark:text-slate-300 block">{bn ? 'ভাষা:' : 'Languages:'}</span>
               {data.languages.map((l) => (
  <div key={l.id} className="flex items-center gap-2">
                   <input
                     type="text"
                     value={l.language}
                     onChange={(e) => updateLanguage(l.id, 'language', e.target.value)}
-                    placeholder="Language (e.g. English)"
+                    placeholder={bn ? 'ভাষা (যেমন: বাংলা)' : 'Language (e.g. English)'}
  className="flex-1 px-2.5 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
                   <input
                     type="text"
                     value={l.proficiency}
                     onChange={(e) => updateLanguage(l.id, 'proficiency', e.target.value)}
-                    placeholder="Proficiency (e.g. Native, Fluent)"
+                    placeholder={bn ? 'দক্ষতা (যেমন: মাতৃভাষা, সাবলীল)' : 'Proficiency (e.g. Native, Fluent)'}
  className="w-40 px-2.5 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                   />
  <button onClick={() => removeLanguage(l.id)} className="p-1 text-slate-400 hover:text-red-500" aria-label={t.actions.delete} title={t.actions.delete}>
@@ -1396,7 +1401,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             </div>
 
  <div className="pt-2 border-t border-slate-100 dark:border-[#2f2f2f] space-y-2">
- <span className="font-bold text-slate-700 dark:text-slate-300 block">Honors & Awards:</span>
+ <span className="font-bold text-slate-700 dark:text-slate-300 block">{bn ? 'সম্মাননা ও পুরস্কার:' : 'Honors & Awards:'}</span>
               {data.awards.map((aw) => (
  <div key={aw.id} className="p-2.5 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-lg border border-[#e9e9e7] dark:border-[#3a3a3a]/60 space-y-1.5">
  <div className="flex justify-between items-center">
@@ -1404,7 +1409,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={aw.title}
                       onChange={(e) => updateAward(aw.id, 'title', e.target.value)}
-                      placeholder="Award Title (e.g. Hackathon Champion)"
+                      placeholder={bn ? 'পুরস্কারের নাম (যেমন: হ্যাকাথন চ্যাম্পিয়ন)' : 'Award Title (e.g. Hackathon Champion)'}
  className="font-bold px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md flex-1 mr-2"
                     />
  <button onClick={() => removeAward(aw.id)} className="p-1 text-slate-400 hover:text-red-500" aria-label={t.actions.delete} title={t.actions.delete}>
@@ -1416,14 +1421,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       type="text"
                       value={aw.issuer}
                       onChange={(e) => updateAward(aw.id, 'issuer', e.target.value)}
-                      placeholder="Issuing Organization"
+                      placeholder={bn ? 'প্রদানকারী প্রতিষ্ঠান' : 'Issuing Organization'}
  className="px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                     <input
                       type="text"
                       value={aw.year}
                       onChange={(e) => updateAward(aw.id, 'year', e.target.value)}
-                      placeholder="Year (e.g. 2023)"
+                      placeholder={bn ? 'বছর (যেমন: ২০২৩)' : 'Year (e.g. 2023)'}
  className="px-2 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
                     />
                   </div>

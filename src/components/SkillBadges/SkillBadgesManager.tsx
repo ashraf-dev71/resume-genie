@@ -42,6 +42,8 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
   });
 
   const t = TRANSLATIONS[lang];
+  const bn = lang === 'bn';
+  const levelBn: Record<string,string> = { Beginner: 'শিক্ষানবিশ', Intermediate: 'মাঝারি', Advanced: 'উন্নত', Specialist: 'বিশেষজ্ঞ', Expert: 'দক্ষ' };
 
   const popularPresets: Omit<SkillBadge, 'id'>[] = [
     {
@@ -198,7 +200,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <Sparkles className="w-4 h-4 text-gray-500" />
             <span>{t.skillBadges.presetBadges}</span>
           </span>
- <span className="text-[11px] text-slate-400">1-Click to add verified credentials</span>
+ <span className="text-[11px] text-slate-400">{bn ? 'এক ক্লিকে যাচাই করা সনদ যোগ করুন' : '1-Click to add verified credentials'}</span>
         </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
@@ -217,7 +219,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1 group-hover:text-[#2383e2] transition">
                 {preset.title}
               </h4>
- <span className="text-[10px] text-slate-400 block mt-0.5">{preset.level} • {preset.issueDate}</span>
+ <span className="text-[10px] text-slate-400 block mt-0.5">{bn ? (levelBn[preset.level] ?? preset.level) : preset.level} • {preset.issueDate}</span>
             </button>
           ))}
         </div>
@@ -228,7 +230,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <div className="rg-card rounded-lg p-5 !border-[#2383e2]/60 space-y-4 animate-in fade-in">
  <div className="flex items-center justify-between">
  <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Add Verified Credential / Badge
+              {bn ? 'যাচাই করা সনদ / ব্যাজ যোগ করুন' : 'Add Verified Credential / Badge'}
             </h3>
             <button
               onClick={() => setIsAdding(false)}
@@ -240,10 +242,10 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
  <div className="sm:col-span-2">
- <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Credential Name</label>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'সনদের নাম' : 'Credential Name'}</label>
               <input
                 type="text"
-                placeholder="e.g. AWS Certified DevOps Engineer - Professional"
+                placeholder={bn ? 'যেমন: AWS Certified DevOps Engineer' : 'e.g. AWS Certified DevOps Engineer - Professional'}
                 value={newBadge.title}
                 onChange={(e) => setNewBadge({ ...newBadge, title: e.target.value })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
@@ -251,36 +253,36 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
             </div>
 
             <div>
- <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Provider / Issuer</label>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'প্রদানকারী প্রতিষ্ঠান' : 'Provider / Issuer'}</label>
               <select
                 value={newBadge.provider}
                 onChange={(e) => setNewBadge({ ...newBadge, provider: e.target.value as any })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
               >
                 {['Google', 'Microsoft', 'AWS', 'Coursera', 'Meta', 'Harvard', 'IBM', 'Other'].map((p) => (
-                  <option key={p} value={p}>{p}</option>
+                  <option key={p} value={p}>{p === 'Other' && bn ? 'অন্যান্য' : p}</option>
                 ))}
               </select>
             </div>
 
             <div>
- <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Competency Level</label>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'দক্ষতার স্তর' : 'Competency Level'}</label>
               <select
                 value={newBadge.level}
                 onChange={(e) => setNewBadge({ ...newBadge, level: e.target.value as any })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
               >
                 {['Beginner', 'Intermediate', 'Advanced', 'Specialist', 'Expert'].map((l) => (
-                  <option key={l} value={l}>{l}</option>
+                  <option key={l} value={l}>{bn ? (levelBn[l] ?? l) : l}</option>
                 ))}
               </select>
             </div>
 
             <div>
- <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Credential ID</label>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'সনদ আইডি' : 'Credential ID'}</label>
               <input
                 type="text"
-                placeholder="e.g. CERT-994821"
+                placeholder={bn ? 'যেমন: CERT-994821' : 'e.g. CERT-994821'}
                 value={newBadge.credentialId}
                 onChange={(e) => setNewBadge({ ...newBadge, credentialId: e.target.value })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
@@ -288,10 +290,10 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
             </div>
 
             <div>
- <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Public Verification URL</label>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'যাচাইয়ের লিংক' : 'Public Verification URL'}</label>
               <input
                 type="text"
-                placeholder="https://credly.com/your-badge"
+                placeholder={bn ? 'যেমন: https://credly.com/your-badge' : 'https://credly.com/your-badge'}
                 value={newBadge.verificationUrl}
                 onChange={(e) => setNewBadge({ ...newBadge, verificationUrl: e.target.value })}
  className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
@@ -310,7 +312,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
               onClick={handleCreateBadge}
  className="px-4 py-1.5 rg-btn-primary text-white rounded-lg text-xs font-semibold shadow-xs"
             >
-              Add Credential
+              {bn ? 'সনদ যোগ করুন' : 'Add Credential'}
             </button>
           </div>
         </div>
@@ -319,7 +321,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
       {/* User's Badges Showcase */}
  <div className="space-y-3">
  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-          Your Verified Showcase ({badges.length} Badges)
+          {bn ? `আপনার যাচাই করা ব্যাজ (${badges.length}টি)` : `Your Verified Showcase (${badges.length} Badges)`}
         </span>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -338,13 +340,13 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${getProviderBadgeColor(badge.provider)}`}>
                         {badge.provider}
                       </span>
- <span className="text-[10px] text-slate-400">{badge.level}</span>
+ <span className="text-[10px] text-slate-400">{bn ? (levelBn[badge.level] ?? badge.level) : badge.level}</span>
                     </div>
  <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-1 leading-snug">
                       {badge.title}
                     </h4>
  <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
-                      ID: {badge.credentialId}
+                      {bn ? 'আইডি' : 'ID'}: {badge.credentialId}
                     </span>
                   </div>
                 </div>
@@ -369,7 +371,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
                   }`}
                 >
  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{badge.showOnCV ? 'Displayed on CV' : 'Hidden from CV'}</span>
+                  <span>{badge.showOnCV ? (bn ? 'সিভিতে দেখাবে' : 'Displayed on CV') : (bn ? 'সিভিতে লুকানো' : 'Hidden from CV')}</span>
                 </button>
 
                 {badge.verificationUrl && (
@@ -379,7 +381,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
                     rel="noreferrer"
  className="flex items-center gap-1 text-[11px] text-[#2383e2] dark:text-[#4a9be8] hover:underline font-medium"
                   >
-                    <span>Verify</span>
+                    <span>{bn ? 'যাচাই করুন' : 'Verify'}</span>
  <ExternalLink className="w-3 h-3" />
                   </a>
                 )}

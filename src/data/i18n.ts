@@ -70,6 +70,15 @@ export interface TranslationDictionary {
     personalDetails: string;
     references: string;
     declaration: string;
+    fullNamePlaceholder: string;
+    jobTitlePlaceholder: string;
+    techTools: string;
+    mobile: string;
+    email: string;
+    relation: string;
+    declarationText: string;
+    dateLabel: string;
+    signature: string;
   };
   cvEditor: {
     personalDetails: string;
@@ -257,6 +266,15 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       personalDetails: 'Personal Details',
       references: 'References',
       declaration: 'Declaration',
+      fullNamePlaceholder: 'Your Full Name',
+      jobTitlePlaceholder: 'Professional Job Title',
+      techTools: 'Tech',
+      mobile: 'Mobile',
+      email: 'Email',
+      relation: 'Relation',
+      declarationText: 'I hereby declare that all the information given above is correct and true to the best of my knowledge.',
+      dateLabel: 'Date',
+      signature: 'Signature',
     },
     cvEditor: {
       personalDetails: 'Personal & Contact Information',
@@ -300,7 +318,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       languageName: 'Language',
       proficiency: 'Proficiency Level (e.g. Native, Fluent, Professional)',
       customSectionTitle: 'Custom Section Title',
-      outputLanguageLabel: 'CV Headings Language',
+      outputLanguageLabel: 'CV Language',
       templateStyle: 'Template & Visual Theme',
       colorCustomizer: 'Primary Accent Color',
       fontFamilyLabel: 'Typography Family',
@@ -442,6 +460,15 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       personalDetails: 'ব্যক্তিগত তথ্য',
       references: 'রেফারেন্স',
       declaration: 'ঘোষণা',
+      fullNamePlaceholder: 'আপনার পুরো নাম',
+      jobTitlePlaceholder: 'পদের নাম',
+      techTools: 'প্রযুক্তি',
+      mobile: 'মোবাইল',
+      email: 'ইমেইল',
+      relation: 'সম্পর্ক',
+      declarationText: 'আমি ঘোষণা করছি যে, উপরে দেওয়া সব তথ্য আমার জানামতে সঠিক ও সত্য।',
+      dateLabel: 'তারিখ',
+      signature: 'স্বাক্ষর',
     },
     cvEditor: {
       personalDetails: 'ব্যক্তিগত ও যোগাযোগের বিবরণ',
@@ -485,7 +512,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       languageName: 'ভাষা',
       proficiency: 'দক্ষতার স্তর (যেমন: মাতৃভাষা, সাবলীল, প্রাতিষ্ঠানিক)',
       customSectionTitle: 'কাস্টম সেকশনের শিরোনাম',
-      outputLanguageLabel: 'সিভি শিরোনামের ভাষা',
+      outputLanguageLabel: 'সিভির ভাষা',
       templateStyle: 'টেমপ্লেট ও ভিজ্যুয়াল থিম',
       colorCustomizer: 'মূল অ্যাকসেন্ট রং',
       fontFamilyLabel: 'ফন্ট স্টাইল',
@@ -514,8 +541,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       barcode: 'বারকোড নম্বর',
       themeStyle: 'কার্ড থিম ও কালার',
       cardOrientation: 'কার্ডের অনুভূমিক/উল্লম্ব রূপ',
-      vertical: 'উল্লম্ব (Portrait CR80)',
-      horizontal: 'অনুভূমিক (Landscape CR80)',
+      vertical: 'খাড়া (CR80)',
+      horizontal: 'আনুভূমিক (CR80)',
       instructionsNotice: 'শুধুমাত্র বৈধ প্রাতিষ্ঠানিক ও শিক্ষামূলক ক্লাব ব্যবহারের জন্য।',
     },
     skillBadges: {

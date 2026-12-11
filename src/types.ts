@@ -19,6 +19,7 @@ export type CVFontFamily = 'sans' | 'serif' | 'mono' | 'display' | 'bengali';
 export interface CVTemplate {
   id: string;
   name: string;
+  nameBn?: string;
   category: TemplateCategory;
   layout: CVLayoutType;
   primaryColor: string;
@@ -27,6 +28,7 @@ export interface CVTemplate {
   atsScore: number;
   tags: string[];
   description: string;
+  descriptionBn?: string;
   hasPhoto: boolean;
   /** One-line "best for whom" shown on template cards. */
   bestForEn?: string;
@@ -208,6 +210,7 @@ export type IDCardDesignType =
 export interface IDCardTemplate {
   id: string;
   name: string;
+  nameBn?: string;
   category: 'bangladesh' | 'school' | 'university' | 'employee' | 'event' | 'medical' | 'modern';
   layout: IDCardLayout;
   designType?: IDCardDesignType;
@@ -219,6 +222,9 @@ export interface IDCardTemplate {
   borderStyle?: 'rounded-2xl' | 'rounded-xl' | 'pill' | 'chamfer';
   badgeText: string;
   description: string;
+  descriptionBn?: string;
+  /** Card output language this template selects. */
+  outputLanguage?: Language;
   previewGradient: string;
   bestForEn?: string;
   bestForBn?: string;
@@ -267,6 +273,10 @@ export interface StudentIDData {
   guardianPhone?: string;
   designation?: string;
   joiningDate?: string;
+  badgeText?: string;
+  borderStyle?: 'rounded-2xl' | 'rounded-xl' | 'pill' | 'chamfer';
+  /** Card output language — every printed label follows it. */
+  outputLanguage?: Language;
 }
 
 // Skill Badge Types
@@ -328,6 +338,7 @@ export type CertificateFontPairing =
 export interface CertificateTemplate {
   id: string;
   name: string;
+  nameBn?: string;
   category: 'bangladesh' | 'academic' | 'course' | 'appreciation' | 'participation' | 'employee' | 'sports';
   layoutType?: CertificateLayoutType;
   borderStyle: CertificateBorderStyle;
@@ -340,6 +351,7 @@ export interface CertificateTemplate {
   headerText: string;
   title: string;
   description: string;
+  descriptionBn?: string;
   tags: string[];
   bestForEn?: string;
   bestForBn?: string;

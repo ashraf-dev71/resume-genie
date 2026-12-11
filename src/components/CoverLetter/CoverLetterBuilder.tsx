@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Download, Printer, Loader2, RefreshCw } from 'lucide-react';
 import type { Language } from '../../types';
 import type { CoverLetterData, CoverStyle } from '../../lib/documents';
+import { COVER_DEFAULTS, localizeCoverDate } from '../../lib/documents';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 import { triggerPrint } from '../../utils/helpers';
 
 interface Props {
@@ -13,9 +15,9 @@ interface Props {
 }
 
 const STYLES: { id: CoverStyle; en: string; bn: string }[] = [
-  { id: 'modern', en: 'Modern', bn: 'মডার্ন' },
-  { id: 'classic', en: 'Classic', bn: 'ক্লাসিক' },
-  { id: 'minimal', en: 'Minimal', bn: 'মিনিমাল' },
+  { id: 'modern', en: 'Modern', bn: 'আধুনিক' },
+  { id: 'classic', en: 'Classic', bn: 'ঐতিহ্যবাহী' },
+  { id: 'minimal', en: 'Minimal', bn: 'সাধারণ' },
 ];
 
 export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSyncFromCV, showToast }) => {
@@ -23,6 +25,27 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
   const [busy, setBusy] = useState(false);
   const docRef = useRef<HTMLDivElement>(null);
   const set = (patch: Partial<CoverLetterData>) => onChange({ ...data, ...patch });
+  const outLang: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
+  const changeLetterLanguage = (next: Language) => {
+    if (next === outLang) return;
+    const from = COVER_DEFAULTS[outLang];
+    const to = COVER_DEFAULTS[next];
+    const untouched = data.greeting === from.greeting && data.body === from.body && data.closing === from.closing;
+    const patch: Partial<CoverLetterData> = {
+      outputLanguage: next,
+      date: localizeCoverDate(data.date, next),
+    };
+    if (untouched && window.confirm(bn
+      ? 'চিঠির নমুনা লেখাটা নতুন ভাষায় বদলে দেব? আপনার নিজের লেখা বদলাবে না।'
+      : 'Also switch the untouched sample letter text to the new language? Your own writing will not change.')) {
+      patch.greeting = to.greeting;
+      patch.body = to.body;
+      patch.closing = to.closing;
+      if (data.recipientName === from.recipientName) patch.recipientName = to.recipientName;
+      if (data.companyLocation === from.companyLocation) patch.companyLocation = to.companyLocation;
+    }
+    set(patch);
+  };
 
   const downloadPDF = async () => {
     if (!docRef.current || busy) return;
@@ -59,6 +82,8 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
 
  <div className="rg-card p-4 space-y-3">
  <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">{bn ? 'ডিজাইন' : 'Design'}</h3>
+            <DocumentLanguageToggle uiLang={lang} value={outLang} onChange={changeLetterLanguage}
+              labelEn="Letter Language / চিঠির ভাষা" labelBn="চিঠির ভাষা / Letter Language" />
  <div className="flex flex-wrap gap-2" role="group" aria-label={bn ? 'স্টাইল' : 'Style'}>
               {STYLES.map((s) => (
                 <button key={s.id} onClick={() => set({ style: s.id })} aria-pressed={data.style === s.id}
@@ -86,7 +111,7 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
 
  <div className="rg-card p-4 grid sm:grid-cols-2 gap-3">
  <h3 className="font-extrabold text-sm text-slate-900 dark:text-white sm:col-span-2">{bn ? 'কার কাছে পাঠাচ্ছেন' : 'Recipient'}</h3>
-            {field(bn ? 'প্রাপকের নাম' : 'Recipient name', 'recipientName', 'Hiring Manager')}
+            {field(bn ? 'প্রাপকের নাম' : 'Recipient name', 'recipientName', bn ? 'যেমন: নিয়োগ ব্যবস্থাপক' : 'e.g. Hiring Manager')}
             {field(bn ? 'প্রাপকের পদবি' : 'Recipient title', 'recipientTitle')}
             {field(bn ? 'কোম্পানি' : 'Company', 'company')}
             {field(bn ? 'কোম্পানির ঠিকানা' : 'Company location', 'companyLocation')}
@@ -119,16 +144,16 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
         </div>
 
  <div ref={docRef} id="cover-letter-node" className="bg-white text-slate-900 shadow-sm shrink-0"
-          style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', boxSizing: 'border-box', padding: '18mm 20mm', fontFamily: data.style === 'classic' ? 'Georgia, serif' : 'inherit' }}>
+          style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', boxSizing: 'border-box', padding: '18mm 20mm', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : data.style === 'classic' ? 'Georgia, serif' : 'inherit' }}>
           {data.style === 'modern' ? (
             <header style={{ borderBottom: `3px solid ${accent}`, paddingBottom: 14, marginBottom: 22 }}>
-              <h1 style={{ fontSize: 26, fontWeight: 800, color: accent, margin: 0 }}>{data.senderName || 'Your Name'}</h1>
+              <h1 style={{ fontSize: 26, fontWeight: 800, color: accent, margin: 0 }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
               {data.senderTitle && <p style={{ margin: '2px 0', fontWeight: 600 }}>{data.senderTitle}</p>}
               <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{[data.email, data.phone, data.location].filter(Boolean).join('  ·  ')}</p>
             </header>
           ) : (
             <header style={{ marginBottom: 22, textAlign: data.style === 'classic' ? 'center' : 'left' }}>
-              <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{data.senderName || 'Your Name'}</h1>
+              <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
               {data.senderTitle && <p style={{ margin: '2px 0', fontWeight: 600 }}>{data.senderTitle}</p>}
               <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{[data.email, data.phone, data.location].filter(Boolean).join('  ·  ')}</p>
               {data.style === 'classic' && <hr style={{ border: 'none', borderTop: `1px solid ${accent}`, marginTop: 12 }} />}
@@ -145,7 +170,7 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
 
           {(data.subject || data.role) && (
             <p style={{ fontSize: 13, fontWeight: 700, margin: '14px 0' }}>
-              {data.subject || `Application for the position of ${data.role}`}
+              {data.subject || (outLang === 'bn' ? `বিষয়: ${data.role} পদে আবেদন` : `Subject: Application for the position of ${data.role}`)}
             </p>
           )}
 

@@ -327,6 +327,7 @@ export default function App() {
       bgPattern: template.bgPattern,
       borderStyle: template.borderStyle,
       badgeText: template.badgeText,
+      outputLanguage: template.outputLanguage ?? 'en',
     }));
   };
 
@@ -344,7 +345,7 @@ export default function App() {
       borderStyle: template.borderStyle,
       sealType: template.sealType,
       fontPairing: template.fontPairing,
-      outputLanguage: template.outputLanguage ?? prev.outputLanguage ?? 'en',
+      outputLanguage: template.outputLanguage ?? 'en',
     }));
   };
 
@@ -724,6 +725,7 @@ export default function App() {
         onSelectTemplate={handleSelectTemplate}
         lang={lang}
         currentCvData={cvData}
+        onCvLanguageChange={(l) => setCvData((prev) => ({ ...prev, outputLanguage: l }))}
       />
 
       {/* 3. ID Card Template Library Modal */}
@@ -754,6 +756,7 @@ export default function App() {
         onAddBulletPoint={handleAddBulletPoint}
         onAddSkills={handleAddSkills}
         lang={lang}
+        cvLanguage={cvData.outputLanguage === 'bn' ? 'bn' : 'en'}
       />
 
       {/* 6. Client-Side Image Cropper Modal */}

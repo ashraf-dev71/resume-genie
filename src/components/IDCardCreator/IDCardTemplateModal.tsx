@@ -8,13 +8,17 @@ import {
   Layers,
   ArrowRight
 } from 'lucide-react';
-import { IDCardTemplate, StudentIDData, IDCardDesignType } from '../../types';
+import { IDCardTemplate, StudentIDData, IDCardDesignType, Language } from '../../types';
+import { localizeBadgeText } from '../../lib/idCardLabels';
 import { ID_CARD_TEMPLATES, ID_CARD_CATEGORIES, resolveIDTemplate } from '../../data/idCardTemplates';
 
 interface IDCardTemplateModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentTemplateId?: string;
+  selectedTemplateId?: string;
+  currentData?: StudentIDData;
+  lang?: Language;
   onSelectTemplate: (template: IDCardTemplate) => void;
 }
 
@@ -34,8 +38,12 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
   isOpen,
   onClose,
   currentTemplateId,
+  selectedTemplateId,
+  lang = 'en' as Language,
   onSelectTemplate,
 }) => {
+  const bn = lang === 'bn';
+  const activeTemplateId = currentTemplateId ?? selectedTemplateId;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [layoutFilter, setLayoutFilter] = useState<'all' | 'vertical' | 'horizontal'>('all');
@@ -49,7 +57,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
         !q ||
         tpl.name.toLowerCase().includes(q) ||
         tpl.badgeText.toLowerCase().includes(q) ||
-        tpl.description.toLowerCase().includes(q);
+        tpl.description.toLowerCase().includes(q) || (tpl.nameBn ?? '').includes(searchQuery) || (tpl.descriptionBn ?? '').includes(searchQuery);
       return matchCategory && matchLayout && matchSearch;
     });
   }, [searchQuery, selectedCategory, layoutFilter]);
@@ -71,14 +79,14 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
             <div>
  <div className="flex items-center gap-2">
  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  ID Card Templates Catalog
+                  {bn ? 'আইডি কার্ড টেমপ্লেট' : 'ID Card Templates'}
                 </h3>
  <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-950 text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] font-mono">
-                  {ID_CARD_TEMPLATES.length} Designs
+                  {bn ? `${ID_CARD_TEMPLATES.length}টি ডিজাইন` : `${ID_CARD_TEMPLATES.length} Designs`}
                 </span>
               </div>
  <p className="text-xs text-slate-500 dark:text-slate-400">
-                Select from corporate, collegiate, healthcare, cyberpunk, and official CR80 card designs.
+                {bn ? 'স্কুল, কলেজ, বিশ্ববিদ্যালয়, অফিস ও চিকিৎসা — সব ধরনের CR80 কার্ড ডিজাইন থেকে বাছুন। বাংলা আইডি কার্ড বাছলে কার্ডের ভাষা বাংলা হবে।' : 'School, college, university, office and medical CR80 designs. The Bangla ID template sets card language to বাংলা.'}
               </p>
             </div>
           </div>
@@ -86,7 +94,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
           <button
             onClick={onClose}
  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
-            title="Close modal"
+            title={bn ? 'বন্ধ করুন' : 'Close modal'}
           >
  <X className="w-5 h-5" />
           </button>
@@ -100,7 +108,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by role, university, tech, or style..."
+                placeholder={bn ? 'পদ, প্রতিষ্ঠান বা ধরন দিয়ে খুঁজুন...' : 'Search by role, university, tech, or style...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
  className="w-full pl-10 pr-4 py-2 bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#2383e2]"
@@ -110,7 +118,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                   onClick={() => setSearchQuery('')}
  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
                 >
-                  Clear
+                  {bn ? 'মুছুন' : 'Clear'}
                 </button>
               )}
             </div>
@@ -125,7 +133,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                All Layouts
+                {bn ? 'সব লেআউট' : 'All Layouts'}
               </button>
               <button
                 onClick={() => setLayoutFilter('vertical')}
@@ -135,7 +143,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                Vertical (Portrait)
+                {bn ? 'খাড়া (পোর্ট্রেট)' : 'Vertical (Portrait)'}
               </button>
               <button
                 onClick={() => setLayoutFilter('horizontal')}
@@ -145,7 +153,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                Horizontal (Landscape)
+                {bn ? 'আনুভূমিক (ল্যান্ডস্কেপ)' : 'Horizontal (Landscape)'}
               </button>
             </div>
           </div>
@@ -164,7 +172,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                       : 'bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7] dark:hover:bg-slate-700'
                   }`}
                 >
-                  {cat.label}
+                  {bn ? cat.labelBn : cat.label}
                 </button>
               );
             })}
@@ -176,9 +184,9 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
           {filteredTemplates.length === 0 ? (
  <div className="flex flex-col items-center justify-center h-64 text-center">
  <Layers className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-3" />
- <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">No templates found</h4>
+ <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">{bn ? 'কোনো টেমপ্লেট পাওয়া যায়নি' : 'No templates found'}</h4>
  <p className="text-xs text-slate-400 mt-1 max-w-xs">
-                Try searching for a different keyword or resetting the category filter.
+                {bn ? 'অন্য শব্দ দিয়ে খুঁজুন বা বিভাগ বদলে দেখুন।' : 'Try searching for a different keyword or resetting the category filter.'}
               </p>
               <button
                 onClick={() => {
@@ -188,13 +196,13 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                 }}
  className="mt-4 px-3 py-1.5 text-xs font-semibold text-[#2383e2] hover:underline"
               >
-                Reset Filters
+                {bn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
               </button>
             </div>
           ) : (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTemplates.map((template) => {
-                const isCurrent = resolveIDTemplate(currentTemplateId).id === template.id;
+                const isCurrent = resolveIDTemplate(activeTemplateId).id === template.id;
                 return (
                   <div
                     key={template.id}
@@ -221,17 +229,17 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
  <div className="flex items-center gap-1.5">
  <div className="w-2.5 h-2.5 rounded-full bg-white/70 animate-pulse" />
  <span className="text-[10px] font-bold tracking-widest uppercase opacity-90">
-                            {template.layout.toUpperCase()}
+                            {bn ? (template.layout === 'vertical' ? 'খাড়া' : 'আনুভূমিক') : template.layout.toUpperCase()}
                           </span>
                         </div>
  <span className="text-[9px] font-semibold px-2 py-0.5 rounded-md bg-black/25">
-                          {template.category}
+                          {bn ? (ID_CARD_CATEGORIES.find((c) => c.id === template.category)?.labelBn ?? template.category) : template.category}
                         </span>
                       </div>
 
                       <div>
  <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-white/20 uppercase tracking-wider block w-fit mb-1">
-                          {template.badgeText}
+                          {localizeBadgeText(template.badgeText, lang)}
                         </span>
  <div className="h-1 w-12 rounded-full" style={{ backgroundColor: template.accentColor}} />
                       </div>
@@ -248,35 +256,35 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
  <div className="space-y-1.5">
  <div className="flex items-center justify-between">
  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2383e2] dark:group-hover:text-blue-400 transition">
-                          {template.name}
+                          {bn ? (template.nameBn ?? template.name) : template.name}
                         </h4>
  <div className="flex items-center gap-1">
                           <span 
  className="w-3 h-3 rounded-full border border-white dark:border-[#2f2f2f] shadow-xs" 
                             style={{ backgroundColor: template.primaryColor }} 
-                            title="Primary Accent"
+                            title={bn ? 'প্রধান রঙ' : 'Primary Accent'}
                           />
                           <span 
  className="w-3 h-3 rounded-full border border-white dark:border-[#2f2f2f] shadow-xs" 
                             style={{ backgroundColor: template.secondaryColor }} 
-                            title="Secondary Accent"
+                            title={bn ? 'দ্বিতীয় রঙ' : 'Secondary Accent'}
                           />
                         </div>
                       </div>
 
  <p className="text-[11px] font-semibold text-[#2383e2] dark:text-[#4a9be8] leading-relaxed">
-                        {template.recommended ? '★ ' : ''}{template.bestForEn}
+                        {template.recommended ? '★ ' : ''}{bn ? template.bestForBn : template.bestForEn}
                       </p>
  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        {template.bestForBn}
+                        {bn ? (template.descriptionBn ?? template.description) : template.description}
                       </p>
 
  <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[#2f2f2f] text-[11px]">
  <span className="text-slate-400 font-mono capitalize">
-                          Archetype: {(template.designType || getTemplateDesignType(template)).replace('-', ' ')}
+                          {bn ? 'ধরন' : 'Archetype'}: {(template.designType || getTemplateDesignType(template)).replace('-', ' ')}
                         </span>
  <span className="font-semibold text-[#2383e2] dark:text-[#4a9be8] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                          {isCurrent ? 'Current' : 'Select'}
+                          {isCurrent ? (bn ? 'বর্তমান' : 'Current') : (bn ? 'বাছুন' : 'Select')}
  <ArrowRight className="w-3 h-3" />
                         </span>
                       </div>
@@ -290,12 +298,12 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
 
         {/* Modal Footer */}
  <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] flex items-center justify-between text-xs bg-[#f7f7f5] dark:bg-[#202020]/80 text-slate-500">
-          <span>Showing {filteredTemplates.length} of {ID_CARD_TEMPLATES.length} ID Card Designs</span>
+          <span>{bn ? `${ID_CARD_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি ডিজাইন দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${ID_CARD_TEMPLATES.length} ID Card Designs`}</span>
           <button
             onClick={onClose}
  className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7] dark:hover:bg-slate-800 transition"
           >
-            Done
+            {bn ? 'সম্পন্ন' : 'Done'}
           </button>
         </div>
       </div>

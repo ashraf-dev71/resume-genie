@@ -146,13 +146,13 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
  className="w-full h-40 cursor-crosshair touch-none"
             />
  <div className="absolute bottom-2 left-4 text-[10px] text-slate-400 pointer-events-none select-none">
-              Sign inside this box (Touch or Mouse)
+              {lang === 'bn' ? 'এই বক্সে স্বাক্ষর করুন (টাচ বা মাউস)' : 'Sign inside this box (Touch or Mouse)'}
             </div>
           </div>
 
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
- <span className="text-xs text-slate-500">Ink:</span>
+ <span className="text-xs text-slate-500">{lang === 'bn' ? 'কালি:' : 'Ink:'}</span>
               {['#0f172a', '#1e3a8a', '#15803d'].map((color) => (
                 <button
                   key={color}

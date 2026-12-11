@@ -73,7 +73,7 @@ const applied = applyTemplate(blank, bangla);
 ok(applied.outputLanguage === 'bn' && applied.showPersonalDetails === true && applied.showDeclaration === true, 'apply Bangla template');
 const bank = applyTemplate(applied, CV_TEMPLATES.find((t) => t.id === 'bank-corporate-bd')!);
 ok(bank.showPersonalDetails === false, 'bank template hides personal block');
-ok(bank.outputLanguage === 'bn', 'non-Bangla template keeps user language');
+ok(bank.outputLanguage === 'en', 'English template deterministically resets CV language to en (no sticky mixing)');
 
 // ID + certificate BD sets
 ok(ID_CARD_TEMPLATES.length === 15 && CERTIFICATE_TEMPLATES.length === 15, 'ID/cert still 15 each');

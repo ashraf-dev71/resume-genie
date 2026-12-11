@@ -31,7 +31,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
 
   // Font family mapping
   const getFontFamilyClass = () => {
-    const font = data.fontFamily || currentTemplate.fontFamily || 'sans';
+    const font = outLang === 'bn' ? 'bengali' : (data.fontFamily || currentTemplate.fontFamily || 'sans');
     switch (font) {
       case 'serif': return 'font-serif';
       case 'mono': return 'font-mono-code';
@@ -137,13 +137,13 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               className="text-2xl font-bold tracking-tight leading-tight"
               style={{ color: primaryColor }}
             >
-              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
+              {data.profile.fullName || t.cvHeadings.fullNamePlaceholder}
             </h1>
             <p 
               className="text-sm font-semibold mt-0.5"
               style={{ color: secondaryColor }}
             >
-              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
+              {data.profile.jobTitle || t.cvHeadings.jobTitlePlaceholder}
             </p>
 
             {/* Contact details row */}
@@ -208,7 +208,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
     return (
       <div className="page-break-avoid mb-4 pb-3 border-b-2 border-slate-900 text-center font-serif">
         <h1 className="text-2xl font-bold tracking-wider uppercase text-slate-950">
-          {data.profile.fullName || 'YOUR FULL NAME'}
+          {data.profile.fullName || t.cvHeadings.fullNamePlaceholder}
         </h1>
         {data.profile.jobTitle && (
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-700 mt-1">
@@ -238,10 +238,10 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         <div className="flex items-center justify-between gap-6">
           <div className="flex-1">
             <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-xs">
-              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
+              {data.profile.fullName || t.cvHeadings.fullNamePlaceholder}
             </h1>
             <p className="text-sm font-medium text-white/90 mt-1 tracking-wide">
-              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
+              {data.profile.jobTitle || t.cvHeadings.jobTitlePlaceholder}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs text-white/90">
@@ -293,10 +293,10 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         <div className="flex items-baseline justify-between">
           <div>
             <h1 className="text-xl font-black uppercase tracking-tight text-slate-900">
-              {data.profile.fullName || outLang === 'bn' ? 'আপনার পুরো নাম' : 'Your Full Name'}
+              {data.profile.fullName || t.cvHeadings.fullNamePlaceholder}
             </h1>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mt-0.5">
-              {data.profile.jobTitle || outLang === 'bn' ? 'পদের নাম' : 'Professional Job Title'}
+              {data.profile.jobTitle || t.cvHeadings.jobTitlePlaceholder}
             </p>
           </div>
           <div className="text-right text-[11px] text-slate-600 space-y-0.5">
@@ -319,7 +319,8 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
         return cleanStart ? `${cleanStart} – ${t.cvHeadings.present}` : t.cvHeadings.present;
       }
       if (!exp.endDate) return start;
-      return `${start} – ${exp.endDate}`;
+      const end = /^(present|current|বর্তমান)$/i.test(exp.endDate.trim()) ? t.cvHeadings.present : exp.endDate;
+      return start ? `${start} – ${end}` : end;
     };
 
     return (
@@ -534,7 +535,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               </div>
               {proj.tools && (
                 <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                  <span className="font-semibold text-slate-600">Tech:</span> {proj.tools}
+                  <span className="font-semibold text-slate-600">{t.cvHeadings.techTools}:</span> {proj.tools}
                 </p>
               )}
               {proj.description && (
@@ -568,7 +569,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               <div>
                 <h4 className="font-bold text-slate-900">{cert.name}</h4>
                 <p className="text-slate-600">
-                  {cert.issuer} {cert.credentialId && <span className="text-slate-400">• ID: {cert.credentialId}</span>}
+                  {cert.issuer} {cert.credentialId && <span className="text-slate-400">• {outLang === 'bn' ? 'আইডি' : 'ID'}: {cert.credentialId}</span>}
                 </p>
               </div>
               {cert.issueDate && (
@@ -655,9 +656,9 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
               {(r.designation || r.organization) && (
                 <p className="text-slate-700">{[r.designation, r.organization].filter(Boolean).join(', ')}</p>
               )}
-              {r.phone && <p className="text-slate-600">{outLang === 'bn' ? 'মোবাইল' : 'Mobile'}: {r.phone}</p>}
-              {r.email && <p className="text-slate-600">{outLang === 'bn' ? 'ইমেইল' : 'Email'}: {r.email}</p>}
-              {r.relation && <p className="text-slate-500">{outLang === 'bn' ? 'সম্পর্ক' : 'Relation'}: {r.relation}</p>}
+              {r.phone && <p className="text-slate-600">{t.cvHeadings.mobile}: {r.phone}</p>}
+              {r.email && <p className="text-slate-600">{t.cvHeadings.email}: {r.email}</p>}
+              {r.relation && <p className="text-slate-500">{t.cvHeadings.relation}: {r.relation}</p>}
             </div>
           ))}
         </div>
@@ -671,17 +672,15 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
       <div className="page-break-avoid mt-5 pt-3 border-t border-slate-200 text-xs text-slate-700">
         <SectionHeader title={t.cvHeadings.declaration} />
         <p className="leading-relaxed">
-          {outLang === 'bn'
-            ? 'আমি ঘোষণা করছি যে, উপরে দেওয়া সব তথ্য আমার জানামতে সঠিক ও সত্য।'
-            : 'I hereby declare that all the information given above is correct and true to the best of my knowledge.'}
+          {t.cvHeadings.declarationText}
         </p>
         <div className="mt-8 flex items-end justify-between">
-          <span className="text-slate-500">{outLang === 'bn' ? 'তারিখ: ……………………' : 'Date: ……………………'}</span>
+          <span className="text-slate-500">{t.cvHeadings.dateLabel}: ……………………</span>
           <span className="text-center">
             <span className="block border-t border-slate-400 pt-1 px-6 font-semibold text-slate-900">
-              {data.profile.fullName || (outLang === 'bn' ? 'স্বাক্ষর' : 'Signature')}
+              {data.profile.fullName || t.cvHeadings.signature}
             </span>
-            <span className="text-[10px] text-slate-500">{outLang === 'bn' ? 'স্বাক্ষর' : 'Signature'}</span>
+            <span className="text-[10px] text-slate-500">{t.cvHeadings.signature}</span>
           </span>
         </div>
       </div>

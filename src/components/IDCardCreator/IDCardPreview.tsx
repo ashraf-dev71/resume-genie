@@ -149,7 +149,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
                 : 'bg-white dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 border-[#e9e9e7] dark:border-[#3a3a3a]'
             }`}
           >
-            Dual Side
+            {lang === 'bn' ? 'দুই পাশ' : 'Dual Side'}
           </button>
         </div>
 
@@ -159,21 +159,21 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
             <button
               onClick={() => setZoom((z) => Math.max(0.35, Number((z - 0.08).toFixed(2))))}
  className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700"
-              title="Zoom Out"
+              title={lang === 'bn' ? 'ছোট করুন' : 'Zoom Out'}
             >
  <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setZoom(computeFitZoom())}
  className="px-1 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 min-w-[36px] text-center hover:text-blue-400"
-              title="Click to Fit to Screen"
+              title={lang === 'bn' ? 'স্ক্রিনে ফিট করতে ক্লিক করুন' : 'Click to Fit to Screen'}
             >
               {Math.round(zoom * 100)}%
             </button>
             <button
               onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.08).toFixed(2))))}
  className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700"
-              title="Zoom In"
+              title={lang === 'bn' ? 'বড় করুন' : 'Zoom In'}
             >
  <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -187,10 +187,10 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
                   ? 'bg-[#2383e2] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
-              title="Fit ID Card to screen width"
+              title={lang === 'bn' ? 'আইডি কার্ড স্ক্রিনের প্রস্থে ফিট করুন' : 'Fit ID Card to screen width'}
             >
  <Maximize2 className="w-3 h-3" />
-              <span>Fit</span>
+              <span>{lang === 'bn' ? 'ফিট' : 'Fit'}</span>
             </button>
 
             <button
@@ -200,7 +200,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
                   ? 'bg-[#2383e2] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
-              title="Actual 100% Size"
+              title={lang === 'bn' ? 'আসল ১০০% সাইজ' : 'Actual 100% Size'}
             >
               100%
             </button>
@@ -211,7 +211,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
             {exportSuccess && (
  <span className="hidden sm:flex items-center gap-1 text-[11px] font-medium text-[#0f7b6c] dark:text-[#4dab9a] bg-green-50 dark:bg-green-950/40 px-2 py-1 rounded-md">
  <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Downloaded!</span>
+                <span>{lang === 'bn' ? 'ডাউনলোড হয়েছে!' : 'Downloaded!'}</span>
               </span>
             )}
 
@@ -220,7 +220,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
               onClick={handleDownloadPDF}
               disabled={isExporting !== null}
  className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold rg-btn-primary disabled:opacity-60 text-white shadow-xs transition cursor-pointer"
-              title="Download ID Card as PDF"
+              title={lang === 'bn' ? 'PDF হিসেবে আইডি কার্ড ডাউনলোড করুন' : 'Download ID Card as PDF'}
             >
               {isExporting === 'pdf' ? (
  <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -235,7 +235,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
               onClick={handleDownloadPNG}
               disabled={isExporting !== null}
  className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[#2f2f2f] hover:bg-[#f1f1ef] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#e9e9e7] dark:border-[#3a3a3a] disabled:opacity-60 transition cursor-pointer"
-              title="Download as High-Res PNG Image"
+              title={lang === 'bn' ? 'PNG ছবি হিসেবে ডাউনলোড করুন' : 'Download as High-Res PNG Image'}
             >
               {isExporting === 'png' ? (
  <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -249,7 +249,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
               id="btn-idcard-print"
               onClick={handlePrint}
  className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a] transition cursor-pointer"
-              title="Print ID Card"
+              title={lang === 'bn' ? 'আইডি কার্ড প্রিন্ট করুন' : 'Print ID Card'}
             >
  <Printer className="w-3.5 h-3.5" />
  <span className="hidden sm:inline">{t.actions.print}</span>
@@ -272,16 +272,16 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
         >
           {showBoth ? (
             <>
-              {/* Dual Side: Front & Back side-by-side */}
+              {/* {lang === 'bn' ? 'দুই পাশ' : 'Dual Side'}: Front & Back side-by-side */}
  <div className="flex flex-col items-center gap-2">
  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Front Side (CR80)
+                  {lang === 'bn' ? 'সামনের পাশ (CR80)' : 'Front Side (CR80)'}
                 </span>
                 <IDCardRenderer data={data} isBackSide={false} lang={lang} />
               </div>
  <div className="flex flex-col items-center gap-2">
  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Back Side (CR80)
+                  {lang === 'bn' ? 'পেছনের পাশ (CR80)' : 'Back Side (CR80)'}
                 </span>
                 <IDCardRenderer data={data} isBackSide={true} lang={lang} />
               </div>
@@ -289,7 +289,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
           ) : (
  <div className="flex flex-col items-center gap-3">
  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                {isBackSide ? 'Back Side (Verification & QR)' : 'Front Side (Student Identity)'}
+                {isBackSide ? (lang === 'bn' ? 'পেছনের পাশ (যাচাই ও QR)' : 'Back Side (Verification & QR)') : (lang === 'bn' ? 'সামনের পাশ (পরিচয়)' : 'Front Side (Student Identity)')}
               </span>
               <IDCardRenderer data={data} isBackSide={isBackSide} lang={lang} />
             </div>

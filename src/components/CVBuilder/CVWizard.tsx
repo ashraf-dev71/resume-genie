@@ -10,9 +10,10 @@ import { CV_TEMPLATES, applyTemplate } from '../../data/templates';
 import {
   WIZARD_STEPS, STEP_SECTIONS, OPTIONAL_STEPS, PROFESSION_SAMPLES, SKILL_SUGGESTIONS,
   WizardStepId, stepComplete, wizardProgress, clampStep, isMostlyEmptyCV,
-  applySummarySample, applyProfessionSample, addSkillChip, addBulletSuggestion,
+  applySummarySample, applyProfessionSample, addSkillChip, addBulletSuggestion, translateSampleContent,
 } from '../../lib/wizard';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
+import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 import { triggerPrint } from '../../utils/helpers';
 
 interface Props {
@@ -93,6 +94,20 @@ export const CVWizard: React.FC<Props> = ({
   data, onChange, onOpenCrop, onOpenSuggestions, onOpenTemplates, onShowPreview, showToast, lang, advancedExtra,
 }) => {
   const t = L[lang];
+  // CV output language is separate from website UI language: samples,
+  // bullets and skill categories inserted into the CV follow THIS.
+  const cvLang: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
+  const changeCvLanguage = (next: Language) => {
+    if (next === cvLang) return;
+    const translated = translateSampleContent(data, next);
+    if (translated && window.confirm(lang === 'bn'
+      ? 'নমুনা লেখাটা নতুন ভাষায় বদলে দেব? আপনার নিজের লেখা বদলাবে না।'
+      : 'Also switch the untouched sample text to the new language? Your own writing will not change.')) {
+      onChange({ ...translated, outputLanguage: next });
+    } else {
+      onChange({ ...data, outputLanguage: next });
+    }
+  };
   const [mode, setMode] = useState<'guided' | 'advanced'>(() => {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}').mode === 'advanced' ? 'advanced' : 'guided'; }
     catch { return 'guided'; }
@@ -125,10 +140,10 @@ export const CVWizard: React.FC<Props> = ({
   const applySample = (sampleId: string) => {
     const sample = PROFESSION_SAMPLES.find((s) => s.id === sampleId);
     if (!sample) return;
-    let next = applyProfessionSample(data, sample, lang, false);
+    let next = applyProfessionSample(data, sample, cvLang, false);
     if (!next) {
       if (!window.confirm(t.confirmOverwrite)) return;
-      next = applyProfessionSample(data, sample, lang, true);
+      next = applyProfessionSample(data, sample, cvLang, true);
     }
     if (next) { onChange(next); showToast(t.sampleApplied); }
   };
@@ -136,10 +151,10 @@ export const CVWizard: React.FC<Props> = ({
   const applySummary = (sampleId: string) => {
     const sample = PROFESSION_SAMPLES.find((s) => s.id === sampleId);
     if (!sample) return;
-    let next = applySummarySample(data, sample, lang, false);
+    let next = applySummarySample(data, sample, cvLang, false);
     if (!next) {
       if (!window.confirm(t.confirmOverwrite)) return;
-      next = applySummarySample(data, sample, lang, true);
+      next = applySummarySample(data, sample, cvLang, true);
     }
     if (next) onChange(next);
   };
@@ -283,7 +298,7 @@ export const CVWizard: React.FC<Props> = ({
           <div>
  <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapBullets}</h3>
  <div className="mt-2 flex flex-col gap-2">
-              {PROFESSION_SAMPLES.flatMap((s) => (lang === 'bn' ? s.bulletsBn : s.bulletsEn).slice(0, 1)).map((b) => (
+              {PROFESSION_SAMPLES.flatMap((s) => (cvLang === 'bn' ? s.bulletsBn : s.bulletsEn).slice(0, 1)).map((b) => (
  <button key={b} type="button" onClick={() => onChange(addBulletSuggestion(data, b))} className={`${chipBtn} rounded-lg`}>
                   + {b}
                 </button>
@@ -306,7 +321,7 @@ export const CVWizard: React.FC<Props> = ({
                     c.skills.some((s) => s.trim().toLowerCase() === skill.toLowerCase()));
                   return (
                     <button key={skill} type="button" disabled={added}
-                      onClick={() => onChange(addSkillChip(data, skill, lang === 'bn' ? group.categoryBn : group.categoryEn))}
+                      onClick={() => onChange(addSkillChip(data, skill, cvLang === 'bn' ? group.categoryBn : group.categoryEn))}
  className={`${chipBtn} ${added ? 'opacity-50' : ''}`} aria-pressed={added}>
                       {added ? '✓ ' : '+ '}{skill}
                     </button>
@@ -321,6 +336,10 @@ export const CVWizard: React.FC<Props> = ({
       {/* Design step */}
       {step === 'design' && (
  <div className="space-y-4 pt-4">
+ <section className="mx-4 rg-card rounded-lg p-4">
+            <DocumentLanguageToggle uiLang={lang} value={cvLang} onChange={changeCvLanguage}
+              labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
+          </section>
  <section aria-label={t.recommended} className="mx-4 rg-card rounded-lg p-4">
  <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
  <Palette className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />{t.recommended}
@@ -335,7 +354,7 @@ export const CVWizard: React.FC<Props> = ({
                       ? 'border-[#2383e2] ring-2 ring-[#2383e2]/40 bg-[#f0f6fc] dark:bg-[#1c2b3a]'
                       : 'border-[#e9e9e7] dark:border-[#3a3a3a] bg-white/70 dark:bg-[#202020]/70'}`}>
  <span className="block h-2.5 rounded-full mb-2" style={{ background: `linear-gradient(90deg, ${tpl.primaryColor}, ${tpl.secondaryColor})`}} />
- <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">{tpl.name}</span>
+ <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">{lang === 'bn' ? (tpl.nameBn ?? tpl.name) : tpl.name}</span>
  <span className="block text-[10px] font-semibold text-slate-400 mt-0.5">ATS {tpl.atsScore}/100</span>
  <span className="block text-[10px] leading-snug text-slate-500 dark:text-slate-400 mt-1">{lang === 'bn' ? tpl.bestForBn : tpl.bestForEn}</span>
                 </button>

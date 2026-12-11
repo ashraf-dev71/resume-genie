@@ -26,7 +26,7 @@ import {
   Heart
 } from 'lucide-react';
 import { StudentIDData, Language, IDCardDesignType } from '../../types';
-import { TRANSLATIONS } from '../../data/i18n';
+import { ID_LABELS, localizeBadgeText } from '../../lib/idCardLabels';
 import { generateQRCodeDataUrl } from '../../utils/helpers';
 
 interface IDCardRendererProps {
@@ -39,7 +39,7 @@ interface IDCardRendererProps {
 const EMVChipGraphic: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
   <div
     className={`${size === 'sm' ? 'w-8 h-6' : 'w-10 h-8'} rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 border border-amber-600/80 shadow-xs relative overflow-hidden flex items-center justify-center`}
-    title="EMV Smart Microchip"
+    title="EMV"
   >
     {/* Microchip internal traces */}
     <div className="absolute inset-0 flex flex-col justify-between p-0.5 pointer-events-none opacity-60">
@@ -58,7 +58,7 @@ const HologramBadge: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <div
     className="rounded-full bg-gradient-to-tr from-cyan-400 via-purple-300 to-rose-400 opacity-90 border-2 border-white/90 shadow-xs flex items-center justify-center relative overflow-hidden"
     style={{ width: `${size}px`, height: `${size}px` }}
-    title="Holographic Security Seal"
+    title="Hologram"
   >
     <div className="absolute inset-0 bg-white/20 transform -rotate-45" />
     <ShieldCheck className="w-3.5 h-3.5 text-white drop-shadow-xs" />
@@ -102,7 +102,18 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
   lang = 'en',
 }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  // Printed labels follow the CARD language, not the website UI language.
+  const outLang: Language = data.outputLanguage === 'bn' || data.outputLanguage === 'en'
+    ? data.outputLanguage
+    : (data.selectedTemplateId === 'bangla-id-bd' ? 'bn' : 'en');
+  const L = ID_LABELS[outLang];
+  const instituteDisplay = outLang === 'bn'
+    ? (data.instituteNameBn || data.instituteName || L.institutionName)
+    : (data.instituteName || L.institutionName);
+  const instituteSubDisplay = outLang === 'bn'
+    ? (data.instituteSub && /[\u0980-\u09FF]/.test(data.instituteSub) ? data.instituteSub : L.studentIdentityCard)
+    : (data.instituteSub || L.studentIdentityCard);
+  void lang;
 
   useEffect(() => {
     let isMounted = true;
@@ -121,7 +132,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
   const accentColor = data.accentColor || '#38bdf8';
   const headerStyle = data.headerStyle || 'gradient';
   const bgPattern = data.bgPattern || 'none';
-  const badgeText = data.badgeText || (isVertical ? 'STUDENT IDENTIFICATION' : 'CR80 STUDENT');
+  const badgeText = localizeBadgeText(data.badgeText || (isVertical ? 'STUDENT IDENTIFICATION' : 'CR80 STUDENT'), outLang);
 
   // Determine effective design archetype
   const effectiveDesignType: IDCardDesignType = data.designType || (
@@ -229,36 +240,36 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-900 ${cardCornerClass} shadow-xl border border-slate-800 overflow-hidden flex flex-col justify-between p-5 text-white select-none`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           {/* Lanyard slot cutout simulation */}
           <div className="w-12 h-2.5 bg-slate-950 rounded-full mx-auto -mt-2.5 border border-slate-700 shadow-inner" />
 
           <div className="space-y-1.5 text-center mt-2">
             <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-400 block font-bold">
-              SYSTEM CREDENTIAL // R&D INFRASTRUCTURE
+              {L.systemCredential}
             </span>
             <p className="text-[10px] text-slate-400 leading-relaxed px-2 font-mono">
-              Property of {data.instituteName || 'Technology Systems Corp'}. Access granted strictly to designated cardholder.
+              {outLang === 'bn' ? `${instituteDisplay}-এর সম্পত্তি। শুধু নির্দিষ্ট কার্ডধারীর প্রবেশাধিকার আছে।` : `Property of ${instituteDisplay}. Access granted strictly to designated cardholder.`}
             </p>
           </div>
 
           <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700 text-xs space-y-1.5 font-mono">
             <div className="flex justify-between">
-              <span className="text-slate-400">Security Node:</span>
+              <span className="text-slate-400">{L.securityNode}</span>
               <span className="font-bold text-indigo-400">HQ-PACIFIC-09</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Card ID:</span>
+              <span className="text-slate-400">{L.cardId}</span>
               <span className="font-bold text-white">{data.idNumber || 'UID-9901'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Emergency Desk:</span>
-              <span className="text-rose-400 font-bold">{data.emergencyContact || '+1 (800) 555-TECH'}</span>
+              <span className="text-slate-400">{L.emergencyDesk}</span>
+              <span className="text-rose-400 font-bold">{data.emergencyContact || '+880 1700-000000'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Expires:</span>
-              <span className="text-emerald-400 font-bold">{data.validity || 'Dec 2026'}</span>
+              <span className="text-slate-400">{L.expires}</span>
+              <span className="text-emerald-400 font-bold">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span>
             </div>
           </div>
 
@@ -273,7 +284,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="text-center text-[9px] font-mono text-slate-500 flex items-center justify-center gap-1.5 border-t border-slate-800 pt-2">
             <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-            <span>NFC 13.56 MHz • DESFire EV3 Encrypted</span>
+            <span>{L.nfcEncrypted}</span>
           </div>
         </div>
       );
@@ -283,7 +294,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-900 ${cardCornerClass} shadow-xl border border-slate-800 overflow-hidden flex flex-col justify-between select-none text-white`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Lanyard slot cutout simulation */}
         <div className="w-12 h-2.5 bg-slate-950 rounded-full mx-auto mt-2 border border-slate-700 shadow-inner z-20" />
@@ -309,9 +320,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             )}
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider text-white">
-                {data.instituteName || 'Silicon Systems Inc.'}
+                {instituteDisplay}
               </h3>
-              <p className="text-[9px] text-indigo-300 font-mono">{data.instituteSub || 'Engineering & Research'}</p>
+              <p className="text-[9px] text-indigo-300 font-mono">{instituteSubDisplay}</p>
             </div>
           </div>
           <span className="text-[8px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">
@@ -331,10 +342,10 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
             <div className="flex-1 min-w-0 pt-1">
               <span className="text-[9px] font-mono font-bold tracking-widest text-indigo-400 uppercase block">
-                {badgeText || 'MEMBER BADGE'}
+                {badgeText || localizeBadgeText('MEMBER BADGE', outLang)}
               </span>
               <h2 className="font-bold text-lg text-white tracking-tight leading-tight mt-0.5">
-                {data.studentName || 'Alex Chen'}
+                {data.studentName || L.studentFullName}
               </h2>
               <div
                 className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold text-white shadow-xs"
@@ -343,7 +354,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 {data.idNumber || 'ENG-2026-99'}
               </div>
               <p className="text-[10px] text-slate-300 font-mono mt-1 line-clamp-1">
-                {data.department || 'Cloud Systems Infrastructure'}
+                {data.department || (outLang === 'bn' ? 'ক্লাউড সিস্টেম' : 'Cloud Systems Infrastructure')}
               </p>
             </div>
           </div>
@@ -352,23 +363,23 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         {/* Tech Specs Grid */}
         <div className="px-6 space-y-1.5 text-[11px] font-mono z-10">
           <div className="flex justify-between border-b border-slate-800 pb-1">
-            <span className="text-slate-400">Role / Program:</span>
-            <span className="font-semibold text-indigo-200">{data.program || 'Senior Engineer'}</span>
+            <span className="text-slate-400">{L.roleProgram}</span>
+            <span className="font-semibold text-indigo-200">{data.program || (outLang === 'bn' ? 'সিনিয়র ইঞ্জিনিয়ার' : 'Senior Engineer')}</span>
           </div>
           <div className="flex justify-between border-b border-slate-800 pb-1">
-            <span className="text-slate-400">Cohort / Batch:</span>
-            <span className="font-semibold text-slate-300">{data.batch || 'Class 2026'}</span>
+            <span className="text-slate-400">{L.cohortBatch}</span>
+            <span className="font-semibold text-slate-300">{data.batch || (outLang === 'bn' ? 'ব্যাচ ২০২৬' : 'Class 2026')}</span>
           </div>
           <div className="flex justify-between border-b border-slate-800 pb-1">
-            <span className="text-slate-400">Blood Group:</span>
+            <span className="text-slate-400">{L.bloodGroup}</span>
             <span className="font-bold text-rose-400 flex items-center gap-1">
               <Droplet className="w-3 h-3 text-rose-500 fill-rose-500" />
               {data.bloodGroup || 'O+'}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">Valid Through:</span>
-            <span className="font-bold text-emerald-400">{data.validity || 'Dec 2026'}</span>
+            <span className="text-slate-400">{L.validThrough}</span>
+            <span className="font-bold text-emerald-400">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span>
           </div>
         </div>
 
@@ -395,7 +406,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-50 ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between p-5 text-slate-800 select-none`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           {/* Top Magnetic Stripe visual */}
           <div className="h-10 bg-slate-900 -mx-5 -mt-5" />
@@ -405,30 +416,30 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
               Corporate Governance & Compliance
             </h4>
             <p className="text-[10px] text-slate-500 leading-relaxed px-2">
-              This credential certifies authorization for executive access at {data.instituteName || 'the Corporation'}. Found cards must be returned to Security Dispatch.
+              {outLang === 'bn' ? `এই পরিচয়পত্র ${instituteDisplay}-এ নির্বাহী প্রবেশের অনুমতি দেয়। পাওয়া কার্ড নিরাপত্তা ডেস্কে ফেরত দিতে হবে।` : `This credential certifies authorization for executive access at ${instituteDisplay}. Found cards must be returned to Security Dispatch.`}
             </p>
           </div>
 
           {/* Signature Strip */}
           <div className="my-2 bg-amber-50 border border-slate-300 p-2 rounded flex flex-col items-end">
-            <span className="text-[8px] font-mono text-slate-400 self-start">CARDHOLDER SIGNATURE</span>
+            <span className="text-[8px] font-mono text-slate-400 self-start">{L.cardholderSignature}</span>
             {data.signatureUrl ? (
               <img src={data.signatureUrl} alt="Sign" className="h-6 object-contain" />
             ) : (
               <div className="h-6 w-full italic text-[10px] text-slate-400 font-serif flex items-center justify-center">
-                Signature Required
+                {L.signatureRequired}
               </div>
             )}
           </div>
 
           <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-1">
             <div className="flex justify-between">
-              <span className="text-slate-400">Emergency Helpline:</span>
+              <span className="text-slate-400">{L.emergencyHelpline}</span>
               <span className="font-bold text-rose-600 font-mono">{data.emergencyContact || '+1 800 900 1200'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Valid Until:</span>
-              <span className="font-bold text-emerald-700 font-mono">{data.validity || 'Dec 2026'}</span>
+              <span className="text-slate-400">{L.validUntil}</span>
+              <span className="font-bold text-emerald-700 font-mono">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span>
             </div>
           </div>
 
@@ -443,7 +454,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="text-center text-[9px] text-slate-400 flex items-center justify-center gap-1 border-t border-slate-200 pt-2 font-serif">
             <ShieldCheck className="w-3 h-3 text-amber-600" />
-            <span>ISO 7810 ID-1 • Official Executive ID</span>
+            <span>{L.officialExecutiveId}</span>
           </div>
         </div>
       );
@@ -453,7 +464,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-gradient-to-b from-white via-slate-50 to-slate-100 ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between select-none text-slate-900`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {renderBackgroundPattern()}
 
@@ -473,9 +484,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             )}
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider text-white">
-                {data.instituteName || 'Executive Council Corp'}
+                {instituteDisplay}
               </h3>
-              <p className="text-[9px] text-white/80 font-medium">{data.instituteSub || 'Global Headquarters'}</p>
+              <p className="text-[9px] text-white/80 font-medium">{instituteSubDisplay}</p>
             </div>
           </div>
           <HologramBadge size={26} />
@@ -487,7 +498,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             <EMVChipGraphic />
             <div className="flex items-center gap-1 text-[9px] text-slate-400 font-mono mt-0.5">
               <Radio className="w-3 h-3 text-amber-600" />
-              <span>NFC SMART</span>
+              <span>{L.nfcSmart}</span>
             </div>
           </div>
 
@@ -502,33 +513,33 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         {/* Executive Name & Title */}
         <div className="px-5 pt-1 text-center z-10">
           <h2 className="font-bold text-base text-slate-900 tracking-tight font-serif line-clamp-1">
-            {data.studentName || 'Eleanor Vance'}
+            {data.studentName || L.studentFullName}
           </h2>
           <div
             className="inline-block mt-1 px-3 py-0.5 rounded-full text-[10px] font-bold tracking-wider text-white shadow-xs uppercase"
             style={{ backgroundColor: secondaryColor }}
           >
-            {badgeText || 'EXECUTIVE DIRECTOR'}
+            {badgeText || localizeBadgeText('EXECUTIVE DIRECTOR', outLang)}
           </div>
         </div>
 
         {/* Details Table */}
         <div className="px-5 space-y-1 text-xs text-slate-700 z-10">
           <div className="flex justify-between border-b border-slate-200 pb-1">
-            <span className="text-slate-400 font-medium">Cardholder ID:</span>
+            <span className="text-slate-400 font-medium">{L.cardholderId}</span>
             <span className="font-mono font-bold text-slate-900">{data.idNumber || 'EXEC-8890'}</span>
           </div>
           <div className="flex justify-between border-b border-slate-200 pb-1">
-            <span className="text-slate-400 font-medium">Department:</span>
-            <span className="font-semibold text-slate-800 truncate max-w-[170px]">{data.department || 'Strategic Planning'}</span>
+            <span className="text-slate-400 font-medium">{L.department}</span>
+            <span className="font-semibold text-slate-800 truncate max-w-[170px]">{data.department || (outLang === 'bn' ? 'কৌশলগত পরিকল্পনা' : 'Strategic Planning')}</span>
           </div>
           <div className="flex justify-between border-b border-slate-200 pb-1">
-            <span className="text-slate-400 font-medium">Clearance:</span>
-            <span className="font-bold text-indigo-700">{data.program || 'Tier 1 Access'}</span>
+            <span className="text-slate-400 font-medium">{L.clearance}</span>
+            <span className="font-bold text-indigo-700">{data.program || (outLang === 'bn' ? 'স্তর ১ প্রবেশাধিকার' : 'Tier 1 Access')}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400 font-medium">Valid Through:</span>
-            <span className="font-bold text-emerald-700 font-mono">{data.validity || 'Dec 2026'}</span>
+            <span className="text-slate-400 font-medium">{L.validThrough}</span>
+            <span className="font-bold text-emerald-700 font-mono">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span>
           </div>
         </div>
 
@@ -551,7 +562,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border-2 border-rose-600 overflow-hidden flex flex-col justify-between select-none text-slate-900`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           {/* Top Medical Band */}
           <div className="bg-rose-600 text-white text-center py-2 px-3 shadow-sm z-10 flex items-center justify-between">
@@ -563,10 +574,10 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="px-5 pt-3 text-center z-10 space-y-1">
             <h4 className="font-bold text-xs uppercase tracking-wider text-rose-700">
-              {data.instituteName || 'Memorial General Hospital'}
+              {instituteDisplay}
             </h4>
             <p className="text-[10px] text-slate-500 leading-relaxed px-1">
-              Property of Hospital Authority. In case of emergency or card loss, immediately return to Security Desk or call Trauma Dispatch.
+              {outLang === 'bn' ? 'হাসপাতাল কর্তৃপক্ষের সম্পত্তি। জরুরি অবস্থা বা কার্ড হারালে নিরাপত্তা ডেস্কে ফেরত দিন বা জরুরি নম্বরে কল করুন।' : 'Property of Hospital Authority. In case of emergency or card loss, immediately return to Security Desk or call Trauma Dispatch.'}
             </p>
           </div>
 
@@ -574,18 +585,18 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           <div className="px-5 z-10">
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-1.5 text-xs">
               <div className="flex justify-between items-center border-b border-rose-200/60 pb-1">
-                <span className="text-slate-500 text-[10px]">Emergency Hotline:</span>
-                <span className="font-black text-rose-700 font-mono text-[11px]">{data.emergencyContact || '911 / Trauma Desk'}</span>
+                <span className="text-slate-500 text-[10px]">{L.emergencyHotline}</span>
+                <span className="font-black text-rose-700 font-mono text-[11px]">{data.emergencyContact || (outLang === 'bn' ? 'জরুরি ডেস্ক' : 'Emergency Desk')}</span>
               </div>
               <div className="flex justify-between items-center border-b border-rose-200/60 pb-1">
-                <span className="text-slate-500 text-[10px]">Blood Type:</span>
+                <span className="text-slate-500 text-[10px]">{L.bloodType}</span>
                 <span className="font-bold text-rose-600 flex items-center gap-1 font-mono">
                   <Droplet className="w-3 h-3 fill-rose-600" />
                   {data.bloodGroup || 'O+'}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500 text-[10px]">Duty Pager / Tel:</span>
+                <span className="text-slate-500 text-[10px]">{L.dutyPager}</span>
                 <span className="font-semibold text-slate-800 font-mono text-[11px]">{data.studentPhone || '+1 (555) 019-4822'}</span>
               </div>
             </div>
@@ -599,20 +610,20 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                   <img src={qrDataUrl} alt="QR" className="w-16 h-16" />
                 </div>
               )}
-              <span className="text-[8px] font-bold text-slate-400 mt-0.5">REGISTRY CHECK</span>
+              <span className="text-[8px] font-bold text-slate-400 mt-0.5">{L.registryCheck}</span>
             </div>
             <div className="flex-1 flex flex-col items-end space-y-2">
               <div className="text-center w-full max-w-[120px] border-b border-slate-300 pb-0.5">
-                <span className="text-[9px] font-serif italic text-slate-500 block">Dr. R. Vance, MD</span>
-                <span className="text-[7px] text-slate-400 block uppercase">Chief Medical Officer</span>
+                <span className="text-[9px] font-serif italic text-slate-500 block">{outLang === 'bn' ? 'প্রধান চিকিৎসা কর্মকর্তা' : 'Chief Medical Officer'}</span>
+                <span className="text-[7px] text-slate-400 block uppercase">{outLang === 'bn' ? 'কর্তৃপক্ষ' : 'Authority'}</span>
               </div>
               <BarcodeVisual code={data.barcodeNumber || data.idNumber || '890123456789'} width={130} height={18} />
             </div>
           </div>
 
           <div className="px-5 py-2 bg-rose-600 text-white text-[8px] font-mono flex items-center justify-between z-10">
-            <span>ER TRAUMA DISPATCH // CR80</span>
-            <span>VERIFIED LEVEL-4</span>
+            <span>{outLang === 'bn' ? 'জরুরি বিভাগ // CR80' : 'ER TRAUMA DISPATCH // CR80'}</span>
+            <span>{outLang === 'bn' ? 'যাচাই করা স্তর-৪' : 'VERIFIED LEVEL-4'}</span>
           </div>
         </div>
       );
@@ -621,12 +632,12 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border-2 border-rose-600 overflow-hidden flex flex-col justify-between select-none text-slate-900`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Top High-Contrast Role Banner */}
         <div className="bg-rose-600 text-white text-center py-2 px-3 shadow-sm z-10">
           <span className="font-black text-sm tracking-widest uppercase block">
-            {badgeText || 'PHYSICIAN // SURGERY'}
+            {badgeText || localizeBadgeText('PHYSICIAN // SURGERY', outLang)}
           </span>
         </div>
 
@@ -636,13 +647,13 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             <Activity className="w-6 h-6 text-rose-600" />
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900">
-                {data.instituteName || 'Memorial General Hospital'}
+                {instituteDisplay}
               </h3>
-              <p className="text-[9px] text-slate-500">{data.instituteSub || 'Emergency Trauma Center'}</p>
+              <p className="text-[9px] text-slate-500">{instituteSubDisplay}</p>
             </div>
           </div>
           <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300">
-            ER ACCREDITED
+            {outLang === 'bn' ? 'জরুরি বিভাগ অনুমোদিত' : 'ER ACCREDITED'}
           </span>
         </div>
 
@@ -659,33 +670,33 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 {data.bloodGroup || 'O+'}
               </span>
             </div>
-            <span className="text-[8px] font-bold text-slate-400 mt-1 uppercase">BLOOD TYPE</span>
+            <span className="text-[8px] font-bold text-slate-400 mt-1 uppercase">{L.bloodType}</span>
           </div>
         </div>
 
         {/* Doctor Name & Credentials */}
         <div className="text-center px-5 z-10">
           <h2 className="font-bold text-base text-slate-900 tracking-tight">
-            {data.studentName || 'Dr. Sarah Jenkins, MD'}
+            {data.studentName || L.studentFullName}
           </h2>
           <span className="text-[11px] font-semibold text-rose-700 block">
-            {data.department || 'Trauma & Critical Care'}
+            {data.department || (outLang === 'bn' ? 'ট্রমা ও ক্রিটিক্যাল কেয়ার' : 'Trauma & Critical Care')}
           </span>
           <span className="text-[10px] font-mono text-slate-500">
-            STAFF ID: {data.idNumber || 'MED-2026-44'}
+            STAFF {outLang === 'bn' ? 'আইডি' : 'ID'}: {data.idNumber || 'MED-2026-44'}
           </span>
         </div>
 
         {/* Access Clearance Badges */}
         <div className="px-5 flex items-center justify-center gap-1.5 z-10">
           <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold border border-slate-300">
-            ICU ACCESS
+            {outLang === 'bn' ? 'ICU প্রবেশাধিকার' : 'ICU ACCESS'}
           </span>
           <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold border border-slate-300">
-            OR LEVEL 4
+            {outLang === 'bn' ? 'অপারেশন স্তর ৪' : 'OR LEVEL 4'}
           </span>
           <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold border border-emerald-300">
-            ON CALL
+            {outLang === 'bn' ? 'ডিউটিতে' : 'ON CALL'}
           </span>
         </div>
 
@@ -731,19 +742,19 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="p-3 bg-slate-900/90 border border-cyan-900 rounded-lg space-y-1.5 text-[10px] font-mono z-10">
             <div className="flex justify-between">
-              <span className="text-slate-500">AUTH DIRECTIVE:</span>
-              <span className="text-cyan-300 font-bold">LEVEL-5 RESTRICTED</span>
+              <span className="text-slate-500">{outLang === 'bn' ? 'অনুমতি নির্দেশ:' : 'AUTH DIRECTIVE:'}</span>
+              <span className="text-cyan-300 font-bold">{outLang === 'bn' ? 'স্তর-৫ সীমাবদ্ধ' : 'LEVEL-5 RESTRICTED'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">CIPHER HASH:</span>
+              <span className="text-slate-500">{outLang === 'bn' ? 'সাইফার হ্যাশ:' : 'CIPHER HASH:'}</span>
               <span className="text-emerald-400">SHA256::0x88F9..C1</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">SOS OVERRIDE:</span>
+              <span className="text-slate-500">{outLang === 'bn' ? 'জরুরি ওভাররাইড:' : 'SOS OVERRIDE:'}</span>
               <span className="text-rose-400 font-bold">{data.emergencyContact || 'SEC-NET 99'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">REVOCATION:</span>
+              <span className="text-slate-500">{outLang === 'bn' ? 'বাতিল:' : 'REVOCATION:'}</span>
               <span className="text-slate-300">{data.validity || 'AUTOMATIC 2026'}</span>
             </div>
           </div>
@@ -761,7 +772,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="pt-2 border-t border-cyan-900/60 flex items-center justify-between z-10">
             <BarcodeVisual code={data.barcodeNumber || data.idNumber || '890123456789'} width={180} height={20} dark />
-            <span className="text-[8px] font-mono text-cyan-500">TOKEN OK</span>
+            <span className="text-[8px] font-mono text-cyan-500">{outLang === 'bn' ? 'টোকেন ঠিক আছে' : 'TOKEN OK'}</span>
           </div>
         </div>
       );
@@ -790,9 +801,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             <Cpu className="w-5 h-5 text-cyan-400" />
             <div>
               <h3 className="font-bold text-[11px] uppercase tracking-widest text-cyan-200 font-mono">
-                {data.instituteName || 'NEURAL CYBERNETICS'}
+                {instituteDisplay}
               </h3>
-              <p className="text-[8px] text-cyan-400 font-mono tracking-wider">CLEARANCE // LEVEL 05</p>
+              <p className="text-[8px] text-cyan-400 font-mono tracking-wider">{outLang === 'bn' ? 'অনুমতি // স্তর ০৫' : 'CLEARANCE // LEVEL 05'}</p>
             </div>
           </div>
           <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500">
@@ -815,26 +826,26 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           </div>
 
           <h2 className="mt-2 font-bold text-base text-white tracking-widest uppercase font-mono">
-            {data.studentName || 'OPERATOR K-9'}
+            {data.studentName || L.studentFullName}
           </h2>
           <span className="text-[10px] font-mono text-cyan-400 tracking-wider">
-            UID: {data.idNumber || 'CYB-004-AX'}
+            U{outLang === 'bn' ? 'আইডি' : 'ID'}: {data.idNumber || 'CYB-004-AX'}
           </span>
         </div>
 
         {/* Monospace Metadata */}
         <div className="space-y-1 text-[10px] font-mono border-t border-b border-cyan-900/60 py-2 z-10">
           <div className="flex justify-between">
-            <span className="text-slate-400">SECTOR:</span>
+            <span className="text-slate-400">{L.sector}</span>
             <span className="text-cyan-200">{data.department || 'QUANTUM CORE'}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">HASH:</span>
+            <span className="text-slate-400">{L.hash}</span>
             <span className="text-cyan-400">0x7F2A..9B</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">ACCESS:</span>
-            <span className="text-emerald-400">BIOMETRIC UNLOCKED</span>
+            <span className="text-slate-400">{L.access}</span>
+            <span className="text-emerald-400">{outLang === 'bn' ? 'বায়োমেট্রিক খোলা' : 'BIOMETRIC UNLOCKED'}</span>
           </div>
         </div>
 
@@ -859,7 +870,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between select-none text-slate-900`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           {/* Lanyard punch hole cutout */}
           <div className="w-14 h-3 bg-slate-900 rounded-full mx-auto mt-2 border border-slate-400 shadow-inner z-20" />
@@ -868,26 +879,26 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-900">
               EVENT RULES & VENUE ACCESS
             </h3>
-            <p className="text-[10px] text-slate-500 font-medium">All-Access Pass Holder Privileges</p>
+            <p className="text-[10px] text-slate-500 font-medium">{L.privileges}</p>
           </div>
 
           <div className="px-5 space-y-2 text-xs z-10">
             <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-              <span className="font-bold text-[10px] uppercase text-indigo-700 block">Wi-Fi & Digital Lounge</span>
+              <span className="font-bold text-[10px] uppercase text-indigo-700 block">{L.wifiLounge}</span>
               <div className="flex justify-between text-[10px]">
-                <span className="text-slate-500">Network SSID:</span>
+                <span className="text-slate-500">{L.networkSsid}</span>
                 <span className="font-mono font-bold text-slate-800">SummitVIP-5G</span>
               </div>
               <div className="flex justify-between text-[10px]">
-                <span className="text-slate-500">Passcode:</span>
+                <span className="text-slate-500">{L.passcode}</span>
                 <span className="font-mono font-bold text-indigo-600">INNOVATE2026</span>
               </div>
             </div>
 
             <div className="text-[10px] text-slate-600 space-y-1">
-              <p>• Badges must be visibly worn at all keynote sessions & workshops.</p>
-              <p>• Valid for speaker green room, VIP networking lounge, and catered lunch.</p>
-              <p className="font-bold text-rose-600">• Event Helpline: {data.emergencyContact || '+1 (800) 555-SUMMIT'}</p>
+              <p>{outLang === 'bn' ? '• সব মূল সেশন ও ওয়ার্কশপে ব্যাজ স্পষ্টভাবে পরতে হবে।' : '• Badges must be visibly worn at all keynote sessions & workshops.'}</p>
+              <p>{outLang === 'bn' ? '• বক্তাদের কক্ষ, ভিআইপি লাউঞ্জ ও দুপুরের খাবারের জন্য বৈধ।' : '• Valid for speaker green room, VIP networking lounge, and catered lunch.'}</p>
+              <p className="font-bold text-rose-600">• Event Helpline: {data.emergencyContact || '+880 1700-000000'}</p>
             </div>
           </div>
 
@@ -913,7 +924,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between select-none text-slate-900`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Lanyard punch hole cutout */}
         <div className="w-14 h-3 bg-slate-900 rounded-full mx-auto mt-2 border border-slate-400 shadow-inner z-20" />
@@ -921,9 +932,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         {/* Event Header */}
         <div className="text-center pt-2 px-4 z-10">
           <h3 className="text-xs font-black uppercase tracking-widest" style={{ color: primaryColor }}>
-            {data.instituteName || 'GLOBAL TECH SUMMIT 2026'}
+            {instituteDisplay}
           </h3>
-          <p className="text-[10px] text-slate-500 font-medium">{data.instituteSub || 'Convention Center • San Francisco'}</p>
+          <p className="text-[10px] text-slate-500 font-medium">{instituteSubDisplay}</p>
         </div>
 
         {/* Huge First Name */}
@@ -935,7 +946,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             {data.studentName ? data.studentName.split(' ').slice(1).join(' ') : 'WANG'}
           </p>
           <p className="text-xs text-indigo-600 font-bold mt-1">
-            {data.department || 'Lead Speaker // Keynote'}
+            {data.department || (outLang === 'bn' ? 'প্রধান বক্তা' : 'Lead Speaker // Keynote')}
           </p>
         </div>
 
@@ -947,7 +958,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             </div>
           )}
           <span className="text-[9px] font-mono font-bold text-slate-400 mt-1">
-            GATE TICKET: {data.idNumber || 'VIP-2026-01'}
+            {outLang === 'bn' ? 'গেট টিকিট:' : 'GATE TICKET:'} {data.idNumber || 'VIP-2026-01'}
           </span>
         </div>
 
@@ -956,7 +967,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           className="py-2.5 text-center text-white font-black tracking-widest text-xs uppercase shadow-md z-10"
           style={{ backgroundColor: primaryColor }}
         >
-          ★ {badgeText || 'VIP ALL-ACCESS PASS'} ★
+          ★ {badgeText || localizeBadgeText('VIP ALL-ACCESS PASS', outLang)} ★
         </div>
       </div>
     );
@@ -970,7 +981,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between p-6 select-none text-slate-900 font-sans`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           <div className="flex items-center justify-between border-b-2 border-slate-950 pb-2">
             <span className="font-bold text-xs uppercase tracking-tight text-slate-950">
@@ -981,19 +992,19 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="space-y-2 text-xs">
             <p className="text-[10px] leading-relaxed text-slate-600">
-              This card is the property of <strong className="text-slate-950">{data.instituteName || 'Design Studio Zurich'}</strong>. Cardholder accepts all institutional guidelines upon reception.
+              This card is the property of <strong className="text-slate-950">{instituteDisplay}</strong>. Cardholder accepts all institutional guidelines upon reception.
             </p>
             <div className="border-t border-b border-slate-200 py-2 space-y-1 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">EMERGENCY:</span>
+                <span className="text-slate-400">{L.emergency}</span>
                 <span className="font-mono font-bold text-rose-600">{data.emergencyContact || '+41 44 632 1111'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">BLOOD TYPE:</span>
+                <span className="text-slate-400">{L.bloodType}</span>
                 <span className="font-mono font-bold text-slate-900">{data.bloodGroup || 'A+'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">ISSUED:</span>
+                <span className="text-slate-400">{L.issued}</span>
                 <span className="font-mono text-slate-700">{data.dob || '2023'}</span>
               </div>
             </div>
@@ -1002,7 +1013,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           <div className="flex items-center justify-between">
             {qrDataUrl && <img src={qrDataUrl} alt="QR" className="w-16 h-16 border border-slate-900 p-0.5" />}
             <div className="text-right">
-              <span className="text-[8px] font-mono text-slate-400 block">CARDHOLDER SIGN</span>
+              <span className="text-[8px] font-mono text-slate-400 block">{L.cardholderSignature}</span>
               <div className="w-24 h-6 border-b border-slate-950 flex items-end justify-end italic text-[10px] font-serif text-slate-600">
                 {data.studentName ? data.studentName.split(' ')[0] : 'Sign'}
               </div>
@@ -1011,7 +1022,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="border-t-2 border-slate-950 pt-2 flex items-center justify-between">
             <BarcodeVisual code={data.barcodeNumber || data.idNumber || '890123456789'} width={180} height={22} />
-            <span className="text-[8px] font-mono font-bold">VERIFIED</span>
+            <span className="text-[8px] font-mono font-bold">{L.verified}</span>
           </div>
         </div>
       );
@@ -1020,14 +1031,14 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-300 overflow-hidden flex flex-col justify-between p-6 select-none text-slate-900 font-sans`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Top Clean Rule & Electric Dot */}
         <div className="flex items-center justify-between border-b-2 border-slate-950 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-rose-600" />
             <h3 className="font-bold text-xs uppercase tracking-tight text-slate-950">
-              {data.instituteName || 'Design Studio Zurich'}
+              {instituteDisplay}
             </h3>
           </div>
           <span className="font-mono text-xs font-bold text-slate-400">CR80</span>
@@ -1044,9 +1055,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
               IDENTIFIER
             </span>
             <h2 className="font-bold text-lg text-slate-950 tracking-tight leading-tight mt-1">
-              {data.studentName || 'Helena Keller'}
+              {data.studentName || L.studentFullName}
             </h2>
-            <p className="text-xs text-slate-600 mt-1">{data.department || 'Art Direction'}</p>
+            <p className="text-xs text-slate-600 mt-1">{data.department || (outLang === 'bn' ? 'আর্ট ডিরেকশন' : 'Art Direction')}</p>
             <p className="font-mono text-xs font-bold text-slate-950 mt-2">{data.idNumber || 'ID-0091'}</p>
           </div>
         </div>
@@ -1054,11 +1065,11 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         {/* Minimalist Data Table */}
         <div className="border-t border-slate-200 pt-3 space-y-1 text-xs">
           <div className="flex justify-between">
-            <span className="text-slate-400">ROLE:</span>
-            <span className="font-bold text-slate-900">{badgeText || 'STAFF'}</span>
+            <span className="text-slate-400">{L.role}</span>
+            <span className="font-bold text-slate-900">{badgeText || localizeBadgeText('STAFF', outLang)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">VALID:</span>
+            <span className="text-slate-400">{L.validity}</span>
             <span className="font-bold text-slate-900">{data.validity || '2026'}</span>
           </div>
         </div>
@@ -1080,7 +1091,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-950 ${cardCornerClass} shadow-xl border-2 border-amber-500 overflow-hidden flex flex-col justify-between select-none text-white p-5`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           <div className="flex items-center justify-between border-b border-amber-500/40 pb-2">
             <span className="font-black text-xs uppercase tracking-wider text-amber-400">
@@ -1091,19 +1102,19 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="space-y-2 text-xs">
             <p className="text-[10px] text-slate-400 leading-relaxed">
-              Valid for training facilities, track & recovery suites at {data.instituteName || 'Athletic Club'}.
+              Valid for training facilities, track & recovery suites at {instituteDisplay}.
             </p>
             <div className="p-2.5 bg-slate-900 rounded-xl border border-amber-500/30 space-y-1 text-[11px] font-mono">
               <div className="flex justify-between">
-                <span className="text-slate-400">TRAINER SOS:</span>
-                <span className="font-bold text-amber-400">{data.emergencyContact || 'TRAINER-HOTLINE'}</span>
+                <span className="text-slate-400">{L.trainerSos}</span>
+                <span className="font-bold text-amber-400">{data.emergencyContact || '+880 1700-000000'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">BLOOD TYPE:</span>
+                <span className="text-slate-400">{L.bloodType}</span>
                 <span className="font-bold text-rose-400">{data.bloodGroup || 'O+'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">LOCKER CODE:</span>
+                <span className="text-slate-400">{L.lockerCode}</span>
                 <span className="text-white font-bold">SEC-{data.idNumber ? data.idNumber.slice(-4) : '2026'}</span>
               </div>
             </div>
@@ -1119,7 +1130,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           </div>
 
           <div className="text-center text-[8px] font-mono text-slate-500 pt-1 border-t border-slate-800">
-            OFFICIAL ATHLETE PASS • ALL-FACILITY ACCESS
+            {outLang === 'bn' ? 'অফিসিয়াল ক্রীড়াবিদ পাস • সব সুবিধায় প্রবেশ' : 'OFFICIAL ATHLETE PASS • ALL-FACILITY ACCESS'}
           </div>
         </div>
       );
@@ -1128,7 +1139,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-950 ${cardCornerClass} shadow-xl border-2 border-amber-500 overflow-hidden flex flex-col justify-between select-none text-white`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Dynamic diagonal speed stripes */}
         <div
@@ -1143,7 +1154,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           <div className="flex items-center justify-center gap-1.5">
             <Dumbbell className="w-5 h-5 text-slate-950" />
             <h3 className="font-black text-xs uppercase tracking-widest text-slate-950">
-              {data.instituteName || 'OLYMPUS ATHLETIC CLUB'}
+              {instituteDisplay}
             </h3>
           </div>
         </div>
@@ -1158,21 +1169,21 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           </div>
 
           <h2 className="mt-3 font-black text-lg text-white uppercase tracking-wider">
-            {data.studentName || 'MARCUS VANCE'}
+            {data.studentName || L.studentFullName}
           </h2>
           <span className="px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] tracking-widest uppercase mt-1">
-            {badgeText || 'ELITE ATHLETE PASS'}
+            {badgeText || localizeBadgeText('ELITE ATHLETE PASS', outLang)}
           </span>
         </div>
 
         {/* Membership Details */}
         <div className="px-6 py-2 bg-slate-900/80 border-t border-b border-amber-500/30 text-xs space-y-1 font-mono z-10">
           <div className="flex justify-between">
-            <span className="text-slate-400">DISCIPLINE:</span>
-            <span className="text-amber-300 font-bold">{data.department || 'CrossFit & Track'}</span>
+            <span className="text-slate-400">{L.discipline}</span>
+            <span className="text-amber-300 font-bold">{data.department || (outLang === 'bn' ? 'ফিটনেস ও ট্র্যাক' : 'CrossFit & Track')}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">MEMBER ID:</span>
+            <span className="text-slate-400">{L.memberId}</span>
             <span className="text-white font-bold">{data.idNumber || 'ATH-8801'}</span>
           </div>
         </div>
@@ -1194,17 +1205,17 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-900 ${cardCornerClass} shadow-xl border-2 border-amber-600 overflow-hidden flex flex-col justify-between select-none text-white p-5`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           <div className="bg-amber-600 -mx-5 -mt-5 py-2 px-4 text-center">
             <span className="font-black text-[10px] uppercase tracking-widest text-slate-950">
-              OFFICIAL ENFORCEMENT PROTOCOLS
+              {outLang === 'bn' ? 'অফিসিয়াল প্রয়োগ বিধি' : 'OFFICIAL ENFORCEMENT PROTOCOLS'}
             </span>
           </div>
 
           <div className="space-y-1.5 text-center pt-2">
             <h4 className="font-bold text-xs uppercase tracking-wider text-amber-400">
-              {data.instituteName || 'SECURITY ENFORCEMENT BUREAU'}
+              {instituteDisplay}
             </h4>
             <p className="text-[9.5px] text-slate-400 leading-relaxed font-mono px-1">
               Bearer is authorized by law to carry designated service credentials. Unauthorized possession is a federal crime.
@@ -1213,15 +1224,15 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="p-3 bg-slate-950 rounded-xl border border-amber-500/40 text-xs font-mono space-y-1">
             <div className="flex justify-between">
-              <span className="text-slate-400">RADIO FREQ:</span>
+              <span className="text-slate-400">{L.radioFreq}</span>
               <span className="text-amber-400 font-bold">TAC-CH-04</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">DISPATCH SOS:</span>
-              <span className="text-rose-400 font-bold">{data.emergencyContact || '911 / SEC-DISPATCH'}</span>
+              <span className="text-slate-400">{L.dispatchSos}</span>
+              <span className="text-rose-400 font-bold">{data.emergencyContact || '+880 1700-000000'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">BLOOD GROUP:</span>
+              <span className="text-slate-400">{L.bloodGroup}</span>
               <span className="text-white font-bold">{data.bloodGroup || 'B+'}</span>
             </div>
           </div>
@@ -1234,13 +1245,13 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             )}
             <div className="flex flex-col items-center">
               <Fingerprint className="w-12 h-12 text-amber-400/80" />
-              <span className="text-[7.5px] font-mono text-slate-400 mt-1">BIOMETRIC AUTH</span>
+              <span className="text-[7.5px] font-mono text-slate-400 mt-1">{outLang === 'bn' ? 'বায়োমেট্রিক যাচাই' : 'BIOMETRIC AUTH'}</span>
             </div>
           </div>
 
           <div className="border-t border-slate-800 pt-2 flex items-center justify-between">
             <BarcodeVisual code={data.barcodeNumber || data.idNumber || '890123456789'} width={160} height={18} dark />
-            <span className="text-[8px] font-mono text-amber-500 font-bold">ACTIVE</span>
+            <span className="text-[8px] font-mono text-amber-500 font-bold">{outLang === 'bn' ? 'সক্রিয়' : 'ACTIVE'}</span>
           </div>
         </div>
       );
@@ -1249,14 +1260,14 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-slate-900 ${cardCornerClass} shadow-xl border-2 border-amber-600 overflow-hidden flex flex-col justify-between select-none text-white`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {/* Top Gold Header */}
         <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700 py-2.5 px-4 text-center z-10 shadow-md">
           <h3 className="font-black text-xs uppercase tracking-widest text-slate-950">
-            {data.instituteName || 'SECURITY ENFORCEMENT BUREAU'}
+            {instituteDisplay}
           </h3>
-          <p className="text-[9px] text-slate-900 font-bold uppercase tracking-wider">OFFICIAL LAW CREDENTIAL</p>
+          <p className="text-[9px] text-slate-900 font-bold uppercase tracking-wider">{outLang === 'bn' ? 'অফিসিয়াল আইন পরিচয়পত্র' : 'OFFICIAL LAW CREDENTIAL'}</p>
         </div>
 
         {/* Metallic Shield Graphic & Photo */}
@@ -1264,7 +1275,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           <div className="flex items-center gap-3">
             <div className="w-12 h-14 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 rounded-b-3xl border-2 border-amber-300 flex flex-col items-center justify-center shadow-lg text-slate-950">
               <ShieldCheck className="w-6 h-6" />
-              <span className="text-[7px] font-black">OFFICER</span>
+              <span className="text-[7px] font-black">{localizeBadgeText('OFFICER', outLang)}</span>
             </div>
             <div className="w-24 h-28 rounded-lg border-2 border-amber-400 bg-slate-950 shadow-md overflow-hidden">
               {renderPhoto('w-full h-full', 'rounded-md')}
@@ -1272,7 +1283,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           </div>
 
           <h2 className="mt-3 font-bold text-base text-white tracking-wide">
-            {data.studentName || 'Officer J. Callahan'}
+            {data.studentName || L.studentFullName}
           </h2>
           <span className="text-xs font-mono font-bold text-amber-400">
             BADGE #{data.idNumber || '7729-SEC'}
@@ -1282,12 +1293,12 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         {/* Bureau details */}
         <div className="px-6 py-2 bg-slate-950 border-t border-b border-slate-800 text-xs space-y-1 font-mono z-10">
           <div className="flex justify-between">
-            <span className="text-slate-400">DIVISION:</span>
-            <span className="text-slate-200">{data.department || 'Tactical Response Unit'}</span>
+            <span className="text-slate-400">{L.division}</span>
+            <span className="text-slate-200">{data.department || (outLang === 'bn' ? 'ট্যাকটিক্যাল রেসপন্স ইউনিট' : 'Tactical Response Unit')}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">CLEARANCE:</span>
-            <span className="text-amber-400 font-bold">ARMED • LEVEL 4</span>
+            <span className="text-slate-400">{L.clearance}</span>
+            <span className="text-amber-400 font-bold">{outLang === 'bn' ? 'স্তর ৪' : 'ARMED • LEVEL 4'}</span>
           </div>
         </div>
 
@@ -1308,7 +1319,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       return (
         <div
           className={`id-card-print-horizontal relative w-[500px] h-[320px] bg-white ${cardCornerClass} shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between p-5 text-slate-800 select-none`}
-          style={{ boxSizing: 'border-box' }}
+          style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
         >
           {renderBackgroundPattern()}
           <div className="h-2.5 -mx-5 -mt-5" style={{ backgroundColor: primaryColor }} />
@@ -1319,16 +1330,16 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 Institutional Regulations
               </h4>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                This card is the property of {data.instituteName || 'the Institution'}. It must be produced on demand by authorized officers and surrendered upon request.
+                {L.propertyOf(instituteDisplay)} {outLang === 'bn' ? 'অনুমোদিত কর্মকর্তা চাইলে দেখাতে হবে এবং চাইলে জমা দিতে হবে।' : 'It must be produced on demand by authorized officers and surrendered upon request.'}
               </p>
               <div className="text-xs space-y-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Emergency:</span>
+                  <span className="text-slate-400 font-medium">{L.emergency}</span>
                   <span className="font-bold text-rose-600 font-mono">{data.emergencyContact || '+1 800 555 0199'}</span>
                 </div>
                 {data.studentPhone && (
                   <div className="flex justify-between">
-                    <span className="text-slate-400 font-medium">Phone:</span>
+                    <span className="text-slate-400 font-medium">{L.phone}</span>
                     <span className="font-semibold text-slate-700 font-mono">{data.studentPhone}</span>
                   </div>
                 )}
@@ -1347,7 +1358,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
 
           <div className="text-center pt-2 border-t border-slate-100 text-[9px] text-slate-400 font-medium flex items-center justify-center gap-1 relative z-10">
             <Shield className="w-3 h-3 text-indigo-500" />
-            <span>Standard CR80 Horizontal Card • Validated by Institute Authority</span>
+            <span>{L.horizontalFooter}</span>
           </div>
         </div>
       );
@@ -1357,7 +1368,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-horizontal relative w-[500px] h-[320px] bg-white ${cardCornerClass} shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between select-none`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {renderBackgroundPattern()}
 
@@ -1377,9 +1388,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             )}
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider">
-                {data.instituteName || 'Institution Name'}
+                {instituteDisplay}
               </h3>
-              <p className="text-[9px] text-white/80">{data.instituteNameBn || data.instituteSub || 'Student Identity Card'}</p>
+              <p className="text-[9px] text-white/80">{instituteSubDisplay}</p>
             </div>
           </div>
           <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white uppercase tracking-wider">
@@ -1400,7 +1411,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             </div>
             <div className="flex items-center gap-1 text-[9px] font-mono text-slate-500">
               <EMVChipGraphic size="sm" />
-              <span>SMART PASS</span>
+              <span>{L.smartPass}</span>
             </div>
           </div>
 
@@ -1408,20 +1419,20 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           <div className="flex-1 space-y-1 text-xs">
             <div>
               <h2 className="font-bold text-base text-slate-900 tracking-tight leading-tight">
-                {data.studentName || 'Student Full Name'}
+                {data.studentName || L.studentFullName}
               </h2>
               <span className="font-mono text-[11px] font-bold text-indigo-700">
-                ID: {data.idNumber || 'STU-2026-001'}
+                {outLang === 'bn' ? 'আইডি' : 'ID'}: {data.idNumber || 'STU-2026-001'}
               </span>
             </div>
 
             <div className="space-y-0.5 text-[11px] text-slate-600 pt-1">
-              <div><span className="font-medium text-slate-400">Dept:</span> <span className="font-semibold text-slate-800">{data.department || 'Computer Science'}</span></div>
-              <div><span className="font-medium text-slate-400">Batch:</span> <span className="font-semibold text-slate-800">{data.batch || '2023-2027'}</span></div>
-              <div><span className="font-medium text-slate-400">Blood Group:</span> <span className="font-bold text-rose-600">{data.bloodGroup || 'B+'}</span></div>
-              <div><span className="font-medium text-slate-400">Valid Till:</span> <span className="font-semibold text-emerald-700">{data.validity || 'Dec 2026'}</span></div>
+              <div><span className="font-medium text-slate-400">{L.dept}</span> <span className="font-semibold text-slate-800">{data.department || (outLang === 'bn' ? 'কম্পিউটার সায়েন্স' : 'Computer Science')}</span></div>
+              <div><span className="font-medium text-slate-400">{L.batch}</span> <span className="font-semibold text-slate-800">{data.batch || '2023-2027'}</span></div>
+              <div><span className="font-medium text-slate-400">{L.bloodGroup}</span> <span className="font-bold text-rose-600">{data.bloodGroup || 'B+'}</span></div>
+              <div><span className="font-medium text-slate-400">{L.validTill}</span> <span className="font-semibold text-emerald-700">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span></div>
               {(data.className || data.roll || data.session) && (
-                <div className="font-semibold text-slate-700">{[data.className, data.section && `Section ${data.section}`, data.roll && `Roll ${data.roll}`, data.session && `Session ${data.session}`].filter(Boolean).join(' • ')}</div>
+                <div className="font-semibold text-slate-700">{[data.className, data.section && `${L.section} ${data.section}`, data.roll && `${L.roll} ${data.roll}`, data.session && `${L.session} ${data.session}`].filter(Boolean).join(' • ')}</div>
               )}
             </div>
           </div>
@@ -1433,7 +1444,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 <img src={qrDataUrl} alt="QR Code" className="w-18 h-18" />
               </div>
             )}
-            <span className="text-[8px] font-bold text-slate-400 uppercase">SCAN TO VERIFY</span>
+            <span className="text-[8px] font-bold text-slate-400 uppercase">{L.scanToVerify}</span>
           </div>
         </div>
 
@@ -1443,7 +1454,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           {data.signatureUrl ? (
             <img src={data.signatureUrl} alt="Sign" className="h-5 max-w-[80px] object-contain" />
           ) : (
-            <span className="text-[9px] font-serif italic text-slate-400">Authorized Officer</span>
+            <span className="text-[9px] font-serif italic text-slate-400">{L.authorizedOfficer}</span>
           )}
         </div>
       </div>
@@ -1457,7 +1468,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
     return (
       <div
         className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between select-none text-slate-800`}
-        style={{ boxSizing: 'border-box' }}
+        style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
       >
         {renderBackgroundPattern()}
 
@@ -1466,7 +1477,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
           {/* Simulated Magnetic Stripe */}
           <div className="h-9 bg-slate-900 w-full flex items-center justify-between px-4">
             <span className="text-[8px] font-mono tracking-widest text-slate-400 uppercase">
-              CR80 MAGNETIC TRACK • ISO 7810
+              {L.magneticTrack}
             </span>
             <span className="text-[8px] font-mono text-slate-500 font-bold">
               {data.idNumber || '2026'}
@@ -1492,11 +1503,11 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 <Building className="w-3.5 h-3.5 text-white shrink-0" />
               )}
               <span className="text-[10px] font-bold uppercase tracking-wider truncate">
-                {data.instituteName || 'Institution Name'}
+                {instituteDisplay}
               </span>
             </div>
             <span className="text-[8px] font-mono font-bold bg-white/20 px-1.5 py-0.5 rounded text-white uppercase tracking-wider shrink-0">
-              OFFICIAL ID
+              {L.officialId}
             </span>
           </div>
         </div>
@@ -1505,17 +1516,17 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         <div className="px-4 py-1.5 space-y-1 text-slate-600 relative z-10">
           <div className="flex items-center gap-1 text-[10px] font-bold text-slate-800 uppercase tracking-wide">
             <AlertCircle className="w-3 h-3 text-indigo-600 shrink-0" />
-            <span>Cardholder Instructions & Terms</span>
+            <span>{L.instructionsTitle}</span>
           </div>
           <div className="text-[9.5px] leading-relaxed space-y-1 text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-200/80">
             <p className="line-clamp-2">
-              • This card remains the property of <strong className="text-slate-800">{data.instituteName || 'the Institution'}</strong> and is strictly non-transferable.
+              • {L.propertyOf(instituteDisplay)}
             </p>
             <p className="line-clamp-2">
-              • Must be carried at all times and produced on demand by campus authorities or examination halls.
+              • {L.carryAlways}
             </p>
             <p className="text-[9px] text-indigo-800 dark:text-indigo-900 font-medium truncate">
-              • If found, please return to / পেলে ফেরত দিন: <span className="underline">{data.address || 'Campus Security & Registrar Office'}</span>
+              • {L.ifFoundReturn}: <span className="underline">{data.address || L.returnOffice}</span>
             </p>
           </div>
         </div>
@@ -1524,28 +1535,28 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         <div className="px-4 py-1 relative z-10">
           <div className="grid grid-cols-2 gap-2 text-[10px] bg-slate-50/90 p-2 rounded-lg border border-slate-200">
             <div className="space-y-0.5">
-              <span className="text-slate-400 block text-[9px] font-medium">Emergency Contact:</span>
+              <span className="text-slate-400 block text-[9px] font-medium">{L.emergencyContact}</span>
               <span className="font-bold text-rose-600 font-mono block truncate">
                 {data.emergencyContact || data.studentPhone || '+880 1700-000000'}
               </span>
             </div>
             <div className="space-y-0.5">
-              <span className="text-slate-400 block text-[9px] font-medium">Blood Group:</span>
+              <span className="text-slate-400 block text-[9px] font-medium">{L.bloodGroup}</span>
               <span className="font-bold text-slate-800 flex items-center gap-1 font-mono">
                 <Droplet className="w-3 h-3 text-rose-500 fill-rose-500 shrink-0" />
                 <span>{data.bloodGroup || 'B+'}</span>
-                <span className="text-[8px] font-normal text-slate-400">({data.dob || 'Valid'})</span>
+                <span className="text-[8px] font-normal text-slate-400">({data.dob || L.valid})</span>
               </span>
             </div>
             {(data.guardianName || data.guardianPhone) && (
               <div className="space-y-0.5 col-span-2 pt-0.5 border-t border-slate-200/60 flex justify-between">
-                <span className="text-slate-400 text-[9px]">Guardian{data.guardianName ? ` (${data.guardianName})` : ''}:</span>
+                <span className="text-slate-400 text-[9px]">{L.guardian}{data.guardianName ? ` (${data.guardianName})` : ''}:</span>
                 <span className="font-semibold text-slate-700 font-mono text-[9.5px]">{data.guardianPhone}</span>
               </div>
             )}
             {data.studentPhone && (
               <div className="space-y-0.5 col-span-2 pt-0.5 border-t border-slate-200/60 flex justify-between">
-                <span className="text-slate-400 text-[9px]">Student Tel:</span>
+                <span className="text-slate-400 text-[9px]">{L.studentTel}</span>
                 <span className="font-semibold text-slate-700 font-mono text-[9.5px]">{data.studentPhone}</span>
               </div>
             )}
@@ -1580,10 +1591,10 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
                 />
               ) : (
                 <div className="h-6 italic text-[9px] text-slate-400 flex items-end justify-center font-serif">
-                  {data.studentName ? data.studentName.split(' ')[0] + "'s Sign" : 'Cardholder Signature'}
+                  {data.studentName ? data.studentName.split(' ')[0] : L.cardholderSignature}
                 </div>
               )}
-              <span className="text-[7.5px] font-medium text-slate-400 block">Cardholder Signature</span>
+              <span className="text-[7.5px] font-medium text-slate-400 block">{L.cardholderSignature}</span>
             </div>
 
             {/* Barcode */}
@@ -1604,9 +1615,9 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         >
           <div className="flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-emerald-300" />
-            <span className="font-semibold tracking-wide">ISO/IEC 7810 ID-1 COMPLIANT</span>
+            <span className="font-semibold tracking-wide">{L.isoCompliant}</span>
           </div>
-          <span className="font-mono text-white/80">AUTHENTICATED</span>
+          <span className="font-mono text-white/80">{L.authenticated}</span>
         </div>
       </div>
     );
@@ -1615,7 +1626,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
   return (
     <div
       className={`id-card-print-vertical relative w-[320px] h-[500px] bg-white ${cardCornerClass} shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between select-none`}
-      style={{ boxSizing: 'border-box' }}
+      style={{ boxSizing: 'border-box', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : undefined }}
     >
       {renderBackgroundPattern()}
 
@@ -1638,11 +1649,11 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             <Building className="w-6 h-6 text-white/95 shrink-0" />
           )}
           <h3 className="font-bold text-xs uppercase tracking-wider line-clamp-1">
-            {data.instituteName || 'Institution Name'}
+            {instituteDisplay}
           </h3>
         </div>
         <p className="text-[10px] text-white/85 font-medium tracking-wide relative z-10">
-          {data.instituteNameBn || data.instituteSub || 'Student Identity Card'}
+          {instituteSubDisplay}
         </p>
       </div>
 
@@ -1656,14 +1667,14 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
         </div>
 
         <h2 className="mt-2 font-bold text-base text-slate-900 tracking-tight text-center px-4 line-clamp-1">
-          {data.studentName || 'Student Full Name'}
+          {data.studentName || L.studentFullName}
         </h2>
 
         <div
           className="mt-1 px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider text-white shadow-xs font-mono"
           style={{ backgroundColor: secondaryColor }}
         >
-          ID: {data.idNumber || 'STU-2026-001'}
+          {outLang === 'bn' ? 'আইডি' : 'ID'}: {data.idNumber || 'STU-2026-001'}
         </div>
 
         <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
@@ -1674,25 +1685,25 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       {/* Data Fields */}
       <div className="px-5 space-y-1.5 text-xs text-slate-700 relative z-10">
         <div className="flex justify-between border-b border-slate-100 pb-1">
-          <span className="text-slate-400 font-medium">Department:</span>
+          <span className="text-slate-400 font-medium">{L.department}</span>
           <span className="font-semibold text-slate-800 text-right truncate max-w-[170px]">
-            {data.department || 'Computer Science'}
+            {data.department || (outLang === 'bn' ? 'কম্পিউটার সায়েন্স' : 'Computer Science')}
           </span>
         </div>
         <div className="flex justify-between border-b border-slate-100 pb-1">
-          <span className="text-slate-400 font-medium">Batch / Session:</span>
+          <span className="text-slate-400 font-medium">{L.batchSession}</span>
           <span className="font-semibold text-slate-800">{data.batch || '2023-2027'}</span>
         </div>
         <div className="flex justify-between border-b border-slate-100 pb-1">
-          <span className="text-slate-400 font-medium">Blood Group:</span>
+          <span className="text-slate-400 font-medium">{L.bloodGroup}</span>
           <span className="font-bold text-rose-600 flex items-center gap-0.5 font-mono">
             <Droplet className="w-3 h-3 text-rose-500 fill-rose-500" />
             {data.bloodGroup || 'B+'}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-slate-400 font-medium">Validity:</span>
-          <span className="font-semibold text-emerald-700 font-mono">{data.validity || 'Dec 2026'}</span>
+          <span className="text-slate-400 font-medium">{L.validity}</span>
+          <span className="font-semibold text-emerald-700 font-mono">{data.validity || (outLang === 'bn' ? 'ডিসেম্বর ২০২৬' : 'Dec 2026')}</span>
         </div>
       </div>
 
@@ -1700,7 +1711,7 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
       <div className="px-5 pb-3 pt-1 flex items-end justify-between relative z-10">
         <div className="flex items-center gap-1 text-[10px] text-slate-400 font-medium">
           <Shield className="w-3.5 h-3.5 text-indigo-600" />
-          <span>CR80 Verified</span>
+          <span>{L.cr80Verified}</span>
         </div>
 
         <div className="text-center">
@@ -1712,10 +1723,10 @@ export const IDCardRenderer: React.FC<IDCardRendererProps> = ({
             />
           ) : (
             <div className="h-6 w-24 border-b border-slate-400 italic text-[10px] text-slate-400 flex items-end justify-center font-serif">
-              Authorized Sign
+              {L.authorizedSign}
             </div>
           )}
-          <span className="text-[9px] font-semibold text-slate-500 block mt-0.5">Registrar / Authority</span>
+          <span className="text-[9px] font-semibold text-slate-500 block mt-0.5">{L.registrarAuthority}</span>
         </div>
       </div>
 

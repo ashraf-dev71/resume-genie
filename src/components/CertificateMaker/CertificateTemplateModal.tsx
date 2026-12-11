@@ -9,13 +9,16 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
-import { CertificateTemplate, CertificateData, CertificateLayoutType } from '../../types';
+import { CertificateTemplate, CertificateData, CertificateLayoutType, Language } from '../../types';
 import { CERTIFICATE_TEMPLATES, CERTIFICATE_CATEGORIES, resolveCertificateTemplate } from '../../data/certificateTemplates';
 
 interface CertificateTemplateModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentTemplateId?: string;
+  selectedTemplateId?: string;
+  currentData?: CertificateData;
+  lang?: Language;
   onSelectTemplate: (template: CertificateTemplate) => void;
 }
 
@@ -38,8 +41,12 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
   isOpen,
   onClose,
   currentTemplateId,
+  selectedTemplateId,
+  lang = 'en' as Language,
   onSelectTemplate,
 }) => {
+  const bn = lang === 'bn';
+  const activeTemplateId = currentTemplateId ?? selectedTemplateId;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
@@ -51,7 +58,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
         !q ||
         tpl.name.toLowerCase().includes(q) ||
         tpl.title.toLowerCase().includes(q) ||
-        tpl.description.toLowerCase().includes(q) ||
+        tpl.description.toLowerCase().includes(q) || (tpl.nameBn ?? '').includes(searchQuery) || (tpl.descriptionBn ?? '').includes(searchQuery) ||
         tpl.tags.some((t) => t.toLowerCase().includes(q));
       return matchCategory && matchSearch;
     });
@@ -74,14 +81,14 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
             <div>
  <div className="flex items-center gap-2">
  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  Certificate Templates Catalog
+                  {bn ? 'সার্টিফিকেট টেমপ্লেট' : 'Certificate Templates'}
                 </h3>
  <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-800 font-mono">
-                  {CERTIFICATE_TEMPLATES.length} Styles
+                  {bn ? `${CERTIFICATE_TEMPLATES.length}টি ধরন` : `${CERTIFICATE_TEMPLATES.length} Styles`}
                 </span>
               </div>
  <p className="text-xs text-slate-500 dark:text-slate-400">
-                A4 Landscape certificates for universities, enterprise awards, bootcamps, honors, and sports.
+                {bn ? 'স্কুল, কলেজ, মাদ্রাসা, কোর্স ও ক্রীড়ার জন্য A4 আনুভূমিক সার্টিফিকেট। বাংলা সার্টিফিকেট বাছলে ভাষা বাংলা হবে।' : 'A4 landscape certificates for school, college, madrasa, courses and sports. The Bangla template sets language to বাংলা.'}
               </p>
             </div>
           </div>
@@ -89,7 +96,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
           <button
             onClick={onClose}
  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
-            title="Close modal"
+            title={bn ? 'বন্ধ করুন' : 'Close modal'}
           >
  <X className="w-5 h-5" />
           </button>
@@ -103,7 +110,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search academic, corporate, honors, or tech certificates..."
+                placeholder={bn ? 'শিক্ষা, কোর্স, সম্মাননা বা ক্রীড়া সার্টিফিকেট খুঁজুন...' : 'Search academic, course, honors, or sports certificates...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
  className="w-full pl-10 pr-4 py-2 bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
@@ -113,14 +120,14 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                   onClick={() => setSearchQuery('')}
  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
                 >
-                  Clear
+                  {bn ? 'মুছুন' : 'Clear'}
                 </button>
               )}
             </div>
 
  <div className="text-xs text-slate-500 flex items-center gap-1.5 font-mono">
  <Sparkles className="w-3.5 h-3.5 text-gray-500" />
-              <span>A4 Landscape • 297 × 210 mm Ready</span>
+              <span>{bn ? 'A4 আনুভূমিক • 297 × 210 mm প্রস্তুত' : 'A4 Landscape • 297 × 210 mm Ready'}</span>
             </div>
           </div>
 
@@ -138,7 +145,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                       : 'bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7] dark:hover:bg-slate-700'
                   }`}
                 >
-                  {cat.label}
+                  {bn ? cat.labelBn : cat.label}
                 </button>
               );
             })}
@@ -150,9 +157,9 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
           {filteredTemplates.length === 0 ? (
  <div className="flex flex-col items-center justify-center h-64 text-center">
  <Layers className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-3" />
- <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">No certificates found</h4>
+ <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">{bn ? 'কোনো সার্টিফিকেট পাওয়া যায়নি' : 'No certificates found'}</h4>
  <p className="text-xs text-slate-400 mt-1 max-w-xs">
-                Try searching for another keyword or switching categories.
+                {bn ? 'অন্য শব্দ দিয়ে খুঁজুন বা বিভাগ বদলে দেখুন।' : 'Try searching for another keyword or switching categories.'}
               </p>
               <button
                 onClick={() => {
@@ -161,13 +168,13 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                 }}
  className="mt-4 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:underline"
               >
-                Reset Filters
+                {bn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
               </button>
             </div>
           ) : (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTemplates.map((template) => {
-                const isCurrent = resolveCertificateTemplate(currentTemplateId).id === template.id;
+                const isCurrent = resolveCertificateTemplate(activeTemplateId).id === template.id;
                 return (
                   <div
                     key={template.id}
@@ -210,7 +217,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
  className="text-[8px] font-bold px-1.5 py-0.5 rounded-md text-white"
                           style={{ backgroundColor: template.secondaryColor }}
                         >
-                          {template.category}
+                          {bn ? (CERTIFICATE_CATEGORIES.find((c) => c.id === template.category)?.labelBn ?? template.category) : template.category}
                         </span>
                       </div>
 
@@ -228,7 +235,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                       </div>
 
  <div className="flex justify-between items-end relative z-10 text-[8px] text-slate-400">
-                        <span>Seal: {template.sealType.replace('-', ' ')}</span>
+                        <span>{bn ? 'সিল' : 'Seal'}: {template.sealType.replace('-', ' ')}</span>
  <div className="flex items-center gap-1">
                           <span 
  className="w-2.5 h-2.5 rounded-full" 
@@ -253,7 +260,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
  <div className="space-y-1.5">
  <div className="flex items-center justify-between">
  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-gray-600 dark:group-hover:text-gray-400 transition">
-                          {template.name}
+                          {bn ? (template.nameBn ?? template.name) : template.name}
                         </h4>
  <span className="text-[10px] font-mono text-gray-600 dark:text-gray-400 font-semibold uppercase">
                           {(template.layoutType || getTemplateLayoutType(template)).replace('-', ' ')}
@@ -261,10 +268,10 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                       </div>
 
  <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-400 leading-relaxed">
-                        {template.recommended ? '★ ' : ''}{template.bestForEn}
+                        {template.recommended ? '★ ' : ''}{bn ? template.bestForBn : template.bestForEn}
                       </p>
  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        {template.bestForBn}
+                        {bn ? (template.descriptionBn ?? template.description) : template.description}
                       </p>
 
  <div className="pt-2 flex flex-wrap gap-1">
@@ -283,7 +290,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                           Font: {template.fontPairing.replace('-', ' ')}
                         </span>
  <span className="font-semibold text-gray-600 dark:text-gray-400 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                          {isCurrent ? 'Current' : 'Use Template'}
+                          {isCurrent ? (bn ? 'বর্তমান' : 'Current') : (bn ? 'টেমপ্লেট ব্যবহার করুন' : 'Use Template')}
  <ArrowRight className="w-3 h-3" />
                         </span>
                       </div>
@@ -297,12 +304,12 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
 
         {/* Footer */}
  <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] flex items-center justify-between text-xs bg-[#f7f7f5] dark:bg-[#202020]/80 text-slate-500">
-          <span>Showing {filteredTemplates.length} of {CERTIFICATE_TEMPLATES.length} Certificate Templates</span>
+          <span>{bn ? `${CERTIFICATE_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি টেমপ্লেট দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${CERTIFICATE_TEMPLATES.length} Certificate Templates`}</span>
           <button
             onClick={onClose}
  className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7] dark:hover:bg-slate-800 transition"
           >
-            Done
+            {bn ? 'সম্পন্ন' : 'Done'}
           </button>
         </div>
       </div>
