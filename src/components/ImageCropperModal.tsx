@@ -105,42 +105,42 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="w-full max-w-md rg-modal-panel rounded-[1.6rem] overflow-hidden"
+ className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+ <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <h3 className="text-base font-bold text-slate-900 dark:text-white">
             {t.actions.cropPhoto}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+ className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
-            <X className="w-5 h-5" />
+ <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+ <div className="p-6 space-y-5">
           {/* Canvas Preview Area */}
-          <div className="flex justify-center items-center py-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+ <div className="flex justify-center items-center py-4 bg-[#f1f1ef] dark:bg-[#2f2f2f]/60 rounded-xl border border-dashed border-[#d9d9d6] dark:border-[#3a3a3a]">
             <canvas
               ref={canvasRef}
-              className="w-[220px] h-[220px] shadow-md border-2 border-indigo-500/50 bg-white dark:bg-slate-950"
+ className="w-[220px] h-[220px] shadow-md border-2 border-[#2383e2]/50 bg-white dark:bg-[#191919]"
             />
           </div>
 
           {/* Shape Switcher */}
-          <div className="flex items-center justify-center gap-2">
+ <div className="flex items-center justify-center gap-2">
             {(['circle', 'rounded', 'square'] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setShape(s)}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition ${
+ className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition ${
                   shape === s
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                    ? 'bg-[#2383e2] text-white shadow-xs'
+                    : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]'
                 }`}
               >
                 {s}
@@ -148,17 +148,17 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
             ))}
             <button
               onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+ className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]"
               title="Rotate 90 degrees"
             >
-              <RotateCw className="w-4 h-4" />
+ <RotateCw className="w-4 h-4" />
             </button>
           </div>
 
           {/* Zoom Slider */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs text-slate-500 font-medium">
-              <span className="flex items-center gap-1"><ZoomOut className="w-3.5 h-3.5" /> Scale</span>
+ <div className="space-y-1.5">
+ <div className="flex justify-between text-xs text-slate-500 font-medium">
+ <span className="flex items-center gap-1"><ZoomOut className="w-3.5 h-3.5" /> Scale</span>
               <span>{Math.round(zoom * 100)}%</span>
             </div>
             <input
@@ -168,49 +168,49 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
               step="0.05"
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
             />
           </div>
 
           {/* Pan X / Y Sliders */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <span className="text-[11px] text-slate-500 font-medium">Horizontal Pan</span>
+ <div className="grid grid-cols-2 gap-3">
+ <div className="space-y-1">
+ <span className="text-[11px] text-slate-500 font-medium">Horizontal Pan</span>
               <input
                 type="range"
                 min="-120"
                 max="120"
                 value={panX}
                 onChange={(e) => setPanX(parseInt(e.target.value))}
-                className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
-            <div className="space-y-1">
-              <span className="text-[11px] text-slate-500 font-medium">Vertical Pan</span>
+ <div className="space-y-1">
+ <span className="text-[11px] text-slate-500 font-medium">Vertical Pan</span>
               <input
                 type="range"
                 min="-120"
                 max="120"
                 value={panY}
                 onChange={(e) => setPanY(parseInt(e.target.value))}
-                className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+ <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
           <button
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+ className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
           >
             {t.actions.cancel}
           </button>
           <button
             onClick={handleApply}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold rg-btn-primary text-white shadow-xs"
+ className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold rg-btn-primary text-white shadow-xs"
           >
-            <Check className="w-4 h-4" />
+ <Check className="w-4 h-4" />
             <span>{t.actions.apply}</span>
           </button>
         </div>

@@ -85,53 +85,53 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
     return { checks: list, score: list.reduce((n, c) => n + c.points, 0), kwResult: kw };
   }, [data, keywords, t]);
 
-  const color = score >= 80 ? 'text-emerald-500' : score >= 55 ? 'text-amber-500' : 'text-rose-500';
-  const bar = score >= 80 ? 'bg-emerald-500' : score >= 55 ? 'bg-amber-500' : 'bg-rose-500';
+  const color = score >= 80 ? 'text-green-500' : score >= 55 ? 'text-gray-500' : 'text-red-500';
+  const bar = score >= 80 ? 'bg-green-500' : score >= 55 ? 'bg-gray-500' : 'bg-red-500';
 
   return (
-    <section aria-label={t.title} className="no-print rg-card mx-3 mt-3 sm:mx-4 rounded-[1.4rem] overflow-hidden">
+ <section aria-label={t.title} className="no-print rg-card mx-3 mt-3 sm:mx-4 rounded-lg overflow-hidden">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[52px] text-left hover:bg-indigo-50/70 dark:hover:bg-indigo-400/10 transition">
-        <Gauge className={`w-5 h-5 ${color}`} aria-hidden="true" />
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm font-bold text-slate-900 dark:text-white">{t.title}</span>
-          <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{t.subtitle}</span>
+ className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[52px] text-left hover:bg-[#f0f6fc]/70 dark:hover:bg-blue-400/10 transition">
+ <Gauge className={`w-5 h-5 ${color}`} aria-hidden="true" />
+ <span className="flex-1 min-w-0">
+ <span className="block text-sm font-bold text-slate-900 dark:text-white">{t.title}</span>
+ <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{t.subtitle}</span>
         </span>
-        <span className={`text-lg font-extrabold tabular-nums ${color}`}>{score}/100</span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+ <span className={`text-lg font-extrabold tabular-nums ${color}`}>{score}/100</span>
+ <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      <div className="h-2 bg-slate-200/70 dark:bg-slate-800" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
-        <div className={`h-full ${bar} transition-all duration-500`} style={{ width: `${score}%` }} />
+ <div className="h-2 bg-slate-200/70 dark:bg-[#2f2f2f]" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
+ <div className={`h-full ${bar} transition-all duration-500`} style={{ width: `${score}%`}} />
       </div>
       {open && (
-        <div className="px-4 py-3 space-y-3">
-          <ul className="space-y-2">
+ <div className="px-4 py-3 space-y-3">
+ <ul className="space-y-2">
             {checks.map((c) => (
-              <li key={c.id} className="flex items-start gap-2 text-xs">
-                {c.status === 'pass' ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" aria-hidden="true" />
-                  : c.status === 'warn' ? <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" aria-hidden="true" />
-                  : <XCircle className="w-4 h-4 shrink-0 text-rose-500" aria-hidden="true" />}
-                <span className="flex-1">
-                  <span className="font-semibold text-slate-800 dark:text-slate-100">{c.label}</span>
-                  <span className="text-slate-400"> · {c.points}/{c.max}</span>
-                  {c.status !== 'pass' && <span className="block text-slate-500 dark:text-slate-400 mt-0.5">{c.tip}</span>}
+ <li key={c.id} className="flex items-start gap-2 text-xs">
+ {c.status === 'pass' ? <CheckCircle2 className="w-4 h-4 shrink-0 text-green-500" aria-hidden="true" />
+ : c.status === 'warn' ? <AlertTriangle className="w-4 h-4 shrink-0 text-gray-500" aria-hidden="true" />
+ : <XCircle className="w-4 h-4 shrink-0 text-red-500" aria-hidden="true" />}
+ <span className="flex-1">
+ <span className="font-semibold text-slate-800 dark:text-slate-100">{c.label}</span>
+ <span className="text-slate-400"> · {c.points}/{c.max}</span>
+ {c.status !== 'pass' && <span className="block text-slate-500 dark:text-slate-400 mt-0.5">{c.tip}</span>}
                 </span>
               </li>
             ))}
           </ul>
           <div>
-            <label htmlFor="ats-keywords" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t.keywords}</label>
+ <label htmlFor="ats-keywords" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t.keywords}</label>
             <textarea id="ats-keywords" value={keywords} onChange={(e) => setKeywords(e.target.value)} rows={2}
               placeholder={t.kwPlaceholder}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white" />
+ className="w-full px-3 py-2 text-xs bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white" />
             {kwResult && (
-              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
+ <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
                 <strong>{t.kwMatch}: {kwResult.pct}%</strong>
-                {kwResult.missing.length > 0 && <span className="block mt-0.5 text-amber-600 dark:text-amber-400">{t.missing}: {kwResult.missing.join(', ')}</span>}
+ {kwResult.missing.length > 0 && <span className="block mt-0.5 text-gray-600 dark:text-gray-400">{t.missing}: {kwResult.missing.join(', ')}</span>}
               </p>
             )}
           </div>
-          <p className="text-[11px] text-slate-400">{t.scoreNote}</p>
+ <p className="text-[11px] text-slate-400">{t.scoreNote}</p>
         </div>
       )}
     </section>

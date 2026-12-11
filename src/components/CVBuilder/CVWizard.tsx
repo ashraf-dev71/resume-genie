@@ -156,20 +156,20 @@ export const CVWizard: React.FC<Props> = ({
   };
 
   const modeToggle = (
-    <div className="no-print flex items-center justify-between gap-2 px-4 pt-4">
-      <div className="rg-segmented flex text-xs font-bold" role="tablist" aria-label={t.guided}>
+ <div className="no-print flex items-center justify-between gap-2 px-4 pt-4">
+ <div className="rg-segmented flex text-xs font-bold" role="tablist" aria-label={t.guided}>
         <button type="button" role="tab" aria-selected={mode === 'guided'} onClick={() => setMode('guided')}
-          className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] ${mode === 'guided' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'}`}>
-          <Wand2 className="w-3.5 h-3.5" />{t.guided}
+ className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] ${mode === 'guided' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'}`}>
+ <Wand2 className="w-3.5 h-3.5" />{t.guided}
         </button>
         <button type="button" role="tab" aria-selected={mode === 'advanced'} onClick={() => setMode('advanced')}
-          className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] ${mode === 'advanced' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'}`}>
-          <LayoutList className="w-3.5 h-3.5" />{t.advanced}
+ className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] ${mode === 'advanced' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'}`}>
+ <LayoutList className="w-3.5 h-3.5" />{t.advanced}
         </button>
       </div>
       <button type="button" onClick={onShowPreview}
-        className="lg:hidden rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5">
-        <Eye className="w-4 h-4" />{t.preview}
+ className="lg:hidden rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5">
+ <Eye className="w-4 h-4" />{t.preview}
       </button>
     </div>
   );
@@ -186,40 +186,40 @@ export const CVWizard: React.FC<Props> = ({
     );
   }
 
-  const chipBtn = 'px-3 py-2 min-h-[40px] rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-95 transition text-left';
+  const chipBtn = 'px-3 py-2 min-h-[40px] rounded-full text-xs font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] hover:bg-[#e3eef9] dark:hover:bg-[#24384d]  transition text-left';
 
   return (
-    <div className="pb-24 lg:pb-6">
+ <div className="pb-24 lg:pb-6">
       {modeToggle}
 
       {/* Progress + step chips */}
-      <div className="px-4 pt-3">
-        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+ <div className="px-4 pt-3">
+ <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
           <span>{t.step} {stepIdx + 1} {t.of} {WIZARD_STEPS.length} · {lang === 'bn' ? meta.bn : meta.en}</span>
           <span>{progress.pct}% {t.done}</span>
         </div>
-        <div className="mt-1.5 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden"
+ <div className="mt-1.5 h-2 rounded-full bg-slate-200/80 dark:bg-[#2f2f2f] overflow-hidden"
           role="progressbar" aria-valuenow={progress.pct} aria-valuemin={0} aria-valuemax={100}
           aria-label={`${t.step} ${stepIdx + 1} ${t.of} ${WIZARD_STEPS.length}`}>
-          <div className="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 transition-all duration-500"
+ <div className="h-full transition-all duration-500"
             style={{ width: `${Math.max(4, progress.pct)}%` }} />
         </div>
-        <ol className="mt-3 flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" aria-label={t.step}>
+ <ol className="mt-3 flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" aria-label={t.step}>
           {WIZARD_STEPS.map((s, i) => {
             const done = stepComplete(s, data);
             const active = i === stepIdx;
             return (
-              <li key={s} className="shrink-0">
+ <li key={s} className="shrink-0">
                 <button type="button" onClick={() => go(i)} aria-current={active ? 'step' : undefined}
                   aria-label={`${t.goStep} ${i + 1}: ${lang === 'bn' ? STEP_META[s].bn : STEP_META[s].en}`}
-                  className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full text-xs font-bold transition active:scale-95 ${
+ className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-bold transition ${
                     active
-                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow'
-                      : 'bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                      ? '   text-white shadow'
+                      : 'bg-white/70 dark:bg-[#202020]/70 text-slate-600 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a]'
                   }`}>
                   {done && !active
-                    ? <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                    : <span className="tabular-nums">{i + 1}</span>}
+ ? <Check className="w-3.5 h-3.5 text-green-500" aria-hidden="true" />
+ : <span className="tabular-nums">{i + 1}</span>}
                   {lang === 'bn' ? STEP_META[s].bn : STEP_META[s].en}
                 </button>
               </li>
@@ -229,42 +229,42 @@ export const CVWizard: React.FC<Props> = ({
       </div>
 
       {/* Step heading + guidance */}
-      <div className="px-4 pt-2">
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-slate-900 dark:text-white outline-none">
+ <div className="px-4 pt-2">
+ <h2 ref={headingRef} tabIndex={-1} className="text-lg font-extrabold text-slate-900 dark:text-white outline-none">
           {stepIdx + 1}. {lang === 'bn' ? meta.bn : meta.en}
-          {stepComplete(step, data) && <CheckCircle2 className="inline w-5 h-5 ml-2 text-emerald-500" aria-hidden="true" />}
+ {stepComplete(step, data) && <CheckCircle2 className="inline w-5 h-5 ml-2 text-green-500" aria-hidden="true" />}
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+ <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {lang === 'bn' ? meta.guideBn : meta.guideEn}
         </p>
       </div>
 
       {/* Start-with-sample (profile step, mostly-empty CV) */}
       {step === 'profile' && isMostlyEmptyCV(data) && (
-        <section aria-label={t.startSample} className="mx-4 mt-4 rg-card rounded-[1.4rem] p-4">
-          <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-            <Sparkles className="w-4 h-4 text-indigo-500" aria-hidden="true" />{t.startSample}
+ <section aria-label={t.startSample} className="mx-4 mt-4 rg-card rounded-lg p-4">
+ <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+ <Sparkles className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />{t.startSample}
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.startSampleSub}</p>
-          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+ <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.startSampleSub}</p>
+ <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
             {PROFESSION_SAMPLES.map((s) => (
               <button key={s.id} type="button" onClick={() => applySample(s.id)}
-                className="px-3 py-3 min-h-[48px] rounded-2xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-95 transition">
+ className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] hover:bg-[#e3eef9] dark:hover:bg-[#24384d] transition">
                 {lang === 'bn' ? s.labelBn : s.labelEn}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">{t.startBlank} ↓</p>
+ <p className="mt-3 text-[11px] font-semibold text-slate-400">{t.startBlank} ↓</p>
         </section>
       )}
 
       {/* Summary samples */}
       {step === 'summary' && (
-        <section aria-label={t.tapSummary} className="mx-4 mt-4 rg-card rounded-[1.4rem] p-4">
-          <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapSummary}</h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+ <section aria-label={t.tapSummary} className="mx-4 mt-4 rg-card rounded-lg p-4">
+ <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapSummary}</h3>
+ <div className="mt-2.5 flex flex-wrap gap-2">
             {PROFESSION_SAMPLES.map((s) => (
-              <button key={s.id} type="button" onClick={() => applySummary(s.id)} className={chipBtn}>
+ <button key={s.id} type="button" onClick={() => applySummary(s.id)} className={chipBtn}>
                 {lang === 'bn' ? s.labelBn : s.labelEn}
               </button>
             ))}
@@ -274,17 +274,17 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Experience helpers */}
       {step === 'experience' && (
-        <section className="mx-4 mt-4 rg-card rounded-[1.4rem] p-4 space-y-3">
+ <section className="mx-4 mt-4 rg-card rounded-lg p-4 space-y-3">
           <button type="button" onClick={() => { setFresher(true); go(stepIdx + 1); }}
-            className="w-full px-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 active:scale-[0.98] transition">
+ className="w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 transition">
             🎓 {t.fresher}
           </button>
-          {fresher && <p className="text-xs text-slate-500 dark:text-slate-400">{t.fresherDone}</p>}
+ {fresher && <p className="text-xs text-slate-500 dark:text-slate-400">{t.fresherDone}</p>}
           <div>
-            <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapBullets}</h3>
-            <div className="mt-2 flex flex-col gap-2">
+ <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapBullets}</h3>
+ <div className="mt-2 flex flex-col gap-2">
               {PROFESSION_SAMPLES.flatMap((s) => (lang === 'bn' ? s.bulletsBn : s.bulletsEn).slice(0, 1)).map((b) => (
-                <button key={b} type="button" onClick={() => onChange(addBulletSuggestion(data, b))} className={`${chipBtn} rounded-2xl`}>
+ <button key={b} type="button" onClick={() => onChange(addBulletSuggestion(data, b))} className={`${chipBtn} rounded-lg`}>
                   + {b}
                 </button>
               ))}
@@ -295,19 +295,19 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Skill chips */}
       {step === 'skills' && (
-        <section aria-label={t.tapSkills} className="mx-4 mt-4 rg-card rounded-[1.4rem] p-4 space-y-3">
-          <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapSkills}</h3>
+ <section aria-label={t.tapSkills} className="mx-4 mt-4 rg-card rounded-lg p-4 space-y-3">
+ <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapSkills}</h3>
           {SKILL_SUGGESTIONS.map((group) => (
             <div key={group.categoryEn}>
-              <p className="text-[11px] font-bold text-slate-400">{lang === 'bn' ? group.categoryBn : group.categoryEn}</p>
-              <div className="mt-1.5 flex flex-wrap gap-2">
+ <p className="text-[11px] font-bold text-slate-400">{lang === 'bn' ? group.categoryBn : group.categoryEn}</p>
+ <div className="mt-1.5 flex flex-wrap gap-2">
                 {group.skills.map((skill) => {
                   const added = data.skillCategories.some((c) =>
                     c.skills.some((s) => s.trim().toLowerCase() === skill.toLowerCase()));
                   return (
                     <button key={skill} type="button" disabled={added}
                       onClick={() => onChange(addSkillChip(data, skill, lang === 'bn' ? group.categoryBn : group.categoryEn))}
-                      className={`${chipBtn} ${added ? 'opacity-50' : ''}`} aria-pressed={added}>
+ className={`${chipBtn} ${added ? 'opacity-50' : ''}`} aria-pressed={added}>
                       {added ? '✓ ' : '+ '}{skill}
                     </button>
                   );
@@ -320,59 +320,59 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Design step */}
       {step === 'design' && (
-        <div className="space-y-4 pt-4">
-          <section aria-label={t.recommended} className="mx-4 rg-card rounded-[1.4rem] p-4">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-              <Palette className="w-4 h-4 text-indigo-500" aria-hidden="true" />{t.recommended}
+ <div className="space-y-4 pt-4">
+ <section aria-label={t.recommended} className="mx-4 rg-card rounded-lg p-4">
+ <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+ <Palette className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />{t.recommended}
             </h3>
-            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+ <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
               {recommended.map((tpl) => (
                 <button key={tpl.id} type="button"
                   onClick={() => onChange(applyTemplate(data, tpl))}
                   aria-pressed={data.selectedTemplateId === tpl.id}
-                  className={`p-3 min-h-[64px] rounded-2xl text-left border transition active:scale-95 ${
+ className={`p-3 min-h-[64px] rounded-lg text-left border transition ${
                     data.selectedTemplateId === tpl.id
-                      ? 'border-indigo-500 ring-2 ring-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/60'
-                      : 'border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70'}`}>
-                  <span className="block h-2.5 rounded-full mb-2" style={{ background: `linear-gradient(90deg, ${tpl.primaryColor}, ${tpl.secondaryColor})` }} />
-                  <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">{tpl.name}</span>
-                  <span className="block text-[10px] font-semibold text-slate-400 mt-0.5">ATS {tpl.atsScore}/100</span>
-                  <span className="block text-[10px] leading-snug text-slate-500 dark:text-slate-400 mt-1">{lang === 'bn' ? tpl.bestForBn : tpl.bestForEn}</span>
+                      ? 'border-[#2383e2] ring-2 ring-[#2383e2]/40 bg-[#f0f6fc] dark:bg-[#1c2b3a]'
+                      : 'border-[#e9e9e7] dark:border-[#3a3a3a] bg-white/70 dark:bg-[#202020]/70'}`}>
+ <span className="block h-2.5 rounded-full mb-2" style={{ background: `linear-gradient(90deg, ${tpl.primaryColor}, ${tpl.secondaryColor})`}} />
+ <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">{tpl.name}</span>
+ <span className="block text-[10px] font-semibold text-slate-400 mt-0.5">ATS {tpl.atsScore}/100</span>
+ <span className="block text-[10px] leading-snug text-slate-500 dark:text-slate-400 mt-1">{lang === 'bn' ? tpl.bestForBn : tpl.bestForEn}</span>
                 </button>
               ))}
             </div>
             <button type="button" onClick={onOpenTemplates}
-              className="mt-3 w-full px-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold rg-btn-primary text-white active:scale-[0.98] transition">
+ className="mt-3 w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold rg-btn-primary text-white transition">
               {t.seeAll} ({CV_TEMPLATES.length})
             </button>
-            <div className="mt-4 space-y-3">
+ <div className="mt-4 space-y-3">
               <div>
-                <p className="text-[11px] font-bold text-slate-400">{t.colour}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+ <p className="text-[11px] font-bold text-slate-400">{t.colour}</p>
+ <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {COLOURS.map((c) => (
                     <button key={c} type="button" onClick={() => onChange({ ...data, primaryColor: c })}
                       aria-label={`${t.colour} ${c}`} aria-pressed={data.primaryColor === c}
-                      className={`w-10 h-10 rounded-full border-2 transition active:scale-90 ${data.primaryColor === c ? 'border-indigo-500 scale-110' : 'border-transparent'}`}
+ className={`w-10 h-10 rounded-full border-2 transition ${data.primaryColor === c ? 'border-[#2383e2] scale-110' : 'border-transparent'}`}
                       style={{ backgroundColor: c }} />
                   ))}
                   <input type="color" aria-label={t.colour}
                     value={/^#[0-9a-fA-F]{6}$/.test(data.primaryColor) ? data.primaryColor : '#0f172a'}
                     onChange={(e) => onChange({ ...data, primaryColor: e.target.value })}
-                    className="w-10 h-10 rounded-full cursor-pointer bg-transparent" />
+ className="w-10 h-10 rounded-full cursor-pointer bg-transparent" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-[11px] font-bold text-slate-400">{t.font}
+ <div className="grid grid-cols-2 gap-3">
+ <label className="text-[11px] font-bold text-slate-400">{t.font}
                   <select value={data.fontFamily}
                     onChange={(e) => onChange({ ...data, fontFamily: e.target.value as CVFontFamily })}
-                    className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+ className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-900 dark:text-white">
                     {FONTS.map((f) => <option key={f.id} value={f.id}>{lang === 'bn' ? f.bn : f.en}</option>)}
                   </select>
                 </label>
-                <label className="text-[11px] font-bold text-slate-400">{t.fontSize}
+ <label className="text-[11px] font-bold text-slate-400">{t.fontSize}
                   <select value={data.fontSize}
                     onChange={(e) => onChange({ ...data, fontSize: e.target.value as CVData['fontSize'] })}
-                    className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+ className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-900 dark:text-white">
                     <option value="compact">{t.compact}</option>
                     <option value="normal">{t.normal}</option>
                     <option value="spacious">{t.spacious}</option>
@@ -387,38 +387,38 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Download step */}
       {step === 'download' && (
-        <section className="mx-4 mt-4 rg-card rounded-[1.4rem] p-5 text-center">
-          <FileText className="w-10 h-10 mx-auto text-indigo-500" aria-hidden="true" />
-          <h3 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
+ <section className="mx-4 mt-4 rg-card rounded-lg p-5 text-center">
+ <FileText className="w-10 h-10 mx-auto text-[#2383e2]" aria-hidden="true" />
+ <h3 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
             {progress.pct >= 80 ? t.finish : t.almost}
           </h3>
           {progress.pct < 80 && (
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
+ <div className="mt-3 flex flex-wrap justify-center gap-2">
               {WIZARD_STEPS.filter((s) => s !== 'download' && !stepComplete(s, data)).map((s) => (
-                <button key={s} type="button" onClick={() => go(WIZARD_STEPS.indexOf(s))} className={chipBtn}>
+ <button key={s} type="button" onClick={() => go(WIZARD_STEPS.indexOf(s))} className={chipBtn}>
                   {WIZARD_STEPS.indexOf(s) + 1}. {lang === 'bn' ? STEP_META[s].bn : STEP_META[s].en}
                 </button>
               ))}
             </div>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.checkPreview}</p>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+ <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.checkPreview}</p>
+ <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" onClick={() => download('pdf')}
-              className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-2xl text-sm font-extrabold rg-btn-primary text-white active:scale-[0.98] transition">
-              <Download className="w-4 h-4" />{t.downloadPdf}
+ className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-extrabold rg-btn-primary text-white transition">
+ <Download className="w-4 h-4" />{t.downloadPdf}
             </button>
             <button type="button" onClick={() => download('png')}
-              className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-2xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 active:scale-[0.98] transition">
-              <ImageIcon className="w-4 h-4" />{t.downloadPng}
+ className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
+ <ImageIcon className="w-4 h-4" />{t.downloadPng}
             </button>
             <button type="button" onClick={() => triggerPrint(`${data.profile.fullName || 'Resume'}_CV`, 'portrait')}
-              className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-2xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 active:scale-[0.98] transition">
-              <Printer className="w-4 h-4" />{t.print}
+ className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
+ <Printer className="w-4 h-4" />{t.print}
             </button>
           </div>
           <button type="button" onClick={onShowPreview}
-            className="lg:hidden mt-3 w-full px-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 active:scale-[0.98] transition">
-            <Eye className="inline w-4 h-4 mr-1.5" />{t.preview}
+ className="lg:hidden mt-3 w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] transition">
+ <Eye className="inline w-4 h-4 mr-1.5" />{t.preview}
           </button>
         </section>
       )}
@@ -432,21 +432,21 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Sticky Back / Skip / Next */}
       <nav aria-label={t.step}
-        className="no-print fixed lg:sticky bottom-0 left-0 right-0 z-30 mt-4 px-4 py-3 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2 max-w-3xl mx-auto">
+ className="no-print fixed lg:sticky bottom-0 left-0 right-0 z-30 mt-4 px-4 py-3 bg-white/90 dark:bg-[#191919]/90 border-t border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex items-center gap-2 max-w-3xl mx-auto">
           <button type="button" onClick={() => go(stepIdx - 1)} disabled={stepIdx === 0}
-            className="flex items-center gap-1.5 px-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 active:scale-95 transition">
-            <ArrowLeft className="w-4 h-4" />{t.back}
+ className="flex items-center gap-1.5 px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+ <ArrowLeft className="w-4 h-4" />{t.back}
           </button>
           {OPTIONAL_STEPS.includes(step) && (
             <button type="button" onClick={() => go(stepIdx + 1)}
-              className="px-3 py-3 min-h-[48px] rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-500 transition">
+ className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#2383e2] transition">
               {t.skip}
             </button>
           )}
           <button type="button" onClick={() => go(stepIdx + 1)} disabled={stepIdx === WIZARD_STEPS.length - 1}
-            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 min-h-[48px] rounded-2xl text-sm font-extrabold rg-btn-primary text-white disabled:opacity-40 active:scale-[0.98] transition">
-            {t.next}<ArrowRight className="w-4 h-4" />
+ className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 min-h-[48px] rounded-lg text-sm font-extrabold rg-btn-primary text-white disabled:opacity-40 transition">
+ {t.next}<ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </nav>

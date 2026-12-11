@@ -114,26 +114,26 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="w-full max-w-md rg-modal-panel rounded-[1.6rem] overflow-hidden"
+ className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-            <PenTool className="w-4 h-4 text-indigo-500" />
+ <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+ <PenTool className="w-4 h-4 text-[#2383e2]" />
             <span>{t.actions.drawSignature}</span>
           </div>
           <button
             onClick={onClose}
-            className="text-xs text-slate-400 hover:text-slate-600"
+ className="text-xs text-slate-400 hover:text-slate-600"
           >
             {t.actions.close}
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
-          <div className="relative border-2 border-dashed border-indigo-300 dark:border-indigo-900 rounded-xl bg-white overflow-hidden shadow-inner">
+ <div className="p-5 space-y-4">
+ <div className="relative border-2 border-dashed border-blue-300 dark:border-blue-900 rounded-xl bg-white overflow-hidden shadow-inner">
             <canvas
               ref={canvasRef}
               onMouseDown={startDrawing}
@@ -143,23 +143,23 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
               onTouchStart={startDrawing}
               onTouchMove={draw}
               onTouchEnd={stopDrawing}
-              className="w-full h-40 cursor-crosshair touch-none"
+ className="w-full h-40 cursor-crosshair touch-none"
             />
-            <div className="absolute bottom-2 left-4 text-[10px] text-slate-400 pointer-events-none select-none">
+ <div className="absolute bottom-2 left-4 text-[10px] text-slate-400 pointer-events-none select-none">
               Sign inside this box (Touch or Mouse)
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500">Ink:</span>
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-2">
+ <span className="text-xs text-slate-500">Ink:</span>
               {['#0f172a', '#1e3a8a', '#15803d'].map((color) => (
                 <button
                   key={color}
                   onClick={() => setStrokeColor(color)}
                   style={{ backgroundColor: color }}
-                  className={`w-5 h-5 rounded-full border-2 transition ${
-                    strokeColor === color ? 'border-indigo-500 scale-110' : 'border-transparent'
+ className={`w-5 h-5 rounded-full border-2 transition ${
+                    strokeColor === color ? 'border-[#2383e2] scale-110' : 'border-transparent'
                   }`}
                 />
               ))}
@@ -167,30 +167,30 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
 
             <button
               onClick={handleClear}
-              className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition"
+ className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition"
             >
-              <Eraser className="w-3.5 h-3.5" />
+ <Eraser className="w-3.5 h-3.5" />
               <span>{t.actions.clearSignature}</span>
             </button>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
-              <Upload className="w-3.5 h-3.5 text-indigo-500" />
+ <div className="pt-2 border-t border-slate-100 dark:border-[#2f2f2f] flex items-center justify-between">
+ <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 cursor-pointer transition">
+ <Upload className="w-3.5 h-3.5 text-[#2383e2]" />
               <span>{t.actions.uploadSignature}</span>
-              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+ <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
             </label>
 
             <button
               onClick={handleSave}
               disabled={!hasDrawn}
-              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition ${
+ className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition ${
                 hasDrawn
                   ? 'rg-btn-primary text-white cursor-pointer'
                   : 'bg-slate-200 text-slate-400 cursor-not-allowed'
               }`}
             >
-              <Check className="w-4 h-4" />
+ <Check className="w-4 h-4" />
               <span>{t.actions.apply}</span>
             </button>
           </div>

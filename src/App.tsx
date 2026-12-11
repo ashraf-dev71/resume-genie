@@ -56,8 +56,8 @@ const CertificateTemplateModal = lazy(() => import('./components/CertificateMake
 const CoverLetterBuilder = lazy(() => import('./components/CoverLetter/CoverLetterBuilder').then(m => ({ default: m.CoverLetterBuilder })));
 
 const TabSkeleton = () => (
-  <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
-    <div className="rg-skeleton h-10 w-64" /><div className="rg-skeleton h-64 w-full" /><div className="rg-skeleton h-40 w-full" />
+ <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
+ <div className="rg-skeleton h-10 w-64" /><div className="rg-skeleton h-64 w-full" /><div className="rg-skeleton h-40 w-full" />
   </div>
 );
 
@@ -490,8 +490,8 @@ export default function App() {
   };
 
   return (
-    <div className="rg-app-bg min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans overflow-x-clip">
-      <a href="#workspace" onClick={(e) => { e.preventDefault(); document.getElementById('workspace')?.focus(); document.getElementById('workspace')?.scrollIntoView(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white text-sm font-semibold">
+ <div className="rg-app-bg min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans overflow-x-clip">
+ <a href="#workspace" onClick={(e) => { e.preventDefault(); document.getElementById('workspace')?.focus(); document.getElementById('workspace')?.scrollIntoView();}} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#2383e2] focus:text-white text-sm font-semibold">
         {lang === 'bn' ? 'মূল অংশে যান' : 'Skip to workspace'}
       </a>
       
@@ -514,37 +514,37 @@ export default function App() {
       {activeTab === 'dashboard' && (showHero ? (
         <HeroWelcome lang={lang} onDismiss={dismissHero} onStart={startFromHero} onBrowseTemplates={() => { navigate('cv-builder'); setIsTemplateModalOpen(true); }} />
       ) : (
-        <div className="no-print flex justify-end px-3 py-1.5">
-          <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-indigo-500 transition py-1">
-            <CircleHelp className="w-3.5 h-3.5" />{lang === 'bn' ? 'কীভাবে কাজ করে' : 'How it works'}
+ <div className="no-print flex justify-end px-3 py-1.5">
+ <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#2383e2] transition py-1">
+ <CircleHelp className="w-3.5 h-3.5" />{lang === 'bn' ? 'কীভাবে কাজ করে' : 'How it works'}
           </button>
         </div>
       ))}
 
       {/* Main Workspace Stage */}
-      <main id="workspace" tabIndex={-1} className="flex-1 min-h-0 flex flex-col overflow-hidden relative scroll-mt-2 outline-none">
-        <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only outline-none">{PAGE_TITLES[activeTab][lang]}</h1>
+ <main id="workspace" tabIndex={-1} className="flex-1 min-h-0 flex flex-col overflow-hidden relative scroll-mt-2 outline-none">
+ <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only outline-none">{PAGE_TITLES[activeTab][lang]}</h1>
         
         {/* Mobile View Toggle (Editor vs Preview) for CV and ID Maker */}
         {(activeTab === 'cv-builder' || activeTab === 'id-creator') && (
-          <div className="lg:hidden no-print flex items-center justify-center p-2.5">
-            <div className="rg-segmented flex text-xs font-bold">
+ <div className="lg:hidden no-print flex items-center justify-center p-2.5">
+ <div className="rg-segmented flex text-xs font-bold">
               <button
                 onClick={() => setMobileViewMode('editor')} aria-pressed={mobileViewMode === 'editor'}
-                className={`rg-tab flex items-center gap-1.5 px-4 py-2 min-h-[40px] ${
+ className={`rg-tab flex items-center gap-1.5 px-4 py-2 min-h-[40px] ${
                   mobileViewMode === 'editor' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <Edit3 className="w-3.5 h-3.5" />
+ <Edit3 className="w-3.5 h-3.5" />
                 <span>{lang === 'bn' ? 'ফর্ম এডিটর' : 'Form Editor'}</span>
               </button>
               <button
                 onClick={() => setMobileViewMode('preview')} aria-pressed={mobileViewMode === 'preview'}
-                className={`rg-tab flex items-center gap-1.5 px-4 py-2 min-h-[40px] ${
+ className={`rg-tab flex items-center gap-1.5 px-4 py-2 min-h-[40px] ${
                   mobileViewMode === 'preview' ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <Eye className="w-3.5 h-3.5" />
+ <Eye className="w-3.5 h-3.5" />
                 <span>{lang === 'bn' ? 'লাইভ প্রিভিউ' : 'Live Preview'}</span>
               </button>
             </div>
@@ -574,12 +574,12 @@ export default function App() {
 
         {/* 1. CV BUILDER TAB */}
         {activeTab === 'cv-builder' && (
-          <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
+ <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
             {/* Editor Column */}
-            <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
-              <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
-                <button onClick={undoCV} disabled={historyRef.current.past.length === 0} aria-label={lang === 'bn' ? 'আগের অবস্থা' : 'Undo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Undo2 className="w-4 h-4" />{lang === 'bn' ? 'আগে' : 'Undo'}</button>
-                <button onClick={redoCV} disabled={historyRef.current.future.length === 0} aria-label={lang === 'bn' ? 'পরের অবস্থা' : 'Redo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Redo2 className="w-4 h-4" />{lang === 'bn' ? 'পরে' : 'Redo'}</button>
+ <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
+ <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
+ <button onClick={undoCV} disabled={historyRef.current.past.length === 0} aria-label={lang === 'bn' ? 'আগের অবস্থা' : 'Undo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Undo2 className="w-4 h-4" />{lang === 'bn' ? 'আগে' : 'Undo'}</button>
+ <button onClick={redoCV} disabled={historyRef.current.future.length === 0} aria-label={lang === 'bn' ? 'পরের অবস্থা' : 'Redo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Redo2 className="w-4 h-4" />{lang === 'bn' ? 'পরে' : 'Redo'}</button>
               </div>
               <CVWizard
                 data={cvData}
@@ -601,13 +601,13 @@ export default function App() {
                 showToast={showToast}
                 lang={lang}
                 advancedExtra={(
-                  <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{lang === 'bn' ? 'সেকশনের ক্রম:' : 'Section order:'}</span>
+ <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
+ <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{lang === 'bn' ? 'সেকশনের ক্রম:' : 'Section order:'}</span>
                 {(cvData.activeSectionsOrder || []).map((sec, i) => (
-                  <span key={sec} className="rg-chip inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-bold capitalize">
+ <span key={sec} className="rg-chip inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-bold capitalize">
                     {sec}
-                    <button onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label={`${sec} ${lang === 'bn' ? 'উপরে' : 'move up'}`} className="p-1 disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
-                    <button onClick={() => moveSection(i, 1)} disabled={i === (cvData.activeSectionsOrder.length - 1)} aria-label={`${sec} ${lang === 'bn' ? 'নিচে' : 'move down'}`} className="p-1 disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
+ <button onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label={`${sec} ${lang === 'bn' ? 'উপরে' : 'move up'}`} className="p-1 disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
+ <button onClick={() => moveSection(i, 1)} disabled={i === (cvData.activeSectionsOrder.length - 1)} aria-label={`${sec} ${lang === 'bn' ? 'নিচে' : 'move down'}`} className="p-1 disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
                   </span>
                 ))}
                   </div>
@@ -616,7 +616,7 @@ export default function App() {
             </div>
 
             {/* Live Preview Column */}
-            <div className={`flex-1 h-full overflow-hidden ${mobileViewMode === 'editor' ? 'hidden lg:block' : 'block'}`}>
+ <div className={`flex-1 h-full overflow-hidden ${mobileViewMode === 'editor' ? 'hidden lg:block' : 'block'}`}>
               <CVPreview
                 data={cvData}
                 onChange={handleCvChange}
@@ -629,9 +629,9 @@ export default function App() {
 
         {/* 2. STUDENT ID CARD GENERATOR TAB */}
         {activeTab === 'id-creator' && (<Suspense fallback={<TabSkeleton />}>
-          <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
+ <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
             {/* Editor Column */}
-            <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
+ <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
               <IDCardEditor
                 data={studentIdData}
                 onChange={(updated) => {
@@ -659,7 +659,7 @@ export default function App() {
             </div>
 
             {/* Preview Column */}
-            <div className={`flex-1 h-full overflow-hidden ${mobileViewMode === 'editor' ? 'hidden lg:block' : 'block'}`}>
+ <div className={`flex-1 h-full overflow-hidden ${mobileViewMode === 'editor' ? 'hidden lg:block' : 'block'}`}>
               <IDCardPreview
                 data={studentIdData}
                 onOpenTemplates={() => setIsIdCardTemplateModalOpen(true)}
@@ -785,7 +785,7 @@ export default function App() {
       </Suspense>
 
       {toast && (
-        <div role="status" aria-live="polite" className="rg-toast no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-full bg-slate-950/90 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-2xl backdrop-blur border border-white/20 max-w-[92vw] text-center">
+ <div role="status" aria-live="polite" className="rg-toast no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-md bg-[#37352f] dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-sm border border-white/20 max-w-[92vw] text-center">
           {toast}
         </div>
       )}

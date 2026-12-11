@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, IdCard, Award, ShieldCheck, Sparkles, X, LayoutTemplate, PenLine, Download, ArrowRight, BadgeCheck, Gauge, Languages } from 'lucide-react';
+import { FileText, IdCard, Award, ShieldCheck, X, LayoutTemplate, PenLine, Download, ArrowRight, Gauge } from 'lucide-react';
 import { AppTab, Language } from '../types';
 import { CV_TEMPLATES } from '../data/templates';
 import { ID_CARD_TEMPLATES } from '../data/idCardTemplates';
@@ -20,76 +20,63 @@ export const HeroWelcome: React.FC<HeroWelcomeProps> = ({ lang, onDismiss, onSta
     { icon: PenLine, en: 'Fill in your info', bn: 'তথ্য লিখুন', enSub: 'Live preview as you type', bnSub: 'লিখলেই লাইভ প্রিভিউ' },
     { icon: Download, en: 'Download PDF', bn: 'PDF ডাউনলোড', enSub: 'Print-ready A4 & CR80', bnSub: 'প্রিন্ট-রেডি A4 ও CR80' },
   ];
-  const bento = [
-    { icon: FileText, tab: 'cv-builder' as AppTab, count: CV_TEMPLATES.length, en: 'CV templates', bn: 'CV টেমপ্লেট', grad: 'from-indigo-500 to-violet-500' },
-    { icon: IdCard, tab: 'id-creator' as AppTab, count: ID_CARD_TEMPLATES.length, en: 'ID card designs', bn: 'ID কার্ড ডিজাইন', grad: 'from-cyan-500 to-sky-500' },
-    { icon: Award, tab: 'certificate-maker' as AppTab, count: CERTIFICATE_TEMPLATES.length, en: 'Certificates', bn: 'সার্টিফিকেট', grad: 'from-fuchsia-500 to-pink-500' },
+  const tools = [
+    { icon: FileText, tab: 'cv-builder' as AppTab, count: CV_TEMPLATES.length, en: 'CV templates', bn: 'CV টেমপ্লেট' },
+    { icon: IdCard, tab: 'id-creator' as AppTab, count: ID_CARD_TEMPLATES.length, en: 'ID card designs', bn: 'ID কার্ড ডিজাইন' },
+    { icon: Award, tab: 'certificate-maker' as AppTab, count: CERTIFICATE_TEMPLATES.length, en: 'Certificates', bn: 'সার্টিফিকেট' },
   ];
   return (
-    <section className="no-print rg-hero relative overflow-hidden border-b border-white/10">
-      <div className="pointer-events-none absolute -top-28 right-[12%] w-80 h-80 rounded-full bg-fuchsia-500/25 blur-3xl rg-float" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-36 left-[6%] w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl" aria-hidden="true" />
-      <button onClick={onDismiss} aria-label={bn ? 'বন্ধ করুন' : 'Dismiss welcome'} className="absolute top-3 right-3 z-10 p-2.5 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-slate-200 hover:text-white hover:bg-white/15 border border-white/15 backdrop-blur transition active:scale-95">
+    <section className="no-print rg-hero relative">
+      <button onClick={onDismiss} aria-label={bn ? 'বন্ধ করুন' : 'Dismiss welcome'} className="absolute top-3 right-3 z-10 p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-black/5 dark:hover:bg-white/10 transition">
         <X className="w-4 h-4" />
       </button>
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 grid lg:grid-cols-[1.25fr_.9fr] gap-8 items-center">
-        <div className="rg-rise min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-            <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-300" />{total} {bn ? 'টেমপ্লেট' : 'templates'} 😎</span>
-            <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-emerald-200"><ShieldCheck className="w-3.5 h-3.5" />{bn ? '১০০% ফ্রি · ডেটা আপনার ব্রাউজারেই থাকে' : '100% free · your data stays in your browser'}</span>
-            <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-cyan-200"><BadgeCheck className="w-3.5 h-3.5" />ATS-ready</span>
-            <span className="rg-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-violet-200"><Languages className="w-3.5 h-3.5" />{bn ? 'বাংলা + English' : 'Bangla + English'}</span>
-          </div>
-          <h1 className="mt-5 text-[2rem] leading-[1.08] sm:text-5xl lg:text-[3.4rem] font-black tracking-tight">
-            {bn ? <>মিনিটেই <span className="rg-gradient-text">প্রফেশনাল CV</span>, ID কার্ড আর সার্টিফিকেট</> : <>A professional <span className="rg-gradient-text">CV, ID card</span> &amp; certificate in minutes</>}
-          </h1>
-          <p className="mt-4 text-sm sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            {bn ? 'কোনো সাইন-আপ নেই, কোনো সার্ভারে ডেটা যায় না। টেমপ্লেট বাছুন, তথ্য লিখুন, PDF ডাউনলোড করুন।' : 'No sign-up, nothing uploaded to a server. Pick a template, fill in your details, download a print-ready PDF.'}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <button onClick={() => onStart('cv-builder')} className="rg-btn-primary inline-flex items-center gap-2 px-5 py-3 min-h-[48px] rounded-full font-bold text-sm">
-              <FileText className="w-4 h-4" />{bn ? 'CV বানানো শুরু করুন' : 'Start building my CV'}<ArrowRight className="w-4 h-4" />
-            </button>
-            <button onClick={onBrowseTemplates} className="rg-chip inline-flex items-center gap-2 px-5 py-3 min-h-[48px] rounded-full font-bold text-sm hover:bg-white/20 active:scale-95 transition">
-              <LayoutTemplate className="w-4 h-4" />{bn ? 'টেমপ্লেট দেখুন' : 'Browse templates'}
-            </button>
-          </div>
-          <ol className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {steps.map((s, i) => (
-              <li key={s.en} className={`rg-bento rg-rise rg-rise-${i + 1} flex items-center gap-3 px-4 py-3.5`}>
-                <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-black text-sm shadow-lg shadow-fuchsia-950/40">{i + 1}</span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 font-bold text-sm"><s.icon className="w-4 h-4 text-cyan-300 shrink-0" />{bn ? s.bn : s.en}</span>
-                  <span className="block text-xs text-slate-300/90 truncate">{bn ? s.bnSub : s.enSub}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {total} {bn ? 'টেমপ্লেট' : 'templates'} · {bn ? '১০০% ফ্রি' : '100% free'} · ATS-ready · {bn ? 'বাংলা + English' : 'Bangla + English'}
+        </p>
+        <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight leading-tight max-w-2xl">
+          {bn ? 'মিনিটেই প্রফেশনাল CV, ID কার্ড আর সার্টিফিকেট' : 'A professional CV, ID card & certificate in minutes'}
+        </h1>
+        <p className="mt-3 text-base text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+          {bn ? 'কোনো সাইন-আপ নেই, কোনো সার্ভারে ডেটা যায় না। টেমপ্লেট বাছুন, তথ্য লিখুন, PDF ডাউনলোড করুন।' : 'No sign-up, nothing uploaded to a server. Pick a template, fill in your details, download a print-ready PDF.'}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button onClick={() => onStart('cv-builder')} className="rg-btn-primary inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] font-medium text-sm">
+            <FileText className="w-4 h-4" />{bn ? 'CV বানানো শুরু করুন' : 'Start building my CV'}<ArrowRight className="w-4 h-4" />
+          </button>
+          <button onClick={onBrowseTemplates} className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md font-medium text-sm border border-[#d9d9d6] dark:border-[#3a3a3a] hover:bg-black/5 dark:hover:bg-white/10 transition">
+            <LayoutTemplate className="w-4 h-4" />{bn ? 'টেমপ্লেট দেখুন' : 'Browse templates'}
+          </button>
         </div>
-        <div className="rg-rise rg-rise-2 grid grid-cols-2 gap-3" aria-label={bn ? 'টুলসমূহ' : 'Tools'}>
-          {bento.map((b, i) => (
-            <button key={b.en} onClick={() => onStart(b.tab)} className={`rg-bento text-left p-5 min-h-[132px] flex flex-col justify-between active:scale-[.98] ${i === 0 ? 'col-span-2 min-h-[148px]' : ''}`}>
-              <span className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${b.grad} flex items-center justify-center shadow-lg`}><b.icon className="w-5 h-5" /></span>
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label={bn ? 'টুলসমূহ' : 'Tools'}>
+          {tools.map((b) => (
+            <button key={b.en} onClick={() => onStart(b.tab)} className="rg-bento text-left p-4 flex items-start gap-3">
+              <b.icon className="w-5 h-5 mt-0.5 shrink-0 text-slate-500 dark:text-slate-400" />
               <span>
-                <span className="block text-3xl font-black tabular-nums leading-none">{b.count}</span>
-                <span className="block mt-1.5 text-sm font-semibold text-slate-200">{bn ? b.bn : b.en}</span>
+                <span className="block text-xl font-semibold tabular-nums leading-none">{b.count}</span>
+                <span className="block mt-1 text-sm text-slate-600 dark:text-slate-400">{bn ? b.bn : b.en}</span>
               </span>
             </button>
           ))}
-          <button onClick={() => onStart('cv-builder')} className="rg-bento text-left p-5 min-h-[132px] flex flex-col justify-between active:scale-[.98]">
-            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-lg"><Gauge className="w-5 h-5" /></span>
-            <span>
-              <span className="block text-xl font-black leading-tight">{bn ? 'ATS চেকার' : 'ATS checker'}</span>
-              <span className="block mt-1 text-xs text-slate-300">{bn ? 'স্কোর + কিওয়ার্ড ম্যাচ, ফ্রি' : 'Score + keyword match, free'}</span>
-            </span>
+        </div>
+        <ol className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {steps.map((s, i) => (
+            <li key={s.en} className="flex items-start gap-3 p-4 rounded-lg border border-[#e9e9e7] dark:border-[#2f2f2f]">
+              <span className="text-sm font-semibold text-slate-400 tabular-nums">{i + 1}.</span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 font-medium text-sm"><s.icon className="w-4 h-4 text-slate-500 shrink-0" />{bn ? s.bn : s.en}</span>
+                <span className="block mt-0.5 text-sm text-slate-500 dark:text-slate-400">{bn ? s.bnSub : s.enSub}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
+          <button onClick={() => onStart('cv-builder')} className="inline-flex items-center gap-1.5 hover:text-[#2383e2] transition">
+            <Gauge className="w-4 h-4" />{bn ? 'ATS চেকার — স্কোর + কিওয়ার্ড ম্যাচ, ফ্রি' : 'ATS checker — score + keyword match, free'}
           </button>
-          <div className="rg-bento p-5 min-h-[132px] flex flex-col justify-between">
-            <ShieldCheck className="w-6 h-6 text-emerald-300" />
-            <span>
-              <span className="block text-xl font-black leading-tight">{bn ? 'প্রাইভেট' : 'Private'}</span>
-              <span className="block mt-1 text-xs text-slate-300">{bn ? 'ডেটা ডিভাইসেই থাকে' : 'Data never leaves your device'}</span>
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4" />{bn ? 'প্রাইভেট — ডেটা আপনার ডিভাইসেই থাকে' : 'Private — data never leaves your device'}
+          </span>
         </div>
       </div>
     </section>
