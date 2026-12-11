@@ -1,5 +1,4 @@
-import { toPng } from 'html-to-image';
-import { jsPDF } from 'jspdf';
+// Heavy export libraries are loaded on demand (dynamic import) to keep the initial bundle small.
 
 /**
  * Scans upward from targetSplitY on a canvas to find a horizontal row band
@@ -136,6 +135,7 @@ async function captureElementDirect(
     const naturalHeight = element.offsetHeight || element.scrollHeight || 1123;
 
     let dataUrl = '';
+    const { toPng } = await import('html-to-image');
     try {
       dataUrl = await toPng(element, {
         quality: 0.98,
@@ -206,6 +206,7 @@ export const downloadElementAsPDF = async (
   } = {}
 ): Promise<boolean> => {
   const { orientation = 'portrait', format = 'a4', pixelRatio = 2 } = options;
+  const { jsPDF } = await import('jspdf');
 
   try {
     const dataUrl = await captureElementDirect(element, { pixelRatio });

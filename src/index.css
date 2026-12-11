@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -201,3 +202,12 @@ html { scroll-behavior: smooth; }
     -webkit-print-color-adjust: exact !important;
   }
 }
+
+/* Professional upgrade: motion safety, skeletons, toast */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@keyframes rg-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.rg-skeleton { background: linear-gradient(90deg, rgba(148,163,184,.18) 25%, rgba(148,163,184,.35) 50%, rgba(148,163,184,.18) 75%); background-size: 800px 100%; animation: rg-shimmer 1.4s infinite linear; border-radius: 12px; }
+@keyframes rg-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.rg-toast { animation: rg-toast-in .25s ease-out; }

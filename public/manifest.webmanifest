@@ -1,0 +1,13 @@
+{
+  "name": "ResumeGenie & ID Creator",
+  "short_name": "ResumeGenie",
+  "description": "Free ATS CV builder, ID card generator and certificate maker. Private and local — your data never leaves your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

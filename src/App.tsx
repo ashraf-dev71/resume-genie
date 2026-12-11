@@ -1,46 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy, useCallback, useRef } from 'react';
 import { 
   Navbar 
 } from './components/Navbar';
-import { 
-  DisclaimerModal 
-} from './components/DisclaimerModal';
-import { 
-  ImageCropperModal 
-} from './components/ImageCropperModal';
-import { 
-  SignatureCanvas 
-} from './components/SignatureCanvas';
-import { 
-  CVTemplateModal 
-} from './components/CVBuilder/CVTemplateModal';
-import { 
-  CVSuggestionsModal 
-} from './components/CVBuilder/CVSuggestionsModal';
 import { 
   CVEditor 
 } from './components/CVBuilder/CVEditor';
 import { 
   CVPreview 
 } from './components/CVBuilder/CVPreview';
-import { 
-  IDCardEditor 
-} from './components/IDCardCreator/IDCardEditor';
-import { 
-  IDCardPreview 
-} from './components/IDCardCreator/IDCardPreview';
-import { 
-  SkillBadgesManager 
-} from './components/SkillBadges/SkillBadgesManager';
-import { 
-  CertificateMaker 
-} from './components/CertificateMaker/CertificateMaker';
-import { 
-  IDCardTemplateModal 
-} from './components/IDCardCreator/IDCardTemplateModal';
-import { 
-  CertificateTemplateModal 
-} from './components/CertificateMaker/CertificateTemplateModal';
 import { 
   AppTab, 
   Language, 
@@ -64,29 +31,66 @@ import {
   saveToLocalStorage, 
   triggerPrint 
 } from './utils/helpers';
-import { downloadElementAsPDF } from './utils/exportUtils';
 import { Edit3, Eye, CircleHelp } from 'lucide-react';
 import { HeroWelcome } from './components/HeroWelcome';
+import { ATSChecker } from './components/CVBuilder/ATSChecker';
+// Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
+const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
+const ImageCropperModal = lazy(() => import('./components/ImageCropperModal').then(m => ({ default: m.ImageCropperModal })));
+const SignatureCanvas = lazy(() => import('./components/SignatureCanvas').then(m => ({ default: m.SignatureCanvas })));
+const CVTemplateModal = lazy(() => import('./components/CVBuilder/CVTemplateModal').then(m => ({ default: m.CVTemplateModal })));
+const CVSuggestionsModal = lazy(() => import('./components/CVBuilder/CVSuggestionsModal').then(m => ({ default: m.CVSuggestionsModal })));
+const IDCardEditor = lazy(() => import('./components/IDCardCreator/IDCardEditor').then(m => ({ default: m.IDCardEditor })));
+const IDCardPreview = lazy(() => import('./components/IDCardCreator/IDCardPreview').then(m => ({ default: m.IDCardPreview })));
+const SkillBadgesManager = lazy(() => import('./components/SkillBadges/SkillBadgesManager').then(m => ({ default: m.SkillBadgesManager })));
+const CertificateMaker = lazy(() => import('./components/CertificateMaker/CertificateMaker').then(m => ({ default: m.CertificateMaker })));
+const IDCardTemplateModal = lazy(() => import('./components/IDCardCreator/IDCardTemplateModal').then(m => ({ default: m.IDCardTemplateModal })));
+const CertificateTemplateModal = lazy(() => import('./components/CertificateMaker/CertificateTemplateModal').then(m => ({ default: m.CertificateTemplateModal })));
+
+const TabSkeleton = () => (
+  <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
+    <div className="rg-skeleton h-10 w-64" /><div className="rg-skeleton h-64 w-full" /><div className="rg-skeleton h-40 w-full" />
+  </div>
+);
+
 
 const CV_STORAGE_KEY = 'resumegenie_cv_data_v1';
 const ID_STORAGE_KEY = 'resumegenie_id_data_v1';
 const BADGES_STORAGE_KEY = 'resumegenie_badges_data_v1';
 const CERT_STORAGE_KEY = 'resumegenie_cert_data_v1';
-const LANG_STORAGE_KEY = 'resumegenie_lang_v1';
-const THEME_STORAGE_KEY = 'resumegenie_dark_theme_v1';
+const LANG_STORAGE_KEY = 'resumegenie_lang_v2';
+const THEME_STORAGE_KEY = 'resumegenie_theme_v2';
 const HERO_STORAGE_KEY = 'resumegenie_hero_dismissed_v1';
 
 export default function App() {
   // App state
   const [activeTab, setActiveTab] = useState<AppTab>('cv-builder');
   const [lang, setLang] = useState<Language>(() => {
-    return (localStorage.getItem(LANG_STORAGE_KEY) as Language) || 'en';
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'bn' || saved === 'en') return saved;
+    return navigator.language?.toLowerCase().startsWith('bn') ? 'bn' : 'en';
   });
-  // Force Night (Dark) mode permanently
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-    localStorage.setItem(THEME_STORAGE_KEY, 'true');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  }, [lang]);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(true);
   const [mobileViewMode, setMobileViewMode] = useState<'editor' | 'preview'>('editor');
   const [showHero, setShowHero] = useState<boolean>(() => localStorage.getItem(HERO_STORAGE_KEY) !== '1');
@@ -124,15 +128,12 @@ export default function App() {
     onSave: (sig: string) => void;
   } | null>(null);
 
-  // Language effect - permanently English
-  useEffect(() => {
-    localStorage.setItem(LANG_STORAGE_KEY, 'en');
-  }, []);
 
   // Auto-save effect for CV
   useEffect(() => {
     saveToLocalStorage(CV_STORAGE_KEY, cvData);
     setIsSaved(true);
+    setLastSavedAt(new Date());
   }, [cvData]);
 
   // Auto-save effect for ID Card
@@ -153,7 +154,22 @@ export default function App() {
     setIsSaved(true);
   }, [certificateData]);
 
-  const handleToggleLanguage = () => {};
+  const handleToggleLanguage = () => setLang((l) => (l === 'en' ? 'bn' : 'en'));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (imageCropData) setImageCropData(null);
+      else if (signatureModal) setSignatureModal(null);
+      else if (isSuggestionsModalOpen) setIsSuggestionsModalOpen(false);
+      else if (isTemplateModalOpen) setIsTemplateModalOpen(false);
+      else if (isIdCardTemplateModalOpen) setIsIdCardTemplateModalOpen(false);
+      else if (isCertificateTemplateModalOpen) setIsCertificateTemplateModalOpen(false);
+      else if (isDisclaimerOpen) setIsDisclaimerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [imageCropData, signatureModal, isSuggestionsModalOpen, isTemplateModalOpen, isIdCardTemplateModalOpen, isCertificateTemplateModalOpen, isDisclaimerOpen]);
 
   // CV Handlers
   const handleCvChange = (updated: CVData) => {
@@ -290,6 +306,7 @@ export default function App() {
   };
 
   const handleDownloadCurrentPDF = async () => {
+    const { downloadElementAsPDF } = await import('./utils/exportUtils');
     if (activeTab === 'certificate-maker') {
       const el = document.getElementById('certificate-print-node');
       if (el) {
@@ -298,6 +315,7 @@ export default function App() {
           format: 'a4',
           pixelRatio: 2.5,
         });
+        showToast(lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓');
         return;
       }
     } else if (activeTab === 'id-creator') {
@@ -308,6 +326,7 @@ export default function App() {
           format: 'cr80',
           pixelRatio: 3,
         });
+        showToast(lang === 'bn' ? 'PDF ডাউনলোড হয়েছে ✓' : 'PDF downloaded ✓');
         return;
       }
     } else if (activeTab === 'cv-builder') {
@@ -328,6 +347,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
+      <a href="#workspace" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white text-sm font-semibold">
+        {lang === 'bn' ? 'মূল অংশে যান' : 'Skip to workspace'}
+      </a>
       
       {/* Top Main Navigation Bar */}
       <Navbar
@@ -347,6 +369,9 @@ export default function App() {
         onDownloadPDF={handleDownloadCurrentPDF}
         onPrint={handlePrintCurrent}
         isSaved={isSaved}
+        lastSavedAt={lastSavedAt}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
       {showHero ? (
@@ -367,7 +392,7 @@ export default function App() {
           <div className="lg:hidden no-print flex items-center justify-center p-2 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
             <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
               <button
-                onClick={() => setMobileViewMode('editor')}
+                onClick={() => setMobileViewMode('editor')} aria-pressed={mobileViewMode === 'editor'}
                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-md transition ${
                   mobileViewMode === 'editor'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
@@ -375,10 +400,10 @@ export default function App() {
                 }`}
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span>Form Editor</span>
+                <span>{lang === 'bn' ? 'ফর্ম এডিটর' : 'Form Editor'}</span>
               </button>
               <button
-                onClick={() => setMobileViewMode('preview')}
+                onClick={() => setMobileViewMode('preview')} aria-pressed={mobileViewMode === 'preview'}
                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-md transition ${
                   mobileViewMode === 'preview'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
@@ -386,7 +411,7 @@ export default function App() {
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Live Preview</span>
+                <span>{lang === 'bn' ? 'লাইভ প্রিভিউ' : 'Live Preview'}</span>
               </button>
             </div>
           </div>
@@ -397,6 +422,7 @@ export default function App() {
           <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
             {/* Editor Column */}
             <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
+              <ATSChecker data={cvData} lang={lang} />
               <CVEditor
                 data={cvData}
                 onChange={handleCvChange}
@@ -430,7 +456,7 @@ export default function App() {
         )}
 
         {/* 2. STUDENT ID CARD GENERATOR TAB */}
-        {activeTab === 'id-creator' && (
+        {activeTab === 'id-creator' && (<Suspense fallback={<TabSkeleton />}>
           <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
             {/* Editor Column */}
             <div className={`flex-1 overflow-y-auto ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
@@ -469,10 +495,10 @@ export default function App() {
               />
             </div>
           </div>
-        )}
+        </Suspense>)}
 
         {/* 3. SKILL BADGES MANAGER TAB */}
-        {activeTab === 'skill-badges' && (
+        {activeTab === 'skill-badges' && (<Suspense fallback={<TabSkeleton />}>
           <SkillBadgesManager
             badges={skillBadges}
             onChange={(updated) => {
@@ -482,10 +508,10 @@ export default function App() {
             onSyncWithCV={handleSyncBadgesToCV}
             lang={lang}
           />
-        )}
+        </Suspense>)}
 
         {/* 4. CERTIFICATE MAKER TAB */}
-        {activeTab === 'certificate-maker' && (
+        {activeTab === 'certificate-maker' && (<Suspense fallback={<TabSkeleton />}>
           <CertificateMaker
             data={certificateData}
             onChange={(updated) => {
@@ -505,11 +531,11 @@ export default function App() {
             onOpenTemplates={() => setIsCertificateTemplateModalOpen(true)}
             lang={lang}
           />
-        )}
-
+        </Suspense>)}
       </main>
 
       {/* Global Modals */}
+      <Suspense fallback={null}>
 
       {/* 1. Legal Disclaimer & Privacy Modal */}
       <DisclaimerModal
@@ -583,6 +609,13 @@ export default function App() {
           }}
           lang={lang}
         />
+      )}
+      </Suspense>
+
+      {toast && (
+        <div role="status" aria-live="polite" className="rg-toast no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-2xl">
+          {toast}
+        </div>
       )}
 
     </div>

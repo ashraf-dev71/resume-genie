@@ -491,43 +491,49 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {/* Inputs Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.fullName}</label>
+                <label htmlFor="cv-fullName" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.fullName}</label>
                 <input
                   type="text"
-                  value={data.profile.fullName}
+                  id="cv-fullName" autoComplete="name" value={data.profile.fullName}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, fullName: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.jobTitle}</label>
+                <label htmlFor="cv-jobTitle" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.jobTitle}</label>
                 <input
                   type="text"
-                  value={data.profile.jobTitle}
+                  id="cv-jobTitle" autoComplete="organization-title" value={data.profile.jobTitle}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, jobTitle: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.email}</label>
+                <label htmlFor="cv-email" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.email}</label>
                 <input
                   type="email"
-                  value={data.profile.email}
+                  id="cv-email" autoComplete="email" value={data.profile.email}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, email: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
-                />
+                 />
+                {data.profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.profile.email) && (
+                  <p role="alert" className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{lang === 'bn' ? 'ইমেইল ঠিকানা ঠিক আছে কিনা দেখুন (name@example.com)' : 'Check this email looks right (name@example.com)'}</p>
+                )}
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.phone}</label>
+                <label htmlFor="cv-phone" className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.cvEditor.phone}</label>
                 <input
-                  type="text"
-                  value={data.profile.phone}
+                  type="tel"
+                  id="cv-phone" autoComplete="tel" value={data.profile.phone}
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, phone: e.target.value } })}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
-                />
+                 />
+                {data.profile.phone && data.profile.phone.replace(/[^0-9]/g, '').length < 7 && (
+                  <p role="alert" className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{lang === 'bn' ? 'ফোন নম্বর খুব ছোট মনে হচ্ছে — দেশের কোডসহ দিন' : 'Phone number looks short — include country code'}</p>
+                )}
               </div>
 
               <div>

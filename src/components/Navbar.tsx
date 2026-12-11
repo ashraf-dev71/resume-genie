@@ -8,7 +8,10 @@ import {
   ShieldCheck, 
   Printer, 
   Download,
-  CheckCircle2
+  CheckCircle2,
+  Sun,
+  Moon,
+  Loader2
 } from 'lucide-react';
 import { AppTab, Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
@@ -25,6 +28,9 @@ interface NavbarProps {
   onDownloadPDF?: () => void;
   onPrint?: () => void;
   isSaved: boolean;
+  lastSavedAt?: Date | null;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -39,6 +45,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onDownloadPDF,
   onPrint,
   isSaved,
+  lastSavedAt,
+  theme = 'dark',
+  onToggleTheme,
 }) => {
   const t = TRANSLATIONS[lang];
 
@@ -81,24 +90,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ResumeGenie
                 </span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                  v1.0
+                  v2.0
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-                ATS CV & Student ID Creator
+                {lang === 'bn' ? 'ATS CV ও স্টুডেন্ট ID ক্রিয়েটর' : 'ATS CV & Student ID Creator'}
               </p>
             </div>
           </div>
 
           {/* Module Navigation Pills */}
-          <nav className="hidden md:flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+          <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="hidden md:flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   id={`nav-tab-${tab.id}`}
-                  onClick={() => handleTabClick(tab.id)}
+                  onClick={() => handleTabClick(tab.id)} aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                     isActive
                       ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/80 dark:border-slate-700 font-semibold'
@@ -116,16 +125,33 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Auto-save status */}
             <div className="hidden lg:flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>{isSaved ? t.actions.autoSaved : 'Saving...'}</span>
+              {isSaved ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+              <span aria-live="polite">{isSaved
+                ? `${t.actions.autoSaved}${lastSavedAt ? ` · ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
+                : (lang === 'bn' ? 'সেভ হচ্ছে…' : 'Saving…')}</span>
             </div>
+
+            {/* Language toggle */}
+            <button type="button" onClick={handleLanguageToggle}
+              aria-label={lang === 'en' ? 'Switch language to Bengali' : 'ভাষা English করুন'}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition min-h-[38px]">
+              <Globe className="w-4 h-4 text-indigo-500" aria-hidden="true" />
+              <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
+            </button>
+            {/* Theme toggle */}
+            <button type="button" onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? (lang === 'bn' ? 'লাইট মোড চালু করুন' : 'Switch to light mode') : (lang === 'bn' ? 'ডার্ক মোড চালু করুন' : 'Switch to dark mode')}
+              aria-pressed={theme === 'dark'}
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition min-h-[38px] min-w-[38px] flex items-center justify-center">
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" /> : <Moon className="w-4 h-4 text-indigo-600" aria-hidden="true" />}
+            </button>
 
             {/* Legal / Disclaimer Notice */}
             <button
               id="btn-disclaimer-modal"
               onClick={onOpenDisclaimer}
               className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition"
-              title={t.actions.disclaimer}
+              title={t.actions.disclaimer} aria-label={t.actions.disclaimer}
             >
               <ShieldCheck className="w-4 h-4 text-amber-500" />
             </button>
@@ -147,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="btn-navbar-print"
               onClick={onPrint || onExport}
               className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
-              title={t.actions.print}
+              title={t.actions.print} aria-label={t.actions.print}
             >
               <Printer className="w-4 h-4" />
             </button>

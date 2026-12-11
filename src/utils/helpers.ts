@@ -1,4 +1,3 @@
-import QRCode from 'qrcode';
 
 export const saveToLocalStorage = <T>(key: string, data: T): void => {
   try {
@@ -77,6 +76,7 @@ export const generateQRCodeDataUrl = async (text: string): Promise<string> => {
     if (!text || text.trim() === '') {
       text = 'https://resumegenie.example.com';
     }
+    const QRCode = (await import('qrcode')).default;
     const dataUrl = await QRCode.toDataURL(text, {
       width: 256,
       margin: 1,

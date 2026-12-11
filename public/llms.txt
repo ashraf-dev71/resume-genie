@@ -1,0 +1,6 @@
+# ResumeGenie & ID Creator
+
+> Free, private, browser-based ATS CV builder, student/employee ID card generator, and certificate maker with 271 templates (124 CV, 72 ID card, 75 certificate). English and Bengali UI. No account, no watermark, no server — all data stays in the user's browser (localStorage).
+
+- Website: https://resume-genie.bdhyperashraf71.me/
+- Source: https://github.com/ashraf-dev71/resume-genie
