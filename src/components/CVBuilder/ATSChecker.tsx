@@ -89,9 +89,9 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
   const bar = score >= 80 ? 'bg-emerald-500' : score >= 55 ? 'bg-amber-500' : 'bg-rose-500';
 
   return (
-    <section aria-label={t.title} className="no-print mx-3 mt-3 sm:mx-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+    <section aria-label={t.title} className="no-print rg-card mx-3 mt-3 sm:mx-4 rounded-[1.4rem] overflow-hidden">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+        className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[52px] text-left hover:bg-indigo-50/70 dark:hover:bg-indigo-400/10 transition">
         <Gauge className={`w-5 h-5 ${color}`} aria-hidden="true" />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-bold text-slate-900 dark:text-white">{t.title}</span>
@@ -100,7 +100,7 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
         <span className={`text-lg font-extrabold tabular-nums ${color}`}>{score}/100</span>
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      <div className="h-1.5 bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
+      <div className="h-2 bg-slate-200/70 dark:bg-slate-800" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
         <div className={`h-full ${bar} transition-all duration-500`} style={{ width: `${score}%` }} />
       </div>
       {open && (

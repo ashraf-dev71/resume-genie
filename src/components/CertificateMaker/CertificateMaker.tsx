@@ -766,7 +766,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
     <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
 
       {/* Left Controls Sidebar (Hidden during print) */}
-      <div className="no-print w-full lg:w-[420px] overflow-y-auto p-4 sm:p-6 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+      <div className="no-print w-full lg:w-[420px] overflow-y-auto p-4 sm:p-6 space-y-4 text-xs">
 
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -782,7 +782,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               <button
                 type="button"
                 onClick={onOpenTemplates}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white rg-btn-primary shadow-xs transition"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 <span>{CERTIFICATE_TEMPLATES.length} Templates</span>
@@ -1026,7 +1026,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
       </div>
 
       {/* Right Canvas / Preview Area */}
-      <div className="flex-1 flex flex-col h-full bg-slate-200 dark:bg-slate-950 overflow-hidden">
+      <div className="rg-preview-stage flex-1 flex flex-col h-full overflow-hidden">
 
         {/* Top Floating Viewport Toolbar (Hidden during print) */}
         <div className="no-print p-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 z-10 text-xs">

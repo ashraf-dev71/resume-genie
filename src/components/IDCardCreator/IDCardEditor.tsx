@@ -94,7 +94,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 max-w-3xl mx-auto w-full">
       
       {/* Top Header Card */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rg-card rounded-[1.4rem]">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <CreditCard className="w-4 h-4 text-indigo-600" />
@@ -108,7 +108,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             <button
               type="button"
               onClick={onOpenTemplates}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold text-white rg-btn-primary shadow-xs transition"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>{ID_CARD_TEMPLATES.length} Card Templates</span>
@@ -127,7 +127,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       </div>
 
       {/* 1. Orientation & Layout Format */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Layout className="w-3.5 h-3.5 text-indigo-500" />
@@ -288,7 +288,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       </div>
 
       {/* 2. Academic Institution Details & Logo */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-xs">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-4 text-xs">
         <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
           <Building className="w-3.5 h-3.5 text-indigo-500" />
           Institution & Campus Information
@@ -403,7 +403,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       </div>
 
       {/* 3. Student Personal Details & Portrait */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-xs">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-4 text-xs">
         <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
           <User className="w-3.5 h-3.5 text-indigo-500" />
           Student Identification & Credentials
@@ -433,7 +433,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             <button
               type="button"
               onClick={() => photoInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg rg-btn-primary text-white font-semibold text-xs shadow-xs transition"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{t.idCard.uploadPhoto}</span>
@@ -603,7 +603,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       </div>
 
       {/* 4. Digital Verification: QR Code & Barcode */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-xs">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-4 text-xs">
         <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
           <QrCode className="w-3.5 h-3.5 text-indigo-500" />
           Digital Verification: QR Code & Scannable Barcode
@@ -654,7 +654,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       </div>
 
       {/* 5. Registrar / Principal Signature */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 text-xs">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-3 text-xs">
         <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
           <PenTool className="w-3.5 h-3.5 text-indigo-500" />
           Authority Signature
@@ -676,7 +676,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             <button
               type="button"
               onClick={onOpenSignature}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg rg-btn-primary text-white font-semibold text-xs shadow-xs transition"
             >
               <PenTool className="w-3.5 h-3.5" />
               <span>{data.signatureUrl ? 'Edit Signature' : t.idCard.authorizedSign}</span>

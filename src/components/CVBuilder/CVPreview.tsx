@@ -153,16 +153,16 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-100/90 dark:bg-slate-950/80 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800">
+    <div className="flex flex-col h-full border-t lg:border-t-0 lg:border-l border-indigo-200/40 dark:border-indigo-400/10">
 
       {/* Preview Action Toolbar (Pinned to top of preview, zero offset) */}
-      <div className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 text-xs">
+      <div className="no-print rg-glass sticky top-2 z-20 mx-2 sm:mx-3 mt-2 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 rounded-[1.4rem] text-xs">
 
         {/* Template & Color Selector button */}
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenTemplates}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] rounded-lg font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 transition"
+            className="rg-icon-btn flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[40px] font-bold text-indigo-700 dark:text-indigo-200"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
             <span className="truncate max-w-[110px] sm:max-w-[180px]">{currentTemplate.name}</span>
@@ -175,7 +175,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             aria-expanded={showDesign}
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] rounded-lg font-semibold border transition ${
               showDesign
-                ? 'bg-indigo-600 text-white border-indigo-600'
+                ? 'rg-btn-primary border-transparent'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
@@ -188,7 +188,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
 
         {/* Zoom & Fit Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="rg-segmented flex items-center gap-0.5">
             <button
               onClick={() => handleZoom(-0.08)}
               className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition"
@@ -254,7 +254,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               id="btn-cv-download-pdf"
               onClick={handleDownloadPDF}
               disabled={isExporting !== null}
-              className="flex items-center gap-1 sm:gap-1.5 px-3 py-2 min-h-[38px] rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-xs transition active:scale-95 cursor-pointer"
+              className="flex items-center gap-1 sm:gap-1.5 px-3 py-2 min-h-[38px] rounded-lg font-semibold rg-btn-primary disabled:opacity-60 text-white shadow-xs transition active:scale-95 cursor-pointer"
               title="Download CV as PDF"
             >
               {isExporting === 'pdf' ? (
@@ -297,7 +297,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
 
       {/* Design customizer panel: colors, font, size */}
       {showDesign && (
-        <div className="no-print border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-4 py-3 text-xs">
+        <div className="no-print rg-card rg-rise mx-2 sm:mx-3 mt-2 rounded-[1.4rem] px-4 py-4 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <div>
               <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
@@ -334,7 +334,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               <div className="flex flex-wrap gap-1.5">
                 {FONT_OPTIONS.map((f) => (
                   <button key={f.id} onClick={() => onChange({ ...data, fontFamily: f.id })}
-                    className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${data.fontFamily === f.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+                    className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${data.fontFamily === f.id ? 'rg-btn-primary border-transparent' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
                     {lang === 'bn' ? f.bn : f.en}
                   </button>
                 ))}
@@ -345,7 +345,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 {(['compact', 'normal', 'spacious'] as const).map((size) => (
                   <button key={size} onClick={() => onChange({ ...data, fontSize: size })}
-                    className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+                    className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'rg-btn-primary border-transparent' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
                     {lang === 'bn' ? (size === 'compact' ? 'কমপ্যাক্ট' : size === 'normal' ? 'নরমাল' : 'স্পেসিয়াস') : size}
                   </button>
                 ))}
@@ -366,10 +366,10 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
       {/* Preview Scrollable Canvas Area */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start bg-slate-200/60 dark:bg-slate-950/90"
+        className="rg-preview-stage flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start"
       >
         <div
-          className="transition-all duration-150 shadow-2xl rounded-sm border border-slate-300/80 dark:border-slate-800 bg-white relative shrink-0 my-2 sm:my-4"
+          className="rg-doc-shadow transition-all duration-150 rounded-md bg-white relative shrink-0 my-2 sm:my-4 overflow-hidden"
           style={{
             width: `${Math.round(794 * zoom)}px`,
             height: `${Math.round(docHeight * zoom)}px`,

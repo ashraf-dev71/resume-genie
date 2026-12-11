@@ -18,9 +18,9 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
   const t = TRANSLATIONS[lang];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+        className="relative w-full max-w-2xl rg-modal-panel rounded-[1.6rem] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -94,7 +94,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
         <div className="flex items-center justify-end px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold rg-btn-primary text-white shadow-sm transition"
           >
             <Check className="w-4 h-4" />
             <span>{t.legal.closeBtn}</span>

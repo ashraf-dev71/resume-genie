@@ -165,7 +165,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
     <div className="flex-1 overflow-y-auto p-4 sm:p-8 max-w-5xl mx-auto w-full space-y-6">
       
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rg-card rounded-[1.4rem]">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
@@ -183,7 +183,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl rg-btn-primary text-white text-xs font-semibold shadow-xs transition"
           >
             <Plus className="w-4 h-4" />
             <span>{t.skillBadges.addBadge}</span>
@@ -192,7 +192,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
       </div>
 
       {/* Quick Add Popular Badges Carousel / Grid */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+      <div className="rg-card rounded-[1.4rem] p-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-500" />
@@ -225,7 +225,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
 
       {/* Add Custom Badge Modal / Form Drawer */}
       {isAdding && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border-2 border-indigo-500 shadow-lg space-y-4 animate-in fade-in">
+        <div className="rg-card rounded-[1.4rem] p-5 !border-indigo-500/60 space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Add Verified Credential / Badge
@@ -308,7 +308,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
             </button>
             <button
               onClick={handleCreateBadge}
-              className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs"
+              className="px-4 py-1.5 rg-btn-primary text-white rounded-lg text-xs font-semibold shadow-xs"
             >
               Add Credential
             </button>
@@ -326,7 +326,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
           {badges.map((badge) => (
             <div
               key={badge.id}
-              className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-3 hover:shadow-md transition"
+              className="p-4 rg-card rounded-[1.4rem] flex flex-col justify-between space-y-3 hover:shadow-md transition"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">

@@ -105,9 +105,9 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+        className="w-full max-w-md rg-modal-panel rounded-[1.6rem] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
@@ -208,7 +208,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           </button>
           <button
             onClick={handleApply}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold rg-btn-primary text-white shadow-xs"
           >
             <Check className="w-4 h-4" />
             <span>{t.actions.apply}</span>

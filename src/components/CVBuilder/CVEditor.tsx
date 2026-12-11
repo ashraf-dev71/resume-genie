@@ -381,11 +381,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-3xl mx-auto w-full">
       
       {/* Top Quick Actions Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rg-card rounded-[1.4rem]">
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenTemplates}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold rg-btn-primary text-white shadow-xs transition cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t.actions.selectTemplate}</span>
@@ -426,7 +426,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 1: Personal Details */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('profile')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -581,7 +581,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 2: Professional Summary */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('summary')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -617,7 +617,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 3: Work Experience */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('experience')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -833,7 +833,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 4: Education */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('education')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -1050,7 +1050,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 5: Skills Categories */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('skills')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -1100,7 +1100,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 6: Key Projects */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('projects')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -1173,7 +1173,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 7: Certifications & Licenses */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('certifications')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
@@ -1232,7 +1232,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       </div>
 
       {/* Accordion 8: Languages & Awards */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('languages')}
           className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"

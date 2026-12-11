@@ -75,22 +75,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md transition-colors">
+    <header className="no-print rg-nav sticky top-0 z-40 w-full transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-sm shadow-indigo-500/20">
+            <div className="rg-logo w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">
-                  ResumeGenie
-                </span>
+                <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="rg-gradient-text">Genie</span></span>
                 <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                  v2.0
+                  v3.0 😎
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
@@ -100,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Module Navigation Pills */}
-          <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="hidden md:flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+          <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="rg-segmented hidden md:flex items-center gap-1">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -108,10 +106,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={tab.id}
                   id={`nav-tab-${tab.id}`}
                   onClick={() => handleTabClick(tab.id)} aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    isActive
-                      ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/80 dark:border-slate-700 font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/40'
+                  className={`rg-tab flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-semibold ${
+                    isActive ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
                   }`}
                 >
                   {tab.icon}
@@ -124,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Action Tools & Controls */}
           <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Auto-save status */}
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50">
+            <div className="hidden lg:flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/25 backdrop-blur">
               {isSaved ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
               <span aria-live="polite">{isSaved
                 ? `${t.actions.autoSaved}${lastSavedAt ? ` · ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
@@ -134,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Language toggle */}
             <button type="button" onClick={handleLanguageToggle}
               aria-label={lang === 'en' ? 'Switch language to Bengali' : 'ভাষা English করুন'}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition min-h-[38px]">
+              className="rg-icon-btn flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[40px]">
               <Globe className="w-4 h-4 text-indigo-500" aria-hidden="true" />
               <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
             </button>
@@ -142,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button type="button" onClick={onToggleTheme}
               aria-label={theme === 'dark' ? (lang === 'bn' ? 'লাইট মোড চালু করুন' : 'Switch to light mode') : (lang === 'bn' ? 'ডার্ক মোড চালু করুন' : 'Switch to dark mode')}
               aria-pressed={theme === 'dark'}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition min-h-[38px] min-w-[38px] flex items-center justify-center">
+              className="rg-icon-btn p-2 text-slate-600 dark:text-slate-300 min-h-[40px] min-w-[40px] flex items-center justify-center">
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" /> : <Moon className="w-4 h-4 text-indigo-600" aria-hidden="true" />}
             </button>
 
@@ -150,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-disclaimer-modal"
               onClick={onOpenDisclaimer}
-              className="hidden sm:flex p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition"
+              className="rg-icon-btn hidden sm:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center text-slate-600 dark:text-slate-300"
               title={t.actions.disclaimer} aria-label={t.actions.disclaimer}
             >
               <ShieldCheck className="w-4 h-4 text-amber-500" />
@@ -160,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-navbar-download-pdf"
               onClick={onDownloadPDF || onExport}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition active:scale-95 cursor-pointer"
+              className="rg-btn-primary flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full text-xs font-bold cursor-pointer"
               title="Download Document as PDF"
             >
               <Download className="w-4 h-4" />
@@ -172,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-navbar-print"
               onClick={onPrint || onExport}
-              className="hidden sm:flex p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+              className="rg-icon-btn hidden sm:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
               title={t.actions.print} aria-label={t.actions.print}
             >
               <Printer className="w-4 h-4" />
@@ -182,17 +178,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Navigation Row */}
-        <div className="md:hidden flex items-center justify-between overflow-x-auto py-2 gap-1 border-t border-slate-100 dark:border-slate-800">
+        <div className="md:hidden rg-segmented flex items-center overflow-x-auto my-2 gap-1 no-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => handleTabClick(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs whitespace-nowrap ${
-                  isActive
-                    ? 'bg-indigo-600 text-white font-medium shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                className={`rg-tab flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold whitespace-nowrap ${
+                  isActive ? 'rg-tab-active' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {tab.icon}

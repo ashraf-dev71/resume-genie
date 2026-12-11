@@ -20,7 +20,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <span className="block mt-1">আপনার সেভ করা তথ্য এই ব্রাউজারেই নিরাপদ আছে। পেজটি রিলোড করুন।</span>
           </p>
           <button type="button" onClick={() => window.location.reload()}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            className="px-5 py-2.5 rounded-xl rg-btn-primary text-white text-sm font-semibold transition">
             Reload / রিলোড করুন
           </button>
         </div>

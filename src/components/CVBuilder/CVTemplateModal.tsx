@@ -311,7 +311,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     };
 
     return (
-      <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
         <div 
           className="w-full max-w-5xl h-[94vh] bg-slate-100 dark:bg-slate-950 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700"
           onClick={(e) => e.stopPropagation()}
@@ -355,7 +355,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                   setPreviewTemplate(null);
                   onClose();
                 }}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-md transition active:scale-95"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg rg-btn-primary text-white font-semibold text-xs shadow-md transition active:scale-95"
               >
                 <Check className="w-4 h-4" />
                 <span>Apply This Template</span>
@@ -388,9 +388,9 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="w-full max-w-6xl max-h-[92vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
+        className="w-full max-w-6xl max-h-[92vh] rg-modal-panel rounded-[1.6rem] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

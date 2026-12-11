@@ -36,9 +36,9 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
       <div 
-        className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] rg-modal-panel rounded-[1.6rem] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -161,7 +161,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                           onApplySummary(text);
                           onClose();
                         }}
-                        className="flex items-center gap-1 px-3 py-1 rounded text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs"
+                        className="flex items-center gap-1 px-3 py-1 rounded text-[11px] font-semibold rg-btn-primary text-white shadow-xs"
                       >
                         <Check className="w-3 h-3" />
                         <span>Insert into CV Summary</span>
