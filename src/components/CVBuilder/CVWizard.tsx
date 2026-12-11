@@ -10,7 +10,7 @@ import { CV_TEMPLATES, applyTemplate } from '../../data/templates';
 import {
   WIZARD_STEPS, STEP_SECTIONS, OPTIONAL_STEPS, PROFESSION_SAMPLES, SKILL_SUGGESTIONS,
   WizardStepId, stepComplete, wizardProgress, clampStep, isMostlyEmptyCV,
-  applySummarySample, applyProfessionSample, addSkillChip, addBulletSuggestion, translateSampleContent,
+  applySummarySample, applyProfessionSample, addSkillChip, addBulletSuggestion, changeCvLanguage,
 } from '../../lib/wizard';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
 import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
@@ -51,6 +51,7 @@ const L = {
     sampleApplied: 'Sample added ✓ Now edit it with your own information',
     tapSummary: 'Ready summaries — tap one, then edit:', tapBullets: 'Example bullet lines — tap to add:',
     fresher: "I'm a fresher — no job experience yet", fresherDone: 'No problem — education and skills will carry your CV. Tap Next.',
+    fresherConfirmClear: 'You have experience entries. Remove them all and continue as a fresher?', fresherCleared: 'Experience removed — education and skills will carry your CV. Tap Next.',
     tapSkills: 'Tap to add skills:', recommended: 'Recommended for you (clean & ATS-safe)',
     seeAll: 'See all templates', colour: 'Main colour', font: 'Font', fontSize: 'Text size',
     compact: 'Compact', normal: 'Normal', spacious: 'Spacious',
@@ -69,6 +70,7 @@ const L = {
     sampleApplied: 'নমুনা যোগ হয়েছে ✓ এখন নিজের তথ্য দিয়ে বদলে নিন',
     tapSummary: 'তৈরি সারসংক্ষেপ — একটায় ট্যাপ করে বদলে নিন:', tapBullets: 'নমুনা বুলেট লাইন — ট্যাপ করে যোগ করুন:',
     fresher: 'আমি ফ্রেশার — এখনো চাকরির অভিজ্ঞতা নেই', fresherDone: 'সমস্যা নেই — শিক্ষা ও দক্ষতাই আপনার CV বহন করবে। পরের ধাপে যান।',
+    fresherConfirmClear: 'আপনার অভিজ্ঞতার এন্ট্রি আছে। সব মুছে ফ্রেশার হিসেবে চালিয়ে যাবেন?', fresherCleared: 'অভিজ্ঞতা মুছে গেছে — শিক্ষা ও দক্ষতাই আপনার CV বহন করবে। পরের ধাপে যান।',
     tapSkills: 'ট্যাপ করে দক্ষতা যোগ করুন:', recommended: 'আপনার জন্য প্রস্তাবিত (পরিষ্কার ও ATS-নিরাপদ)',
     seeAll: 'সব টেমপ্লেট দেখুন', colour: 'প্রধান রঙ', font: 'ফন্ট', fontSize: 'লেখার আকার',
     compact: 'ঘন', normal: 'স্বাভাবিক', spacious: 'ফাঁকা',
@@ -97,17 +99,7 @@ export const CVWizard: React.FC<Props> = ({
   // CV output language is separate from website UI language: samples,
   // bullets and skill categories inserted into the CV follow THIS.
   const cvLang: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
-  const changeCvLanguage = (next: Language) => {
-    if (next === cvLang) return;
-    const translated = translateSampleContent(data, next);
-    if (translated && window.confirm(lang === 'bn'
-      ? 'নমুনা লেখাটা নতুন ভাষায় বদলে দেব? আপনার নিজের লেখা বদলাবে না।'
-      : 'Also switch the untouched sample text to the new language? Your own writing will not change.')) {
-      onChange({ ...translated, outputLanguage: next });
-    } else {
-      onChange({ ...data, outputLanguage: next });
-    }
-  };
+  const handleCvLanguage = (next: Language) => onChange(changeCvLanguage(data, next, lang));
   const [mode, setMode] = useState<'guided' | 'advanced'>(() => {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}').mode === 'advanced' ? 'advanced' : 'guided'; }
     catch { return 'guided'; }
@@ -117,6 +109,8 @@ export const CVWizard: React.FC<Props> = ({
     catch { return 0; }
   });
   const [fresher, setFresher] = useState(false);
+  const [fresherMsg, setFresherMsg] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -160,14 +154,41 @@ export const CVWizard: React.FC<Props> = ({
   };
 
   const download = async (kind: 'pdf' | 'png') => {
-    if (window.innerWidth < 1024) { onShowPreview(); return; }
-    const node = document.getElementById('cv-document-node');
-    if (!node) { onShowPreview(); return; }
-    const name = `${data.profile.fullName || 'Resume'}_CV`;
-    const ok = kind === 'pdf'
-      ? await downloadElementAsPDF(node, name, { orientation: 'portrait', format: 'a4', pixelRatio: 2.5 })
-      : await downloadElementAsPNG(node, name, 2.5);
-    showToast(ok ? (kind === 'pdf' ? t.pdfOk : t.pngOk) : (kind === 'pdf' ? t.pdfFail : t.pngFail));
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      // On mobile the preview column is hidden until shown — show it
+      // first, wait for it to render, THEN export (never just open it).
+      if (window.innerWidth < 1024) {
+        onShowPreview();
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      const node = document.getElementById('cv-document-node');
+      if (!node) { onShowPreview(); return; }
+      const name = `${data.profile.fullName?.trim() || 'Resume'}_CV`;
+      const ok = kind === 'pdf'
+        ? await downloadElementAsPDF(node, name, { orientation: 'portrait', format: 'a4', pixelRatio: 2.5 })
+        : await downloadElementAsPNG(node, name, 2.5);
+      showToast(ok ? (kind === 'pdf' ? t.pdfOk : t.pngOk) : (kind === 'pdf' ? t.pdfFail : t.pngFail));
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleFresher = () => {
+    const hasExperience = data.experiences.some((e) =>
+      e.title?.trim() || e.company?.trim() || e.bullets.some((b) => b.trim()));
+    if (hasExperience) {
+      if (!window.confirm(t.fresherConfirmClear)) return;
+      onChange({ ...data, experiences: [] });
+      setFresher(true);
+      setFresherMsg(t.fresherCleared);
+      showToast(t.fresherCleared);
+      return; // stay on this step so the message is actually seen
+    }
+    setFresher(true);
+    setFresherMsg(t.fresherDone);
+    showToast(t.fresherDone);
   };
 
   const modeToggle = (
@@ -191,7 +212,7 @@ export const CVWizard: React.FC<Props> = ({
 
   if (mode === 'advanced') {
     return (
-      <div>
+      <div className="no-print">
         {modeToggle}
         {advancedExtra}
         <ATSChecker data={data} lang={lang} />
@@ -204,7 +225,7 @@ export const CVWizard: React.FC<Props> = ({
   const chipBtn = 'px-3 py-2 min-h-[40px] rounded-full text-xs font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] hover:bg-[#e3eef9] dark:hover:bg-[#24384d]  transition text-left';
 
   return (
- <div className="pb-24 lg:pb-6">
+ <div className="no-print pb-24 lg:pb-6">
       {modeToggle}
 
       {/* Progress + step chips */}
@@ -216,7 +237,7 @@ export const CVWizard: React.FC<Props> = ({
  <div className="mt-1.5 h-2 rounded-full bg-slate-200/80 dark:bg-[#2f2f2f] overflow-hidden"
           role="progressbar" aria-valuenow={progress.pct} aria-valuemin={0} aria-valuemax={100}
           aria-label={`${t.step} ${stepIdx + 1} ${t.of} ${WIZARD_STEPS.length}`}>
- <div className="h-full transition-all duration-500"
+ <div className="h-full bg-[#2383e2] transition-all duration-500"
             style={{ width: `${Math.max(4, progress.pct)}%` }} />
         </div>
  <ol className="mt-3 flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" aria-label={t.step}>
@@ -229,7 +250,7 @@ export const CVWizard: React.FC<Props> = ({
                   aria-label={`${t.goStep} ${i + 1}: ${lang === 'bn' ? STEP_META[s].bn : STEP_META[s].en}`}
  className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-bold transition ${
                     active
-                      ? '   text-white shadow'
+                      ? 'bg-[#2383e2] text-white shadow'
                       : 'bg-white/70 dark:bg-[#202020]/70 text-slate-600 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a]'
                   }`}>
                   {done && !active
@@ -290,11 +311,11 @@ export const CVWizard: React.FC<Props> = ({
       {/* Experience helpers */}
       {step === 'experience' && (
  <section className="mx-4 mt-4 rg-card rounded-lg p-4 space-y-3">
-          <button type="button" onClick={() => { setFresher(true); go(stepIdx + 1); }}
+          <button type="button" onClick={handleFresher}
  className="w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 transition">
             🎓 {t.fresher}
           </button>
- {fresher && <p className="text-xs text-slate-500 dark:text-slate-400">{t.fresherDone}</p>}
+ {fresher && fresherMsg && <p role="status" className="text-xs font-semibold text-green-700 dark:text-green-300">{fresherMsg}</p>}
           <div>
  <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">{t.tapBullets}</h3>
  <div className="mt-2 flex flex-col gap-2">
@@ -337,7 +358,7 @@ export const CVWizard: React.FC<Props> = ({
       {step === 'design' && (
  <div className="space-y-4 pt-4">
  <section className="mx-4 rg-card rounded-lg p-4">
-            <DocumentLanguageToggle uiLang={lang} value={cvLang} onChange={changeCvLanguage}
+            <DocumentLanguageToggle uiLang={lang} value={cvLang} onChange={handleCvLanguage}
               labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
           </section>
  <section aria-label={t.recommended} className="mx-4 rg-card rounded-lg p-4">
@@ -385,8 +406,17 @@ export const CVWizard: React.FC<Props> = ({
                   <select value={data.fontFamily}
                     onChange={(e) => onChange({ ...data, fontFamily: e.target.value as CVFontFamily })}
  className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-900 dark:text-white">
-                    {FONTS.map((f) => <option key={f.id} value={f.id}>{lang === 'bn' ? f.bn : f.en}</option>)}
+                    {FONTS.map((f) => (
+                      <option key={f.id} value={f.id} disabled={cvLang === 'bn' && f.id !== 'bengali'}>
+                        {lang === 'bn' ? f.bn : f.en}
+                      </option>
+                    ))}
                   </select>
+                  {cvLang === 'bn' && (
+                    <span className="mt-1 block text-[11px] font-medium normal-case text-slate-500 dark:text-slate-400">
+                      {lang === 'bn' ? 'বাংলা CV-তে বাংলা ফন্টই ব্যবহার হয়।' : 'Bangla CVs always use the Bangla font.'}
+                    </span>
+                  )}
                 </label>
  <label className="text-[11px] font-bold text-slate-400">{t.fontSize}
                   <select value={data.fontSize}
@@ -422,15 +452,15 @@ export const CVWizard: React.FC<Props> = ({
           )}
  <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.checkPreview}</p>
  <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button type="button" onClick={() => download('pdf')}
+            <button type="button" disabled={downloading} onClick={() => download('pdf')}
  className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-extrabold rg-btn-primary text-white transition">
  <Download className="w-4 h-4" />{t.downloadPdf}
             </button>
-            <button type="button" onClick={() => download('png')}
+            <button type="button" disabled={downloading} onClick={() => download('png')}
  className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
  <ImageIcon className="w-4 h-4" />{t.downloadPng}
             </button>
-            <button type="button" onClick={() => triggerPrint(`${data.profile.fullName || 'Resume'}_CV`, 'portrait')}
+            <button type="button" onClick={() => triggerPrint(`${data.profile.fullName?.trim() || 'Resume'}_CV`, 'portrait')}
  className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
  <Printer className="w-4 h-4" />{t.print}
             </button>

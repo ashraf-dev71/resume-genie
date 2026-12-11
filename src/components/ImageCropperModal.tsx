@@ -3,19 +3,51 @@ import { ZoomIn, ZoomOut, Check, X, RotateCw } from 'lucide-react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
 
+type CropShape = 'circle' | 'rounded' | 'square';
 interface ImageCropperModalProps {
   isOpen: boolean;
   imageSrc: string;
-  shape: 'circle' | 'rounded' | 'square';
-  onSaveCrop: (croppedDataUrl: string, shape: 'circle' | 'rounded' | 'square') => void;
+  shape?: CropShape;
+  /** Current callers (App) pass this. */
+  onCropComplete?: (croppedDataUrl: string, shape: CropShape) => void;
+  /** Legacy alias, still supported. */
+  onSaveCrop?: (croppedDataUrl: string, shape: CropShape) => void;
   onClose: () => void;
   lang: Language;
 }
+/** Focus trap + Escape + focus restore for modal dialogs. */
+function useModalA11y(isOpen: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => (Array.from(panelRef.current?.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []) as HTMLElement[])
+      .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    const timer = setTimeout(() => {
+      const f = focusables();
+      (f.find((el) => el.dataset.autofocus !== undefined) || f[0] || panelRef.current)?.focus();
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const f = focusables(); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  }, [isOpen]);
+  return panelRef;
+}
+
 
 export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   isOpen,
   imageSrc,
-  shape: initialShape,
+  shape: initialShape = 'rounded',
+  onCropComplete,
   onSaveCrop,
   onClose,
   lang,
@@ -24,11 +56,14 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const [panX, setPanX] = useState(0);
   const [panY, setPanY] = useState(0);
   const [rotation, setRotation] = useState(0);
-  const [shape, setShape] = useState<'circle' | 'rounded' | 'square'>(initialShape);
+  const [shape, setShape] = useState<CropShape>(initialShape);
+  const panelRef = useModalA11y(isOpen, onClose);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [imgElement, setImgElement] = useState<HTMLImageElement | null>(null);
 
   const t = TRANSLATIONS[lang];
+
+  useEffect(() => { setShape(initialShape); }, [initialShape, isOpen]);
 
   useEffect(() => {
     if (!imageSrc) return;
@@ -98,23 +133,23 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const handleApply = () => {
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.toDataURL('image/png');
-    onSaveCrop(dataUrl, shape);
+    if (onCropComplete) onCropComplete(dataUrl, shape);
+    else if (onSaveCrop) onSaveCrop(dataUrl, shape);
     onClose();
   };
 
   if (!isOpen) return null;
 
   return (
- <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
-      <div 
- className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true" aria-label={t.actions.cropPhoto} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} tabIndex={-1}
+ className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
  <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
  <h3 className="text-base font-bold text-slate-900 dark:text-white">
             {t.actions.cropPhoto}
           </h3>
-          <button
+          <button type="button" aria-label={t.actions.close}
             onClick={onClose}
  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
@@ -206,7 +241,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           >
             {t.actions.cancel}
           </button>
-          <button
+          <button type="button" data-autofocus
             onClick={handleApply}
  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold rg-btn-primary text-white shadow-xs"
           >

@@ -186,6 +186,7 @@ export interface CVData {
   showPersonalDetails?: boolean;
   references?: ReferenceItem[];
   showDeclaration?: boolean;
+  declarationUserSet?: boolean;
 }
 
 // Student ID Card Types

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   User, 
   Briefcase, 
@@ -45,7 +45,8 @@ import {
   BangladeshiJobPreset, 
   BangladeshiEducationPreset 
 } from '../../data/bangladeshiData';
-import { BD_DISTRICTS, BD_DIVISIONS, BD_BLOOD_GROUPS, BD_EDUCATION_PRESETS, bdPhoneHint } from '../../lib/bangladesh';
+import { BD_DISTRICTS, BD_DIVISIONS, BD_BLOOD_GROUPS, BD_EDUCATION_PRESETS, bdPhoneHint, educationFromPreset } from '../../lib/bangladesh';
+import { changeCvLanguage, parseSkillsInput, blankCustomSection, isMostlyEmptyCV } from '../../lib/wizard';
 import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
 
 interface CVEditorProps {
@@ -58,6 +59,36 @@ interface CVEditorProps {
   /** Guided wizard mode: only these accordion sections are shown, all open. */
   onlySections?: string[];
 }
+
+/** Comma-separated skills input with LOCAL text state: typing (incl.
+ * spaces inside "Microsoft Word") is never re-parsed per keystroke.
+ * Parses on blur or Enter; syncs from props only while not focused. */
+const SkillsInput: React.FC<{
+  skills: string[]; placeholder: string; onCommit: (skills: string[]) => void;
+}> = ({ skills, placeholder, onCommit }) => {
+  const [text, setText] = useState(skills.join(', '));
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setText(skills.join(', '));
+  }, [skills]);
+  const commit = () => {
+    const parsed = parseSkillsInput(text);
+    setText(parsed.join(', '));
+    onCommit(parsed);
+  };
+  return (
+    <input
+      type="text"
+      value={text}
+      placeholder={placeholder}
+      onFocus={() => { focused.current = true; }}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => { focused.current = false; commit(); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+      className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+    />
+  );
+};
 
 export const CVEditor: React.FC<CVEditorProps> = ({
   data,
@@ -231,16 +262,19 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   };
 
   const addBangladeshiEduPreset = (preset: BangladeshiEducationPreset) => {
+    // Only the exam/degree + field are real; institution, board, grade
+    // and years stay EMPTY for the user to fill (placeholders hint) so
+    // sample results can never be sent as the user's own.
     const newItem: EducationItem = {
       id: `edu-${Date.now()}`,
-      institution: preset.data.institution,
+      institution: '',
       degree: preset.data.degree,
       field: preset.data.field,
-      location: preset.data.location,
-      startDate: preset.data.startDate,
-      endDate: preset.data.endDate,
-      grade: preset.data.grade,
-      bullets: cvLang === 'bn' ? [] : [...preset.data.bullets],
+      location: '',
+      startDate: '',
+      endDate: '',
+      grade: '',
+      bullets: [],
     };
     onChange({ ...data, educations: [...data.educations, newItem] });
   };
@@ -249,8 +283,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   const addSkillCategory = () => {
     const newItem: SkillCategoryItem = {
       id: `sc-${Date.now()}`,
-      categoryName: cvLang === 'bn' ? 'কারিগরি দক্ষতা' : 'Technical Skills',
-      skills: cvLang === 'bn' ? ['দক্ষতা ১', 'দক্ষতা ২'] : ['Skill 1', 'Skill 2'],
+      categoryName: '',
+      skills: [],
     };
     onChange({ ...data, skillCategories: [...data.skillCategories, newItem] });
   };
@@ -363,7 +397,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     const newItem: LanguageItem = {
       id: `lang-${Date.now()}`,
       language: '',
-      proficiency: cvLang === 'bn' ? 'সাবলীল' : 'Fluent',
+      proficiency: '',
     };
     onChange({ ...data, languages: [...data.languages, newItem] });
   };
@@ -384,26 +418,46 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     });
   };
 
-  // Custom Section
+  // Custom Sections — blank start, fully editable/deletable
   const addCustomSection = () => {
-    const newSec: CustomSection = {
-      id: `custom-${Date.now()}`,
-      title: cvLang === 'bn' ? 'প্রকাশনা ও বক্তৃতা' : 'Publications & Speaking',
-      items: [
-        {
-          id: `item-${Date.now()}`,
-          heading: cvLang === 'bn' ? 'টেক সামিটে মূল বক্তা' : 'Keynote Speaker at Tech Summit',
-          subheading: cvLang === 'bn' ? 'বার্ষিক ডেভেলপার সম্মেলন' : 'Annual Developer Conference',
-          date: '2024',
-          bullets: [cvLang === 'bn' ? '৫০০+ অংশগ্রহণকারীর সামনে ডিস্ট্রিবিউটেড সিস্টেম নিয়ে বক্তৃতা দিয়েছি' : 'Delivered keynote on distributed systems to 500+ attendees'],
-        }
-      ],
-    };
-    onChange({ ...data, customSections: [...(data.customSections || []), newSec] });
+    onChange({ ...data, customSections: [...(data.customSections || []), blankCustomSection()] });
+  };
+  const updateCustomSection = (id: string, patch: Partial<CustomSection>) => {
+    onChange({
+      ...data,
+      customSections: (data.customSections || []).map((sec) => (sec.id === id ? { ...sec, ...patch } : sec)),
+    });
+  };
+  const removeCustomSection = (id: string) => {
+    onChange({ ...data, customSections: (data.customSections || []).filter((sec) => sec.id !== id) });
+  };
+  const updateCustomItem = (secId: string, itemId: string, patch: Partial<CustomSection['items'][number]>) => {
+    onChange({
+      ...data,
+      customSections: (data.customSections || []).map((sec) => sec.id === secId
+        ? { ...sec, items: sec.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) }
+        : sec),
+    });
+  };
+  const addCustomItem = (secId: string) => {
+    onChange({
+      ...data,
+      customSections: (data.customSections || []).map((sec) => sec.id === secId
+        ? { ...sec, items: [...sec.items, { id: `item-${Date.now()}`, heading: '', subheading: '', date: '', bullets: [''] }] }
+        : sec),
+    });
+  };
+  const removeCustomItem = (secId: string, itemId: string) => {
+    onChange({
+      ...data,
+      customSections: (data.customSections || []).map((sec) => sec.id === secId
+        ? { ...sec, items: sec.items.filter((i) => i.id !== itemId) }
+        : sec),
+    });
   };
 
   return (
- <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-3xl mx-auto w-full">
+ <div className="no-print flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-3xl mx-auto w-full">
       
       {/* Top Quick Actions Bar (advanced mode only) */}
  {!onlySections && (<div className="flex flex-wrap items-center justify-between gap-2 p-3 rg-card rounded-lg">
@@ -428,11 +482,17 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <div className="flex items-center gap-2">
           {/* Output Language Selector */}
  <DocumentLanguageToggle uiLang={lang} value={cvLang}
-              onChange={(l) => onChange({ ...data, outputLanguage: l })}
+              onChange={(l) => onChange(changeCvLanguage(data, l, lang))}
               labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
 
           <button
-            onClick={() => onChange(INITIAL_CV_DATA)}
+            onClick={() => {
+              if (isMostlyEmptyCV(data) || window.confirm(bn
+                ? 'নমুনা CV লোড করলে আপনার বর্তমান CV মুছে যাবে। চালিয়ে যাবেন?'
+                : 'Loading the sample will replace your current CV. Continue?')) {
+                onChange(INITIAL_CV_DATA);
+              }
+            }}
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 hover:text-slate-700 transition"
             title={t.actions.loadSample}
           >
@@ -467,7 +527,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 {data.profile.photoUrl ? (
                   <img
                     src={data.profile.photoUrl}
-                    alt="Profile"
+                    alt={bn ? 'প্রোফাইল ছবি' : 'Profile'}
  className="w-12 h-12 rounded-full object-cover border-2 border-[#2383e2] shadow-xs"
                   />
                 ) : (
@@ -594,9 +654,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   onChange={(e) => onChange({ ...data, profile: { ...data.profile, github: e.target.value } })}
  className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
                 />
+              </div>
 
-            {/* Bangladesh personal details — all optional */}
- <div className="mt-4 p-3 rounded-xl bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/60 space-y-3">
+            {/* Bangladesh personal details — all optional, full width */}
+ <div className="sm:col-span-2 mt-2 p-3 rounded-xl bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/60 space-y-3">
  <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
  <span className="font-bold text-green-900 dark:text-green-200 block">🇧🇩 {lang === 'bn' ? 'ব্যক্তিগত তথ্য (বাংলাদেশি CV)' : 'Personal Details (Bangladesh CV)'}</span>
@@ -649,11 +710,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               </div>
  <label className="flex items-center gap-2 text-[11px] font-semibold text-green-800 dark:text-green-300 cursor-pointer">
                 <input type="checkbox" checked={Boolean(data.showDeclaration)}
- onChange={(e) => onChange({ ...data, showDeclaration: e.target.checked})} className="w-4 h-4" />
+ onChange={(e) => onChange({ ...data, showDeclaration: e.target.checked, declarationUserSet: true } as CVData)} className="w-4 h-4" />
                 {lang === 'bn' ? 'শেষে ঘোষণা ও স্বাক্ষরের জায়গা দেখান (সরকারি/ব্যাংক CV-তে লাগে)' : 'Show declaration & signature line at the end (govt/bank CVs)'}
               </label>
             </div>
-              </div>
             </div>
           </div>
         )}
@@ -721,10 +781,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <span className="text-base">🇧🇩</span>
                   <div>
  <span className="font-bold text-green-900 dark:text-green-200 text-xs block">
-                      Bangladeshi Job Presets (Banking, RMG, IT, NGO)
+                      {bn ? 'বাংলাদেশি চাকরির নমুনা (ব্যাংক, গার্মেন্টস, আইটি, NGO)' : 'Bangladeshi Job Presets (Banking, RMG, IT, NGO)'}
                     </span>
  <span className="text-[11px] text-green-700 dark:text-[#4dab9a]">
-                      One-click fill with realistic Bangladeshi companies, positions & metrics
+                      {bn ? 'এক ক্লিকে নমুনা যোগ করুন — তারপর নিজের তথ্য দিয়ে বদলে নিন' : 'One-click sample — then replace it with your own information'}
                     </span>
                   </div>
                 </div>
@@ -939,10 +999,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <span className="text-base">🇧🇩</span>
                   <div>
  <span className="font-bold text-blue-900 dark:text-blue-200 text-xs block">
-                      Bangladeshi Education Presets (SSC, HSC, B.Sc., BBA, Diploma, MBBS)
+                      {bn ? 'বাংলাদেশি শিক্ষার নমুনা (SSC, HSC, অনার্স, ডিপ্লোমা, MBBS)' : 'Bangladeshi Education Presets (SSC, HSC, B.Sc., BBA, Diploma, MBBS)'}
                     </span>
  <span className="text-[11px] text-[#1a6fc4] dark:text-[#4a9be8]">
-                      Instant 1-click add with top BD universities, colleges, boards & GPA standards
+                      {bn ? 'পরীক্ষার নাম বসবে — প্রতিষ্ঠান, বোর্ড ও ফলাফল নিজে লিখুন' : 'Adds the exam name only — fill in institution, board & result yourself'}
                     </span>
                   </div>
                 </div>
@@ -1037,7 +1097,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <span className="w-full text-[11px] font-bold text-slate-500">{lang === 'bn' ? 'এক ট্যাপে যোগ করুন — তারপর প্রতিষ্ঠান, সাল ও ফলাফল বদলে নিন:' : 'Tap to add — then edit institution, year & result:'}</span>
               {BD_EDUCATION_PRESETS.map((preset) => (
                 <button key={preset.id} type="button"
-                  onClick={() => onChange({ ...data, educations: [...data.educations, { id: `edu-${Date.now()}`, institution: '', degree: preset.degree, field: '', group: preset.group, board: preset.boardHint, location: '', startDate: '', endDate: '', grade: preset.resultHint, bullets: [] }] })}
+                  onClick={() => onChange({ ...data, educations: [...data.educations, educationFromPreset(preset)] })}
  className="px-3 py-2 min-h-[40px] rounded-md text-xs font-bold bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 transition">
                   + {lang === 'bn' ? preset.labelBn : preset.labelEn}
                 </button>
@@ -1058,7 +1118,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
  <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      Institution / University
+                      {bn ? 'প্রতিষ্ঠান / বিশ্ববিদ্যালয়' : 'Institution / University'}
                     </label>
                     <input
                       type="text"
@@ -1071,7 +1131,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                   <div>
  <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      Degree / Examination
+                      {bn ? 'ডিগ্রি / পরীক্ষা' : 'Degree / Examination'}
                     </label>
                     <input
                       type="text"
@@ -1083,7 +1143,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                   <div>
  <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      Department / Major / Field
+                      {bn ? 'বিভাগ / বিষয়' : 'Department / Major / Field'}
                     </label>
                     <input
                       type="text"
@@ -1126,7 +1186,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                   <div>
  <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      Start Year
+                      {bn ? 'শুরুর সাল' : 'Start Year'}
                     </label>
                     <input
                       type="text"
@@ -1138,7 +1198,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   </div>
                   <div>
  <label className="font-medium text-slate-600 dark:text-slate-400 block mb-0.5">
-                      Passing / Graduation Year
+                      {bn ? 'পাসের সাল' : 'Passing / Graduation Year'}
                     </label>
                     <input
                       type="text"
@@ -1194,12 +1254,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
  <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <input
-                  type="text"
-                  value={sc.skills.join(', ')}
-                  onChange={(e) => updateSkillCategory(sc.id, 'skills', e.target.value.split(',').map((s) => s.trim()))}
+                <SkillsInput
+                  skills={sc.skills}
                   placeholder={bn ? 'কমা দিয়ে দক্ষতা লিখুন (যেমন: MS Word, Excel, বাংলা টাইপিং)' : 'Enter skills separated by commas (e.g. TypeScript, React, Docker)'}
- className="w-full px-2.5 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+                  onCommit={(skills) => updateSkillCategory(sc.id, 'skills', skills)}
                 />
               </div>
             ))}
@@ -1500,16 +1558,71 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
       )}
-      {/* Add Custom Section Button */}
-      {(!onlySections || onlySections.includes('languages')) && (
- <div className="pt-2">
-        <button
-          onClick={addCustomSection}
- className="w-full py-2.5 bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700/80 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition"
-        >
- <Plus className="w-4 h-4 text-[#2383e2]" />
-          <span>{t.actions.addCustomSection}</span>
+      {/* Custom Sections — editable, deletable, blank start */}
+      {showSection('custom') && (
+ <div className="rg-card rounded-lg overflow-hidden">
+        <button onClick={() => toggleSection('custom')}
+ className="w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 dark:text-white hover:bg-[#f7f7f5] dark:hover:bg-slate-800/50 transition">
+ <div className="flex items-center gap-2.5">
+ <Layers className="w-4 h-4 text-[#2383e2]" />
+            <span>{bn ? 'নিজের সেকশন (ঐচ্ছিক)' : 'Custom Sections (optional)'} ({(data.customSections || []).length})</span>
+          </div>
+ {isOpen('custom') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
+        {isOpen('custom') && (
+ <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-[#2f2f2f] text-xs">
+ <p className="text-slate-500 dark:text-slate-400">
+              {bn ? 'যেমন: প্রকাশনা, স্বেচ্ছাসেবী কাজ, শখ। খালি অংশ CV-তে ছাপা হবে না।' : 'e.g. Publications, Volunteer Work, Hobbies. Empty sections never print on the CV.'}
+            </p>
+            {(data.customSections || []).map((sec) => (
+ <div key={sec.id} className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/60 space-y-2.5">
+ <div className="flex justify-between items-center gap-2">
+                  <input type="text" value={sec.title}
+                    onChange={(e) => updateCustomSection(sec.id, { title: e.target.value })}
+                    placeholder={bn ? 'সেকশনের নাম (যেমন: প্রকাশনা)' : 'Section title (e.g. Publications)'}
+ className="font-bold px-2 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md flex-1" />
+                  <button onClick={() => removeCustomSection(sec.id)} className="p-1 text-slate-400 hover:text-red-500 shrink-0" aria-label={t.actions.delete} title={t.actions.delete}>
+ <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                {sec.items.map((item) => (
+ <div key={item.id} className="p-2.5 bg-white dark:bg-[#202020] rounded-lg border border-[#e9e9e7] dark:border-[#3a3a3a]/60 space-y-2">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input type="text" value={item.heading}
+                        onChange={(e) => updateCustomItem(sec.id, item.id, { heading: e.target.value })}
+                        placeholder={bn ? 'শিরোনাম' : 'Heading'}
+ className="px-2 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
+                      <input type="text" value={item.subheading}
+                        onChange={(e) => updateCustomItem(sec.id, item.id, { subheading: e.target.value })}
+                        placeholder={bn ? 'উপ-শিরোনাম / প্রতিষ্ঠান' : 'Subheading / organisation'}
+ className="px-2 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
+                      <input type="text" value={item.date}
+                        onChange={(e) => updateCustomItem(sec.id, item.id, { date: e.target.value })}
+                        placeholder={bn ? 'তারিখ / সাল' : 'Date / year'}
+ className="px-2 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
+                    </div>
+                    <textarea rows={2} value={item.bullets.join('\n')}
+                      onChange={(e) => updateCustomItem(sec.id, item.id, { bullets: e.target.value.split('\n') })}
+                      placeholder={bn ? 'প্রতি লাইনে একটি করে বিবরণ' : 'One detail per line'}
+ className="w-full px-2 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md" />
+                    <button onClick={() => removeCustomItem(sec.id, item.id)}
+ className="text-[11px] font-semibold text-slate-400 hover:text-red-500 flex items-center gap-1">
+ <Trash2 className="w-3 h-3" />{bn ? 'এই আইটেম মুছুন' : 'Delete this item'}
+                    </button>
+                  </div>
+                ))}
+                <button onClick={() => addCustomItem(sec.id)}
+ className="text-xs text-[#2383e2] font-semibold hover:underline flex items-center gap-1">
+ <Plus className="w-3 h-3" /><span>{bn ? 'আইটেম যোগ করুন' : 'Add item'}</span>
+                </button>
+              </div>
+            ))}
+            <button onClick={addCustomSection}
+ className="w-full py-2.5 border-2 border-dashed border-[#d9d9d6] dark:border-[#3a3a3a] rounded-xl font-semibold text-slate-600 dark:text-slate-400 hover:border-[#2383e2] hover:text-[#2383e2] flex items-center justify-center gap-1.5 transition">
+ <Plus className="w-4 h-4" /><span>{t.actions.addCustomSection}</span>
+            </button>
+          </div>
+        )}
       </div>
       )}
 

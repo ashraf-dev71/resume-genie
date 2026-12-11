@@ -31,6 +31,7 @@ interface NavbarProps {
   onDownloadPDF?: () => void;
   onPrint?: () => void;
   isSaved: boolean;
+  saveFailed?: boolean;
   lastSavedAt?: Date | null;
   theme?: 'dark' | 'light';
   onToggleTheme?: () => void;
@@ -46,6 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onDownloadPDF,
   onPrint,
   isSaved,
+  saveFailed = false,
   lastSavedAt,
   theme = 'dark',
   onToggleTheme,
@@ -86,14 +88,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   v4.1
                 </span>
               </div>
- <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+ <p className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block">
                 {lang === 'bn' ? 'ATS CV ও স্টুডেন্ট ID ক্রিয়েটর' : 'ATS CV & Student ID Creator'}
               </p>
             </div>
           </a>
 
           {/* Module Navigation Pills */}
- <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="rg-segmented hidden md:flex items-center gap-1">
+ <nav aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Main navigation'} className="rg-segmented hidden xl:flex items-center gap-1">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -115,9 +117,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Action Tools & Controls */}
  <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Auto-save status */}
- <div className="hidden lg:flex items-center gap-1.5 text-xs text-[#0f7b6c] dark:text-[#4dab9a] bg-[#edf3f1] px-3 py-1.5 rounded-md border border-[#cfe0db]">
- {isSaved ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-              <span aria-live="polite">{isSaved
+ <div className={`hidden xl:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border ${saveFailed ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900' : 'text-[#0f7b6c] dark:text-[#4dab9a] bg-[#edf3f1] border-[#cfe0db]'}`}>
+ {saveFailed ? <span aria-hidden="true">⚠</span> : isSaved ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+              <span aria-live="polite">{saveFailed
+                ? (lang === 'bn' ? 'সেভ হয়নি — জায়গা খালি করুন' : 'Save failed — storage full?')
+                : isSaved
                 ? `${t.actions.autoSaved}${lastSavedAt ? ` · ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
                 : (lang === 'bn' ? 'সেভ হচ্ছে…' : 'Saving…')}</span>
             </div>
@@ -125,9 +129,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Language toggle */}
             <button type="button" onClick={handleLanguageToggle}
               aria-label={lang === 'en' ? 'Website language: switch to Bangla' : 'ওয়েবসাইটের ভাষা: English করুন'}
- className="rg-icon-btn flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[40px]">
+ className="rg-icon-btn flex items-center gap-1 px-2 sm:px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[40px]">
  <Globe className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />
-              <span>{lang === 'en' ? 'Website: বাংলা' : 'ওয়েবসাইট: English'}</span>
+              <span className="hidden sm:inline">{lang === 'en' ? 'Website: বাংলা' : 'ওয়েবসাইট: English'}</span><span className="sm:hidden">{lang === 'en' ? 'বাংলা' : 'EN'}</span>
             </button>
             {/* Theme toggle */}
             <button type="button" onClick={onToggleTheme}
@@ -147,7 +151,8 @@ export const Navbar: React.FC<NavbarProps> = ({
  <ShieldCheck className="w-4 h-4 text-gray-500" />
             </button>
 
-            {/* Download PDF Primary Button */}
+            {/* Download PDF Primary Button (hidden where nothing is printable) */}
+            {activeTab !== 'dashboard' && activeTab !== 'skill-badges' && (<>
             <button
               id="btn-navbar-download-pdf"
               onClick={onDownloadPDF || onExport}
@@ -168,12 +173,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
  <Printer className="w-4 h-4" />
             </button>
+            </>)}
           </div>
 
         </div>
 
         {/* Mobile Navigation Row */}
- <div className="md:hidden rg-segmented flex items-center overflow-x-auto my-2 gap-1 no-scrollbar">
+ <div className="xl:hidden rg-segmented flex items-center overflow-x-auto my-2 gap-1 no-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

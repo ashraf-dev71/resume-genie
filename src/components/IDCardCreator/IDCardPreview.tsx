@@ -39,6 +39,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
   const [exportSuccess, setExportSuccess] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const cardStageRef = useRef<HTMLDivElement>(null);
+  const singleCardRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
 
   const computeFitZoom = useCallback(() => {
@@ -79,12 +80,13 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
   };
 
   const handleDownloadPDF = async () => {
-    if (!cardStageRef.current || isExporting) return;
+    const target = showBoth ? cardStageRef.current : singleCardRef.current;
+    if (!target || isExporting) return;
     setIsExporting('pdf');
     try {
       const filename = `${data.studentName || 'Student'}_ID_Card`;
-      const ok = await downloadElementAsPDF(cardStageRef.current, filename, {
-        orientation: data.layout === 'vertical' ? 'portrait' : 'landscape',
+      const ok = await downloadElementAsPDF(target, filename, {
+        orientation: showBoth ? 'landscape' : data.layout === 'vertical' ? 'portrait' : 'landscape',
         format: showBoth ? 'a4' : 'cr80',
         pixelRatio: 3,
       });
@@ -98,11 +100,12 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
   };
 
   const handleDownloadPNG = async () => {
-    if (!cardStageRef.current || isExporting) return;
+    const target = showBoth ? cardStageRef.current : singleCardRef.current;
+    if (!target || isExporting) return;
     setIsExporting('png');
     try {
       const filename = `${data.studentName || 'Student'}_ID_Card`;
-      const ok = await downloadElementAsPNG(cardStageRef.current, filename, 3);
+      const ok = await downloadElementAsPNG(target, filename, 3);
       if (ok) {
         setExportSuccess(true);
         setTimeout(() => setExportSuccess(false), 3000);
@@ -113,7 +116,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
   };
 
   return (
- <div className="flex flex-col h-full border-t lg:border-t-0 lg:border-l border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="print-preview flex flex-col h-full min-h-0 border-t lg:border-t-0 lg:border-l border-[#e9e9e7] dark:border-[#2f2f2f]">
 
       {/* Top Controls Toolbar */}
  <div className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 rg-card text-xs">
@@ -267,20 +270,20 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
         <div
           ref={cardStageRef}
           id="idcard-print-stage"
- className="transition-transform duration-200 flex flex-wrap gap-8 items-center justify-center"
+ className="print-document transition-transform duration-200 flex flex-wrap gap-8 items-center justify-center"
           style={{ transform: `scale(${zoom})` }}
         >
           {showBoth ? (
             <>
               {/* {lang === 'bn' ? 'দুই পাশ' : 'Dual Side'}: Front & Back side-by-side */}
  <div className="flex flex-col items-center gap-2">
- <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+ <span className="no-print export-excluded text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {lang === 'bn' ? 'সামনের পাশ (CR80)' : 'Front Side (CR80)'}
                 </span>
                 <IDCardRenderer data={data} isBackSide={false} lang={lang} />
               </div>
  <div className="flex flex-col items-center gap-2">
- <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+ <span className="no-print export-excluded text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {lang === 'bn' ? 'পেছনের পাশ (CR80)' : 'Back Side (CR80)'}
                 </span>
                 <IDCardRenderer data={data} isBackSide={true} lang={lang} />
@@ -288,18 +291,18 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
             </>
           ) : (
  <div className="flex flex-col items-center gap-3">
- <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+ <span className="no-print export-excluded text-xs font-bold text-slate-500 uppercase tracking-wider">
                 {isBackSide ? (lang === 'bn' ? 'পেছনের পাশ (যাচাই ও QR)' : 'Back Side (Verification & QR)') : (lang === 'bn' ? 'সামনের পাশ (পরিচয়)' : 'Front Side (Student Identity)')}
               </span>
-              <IDCardRenderer data={data} isBackSide={isBackSide} lang={lang} />
+              <div ref={singleCardRef}><IDCardRenderer data={data} isBackSide={isBackSide} lang={lang} /></div>
             </div>
           )}
         </div>
 
         {/* Legal Disclaimer Pill for ID cards */}
- <div className="mt-8 max-w-md p-3 rounded-xl bg-gray-50 dark:bg-gray-950/30 border border-gray-200/70 dark:border-gray-900/40 text-center text-[11px] text-gray-800 dark:text-gray-300">
+ <div className="no-print mt-8 max-w-md p-3 rounded-xl bg-gray-50 dark:bg-gray-950/30 border border-gray-200/70 dark:border-gray-900/40 text-center text-[11px] text-gray-800 dark:text-gray-300">
  <ShieldCheck className="w-4 h-4 inline mr-1 text-gray-600" />
-          Standard CR80 dimensions (85.6mm × 53.98mm). Strictly intended for personal, educational, and authorized campus identification.
+          {lang === 'bn' ? 'স্ট্যান্ডার্ড CR80 মাপ (85.6mm × 53.98mm)। শুধু ব্যক্তিগত, শিক্ষামূলক ও অনুমোদিত ক্যাম্পাস পরিচয়ের জন্য।' : 'Standard CR80 dimensions (85.6mm × 53.98mm). Strictly intended for personal, educational, and authorized campus identification.'}
         </div>
       </div>
 

@@ -16,7 +16,8 @@ import {
 import { CVData, CVFontFamily, Language } from '../../types';
 import { CVRenderer } from './CVRenderer';
 import { TRANSLATIONS } from '../../data/i18n';
-import { CV_TEMPLATES, resolveTemplate } from '../../data/templates';
+import { CV_TEMPLATES, resolveTemplate, applyTemplate } from '../../data/templates';
+import { changeCvLanguage } from '../../lib/wizard';
 import { triggerPrint } from '../../utils/helpers';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
 import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
@@ -116,14 +117,14 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
   };
 
   const handlePrint = () => {
-    triggerPrint(`${data.profile.fullName || 'Resume'}_CV`, 'portrait');
+    triggerPrint(`${data.profile.fullName?.trim() || 'Resume'}_CV`, 'portrait');
   };
 
   const handleDownloadPDF = async () => {
     if (!cvDocumentRef.current || isExporting) return;
     setIsExporting('pdf');
     try {
-      const filename = `${data.profile.fullName || 'Resume'}_CV`;
+      const filename = `${data.profile.fullName?.trim() || 'Resume'}_CV`;
       const ok = await downloadElementAsPDF(cvDocumentRef.current, filename, {
         orientation: 'portrait',
         format: 'a4',
@@ -142,7 +143,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
     if (!cvDocumentRef.current || isExporting) return;
     setIsExporting('png');
     try {
-      const filename = `${data.profile.fullName || 'Resume'}_CV`;
+      const filename = `${data.profile.fullName?.trim() || 'Resume'}_CV`;
       const ok = await downloadElementAsPNG(cvDocumentRef.current, filename, 2.5);
       if (ok) {
         setExportSuccess(true);
@@ -166,7 +167,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  className="rg-icon-btn flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[40px] font-bold text-[#1a6fc4] dark:text-blue-200"
           >
  <Sparkles className="w-3.5 h-3.5 text-[#2383e2]" />
- <span className="truncate max-w-[110px] sm:max-w-[180px]">{currentTemplate.name}</span>
+ <span className="truncate max-w-[110px] sm:max-w-[180px]">{lang === 'bn' ? (currentTemplate.nameBn ?? currentTemplate.name) : currentTemplate.name}</span>
  <span className="text-[10px] bg-blue-200/60 dark:bg-blue-900/80 px-1.5 py-0.2 rounded font-mono">{CV_TEMPLATES.length}</span>
           </button>
 
@@ -302,7 +303,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
           <div className="mb-4 pb-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
             <DocumentLanguageToggle uiLang={lang}
               value={data.outputLanguage === 'bn' ? 'bn' : 'en'}
-              onChange={(l) => onChange({ ...data, outputLanguage: l })}
+              onChange={(l) => onChange(changeCvLanguage(data, l, lang))}
               labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
           </div>
  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -339,13 +340,24 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             <div>
  <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{lang === 'bn' ? 'ফন্ট' : 'Font'}</div>
  <div className="flex flex-wrap gap-1.5">
-                {FONT_OPTIONS.map((f) => (
-                  <button key={f.id} onClick={() => onChange({ ...data, fontFamily: f.id })}
- className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${data.fontFamily === f.id ? 'rg-btn-primary border-transparent' : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#e9e9e7] dark:hover:bg-slate-700'}`}>
+                {FONT_OPTIONS.map((f) => {
+                  const banglaCv = data.outputLanguage === 'bn';
+                  const disabled = banglaCv && f.id !== 'bengali';
+                  const active = banglaCv ? f.id === 'bengali' : data.fontFamily === f.id;
+                  return (
+                  <button key={f.id} disabled={disabled} aria-disabled={disabled}
+                    onClick={() => onChange({ ...data, fontFamily: f.id })}
+ className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${disabled ? 'opacity-40 cursor-not-allowed' : ''} ${active ? 'rg-btn-primary border-transparent' : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#e9e9e7] dark:hover:bg-slate-700'}`}>
                     {lang === 'bn' ? f.bn : f.en}
                   </button>
-                ))}
+                  );
+                })}
               </div>
+              {data.outputLanguage === 'bn' && (
+ <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {lang === 'bn' ? 'বাংলা CV-তে বাংলা ফন্টই ব্যবহার হয়, তাই অন্য ফন্ট বন্ধ আছে।' : 'Bangla CVs always use the Bangla font, so other fonts are disabled.'}
+                </p>
+              )}
             </div>
             <div>
  <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{lang === 'bn' ? 'ফন্ট সাইজ / স্পেসিং' : 'Font size / spacing'}</div>
@@ -357,7 +369,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                   </button>
                 ))}
                 <button
-                  onClick={() => onChange({ ...data, primaryColor: currentTemplate.primaryColor, secondaryColor: currentTemplate.secondaryColor, fontFamily: currentTemplate.fontFamily, fontSize: 'normal' })}
+                  onClick={() => onChange({ ...applyTemplate({ ...data, declarationUserSet: undefined } as CVData, currentTemplate), fontSize: 'normal' })}
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e9e9e7] dark:border-[#3a3a3a] bg-white dark:bg-[#2f2f2f] text-slate-600 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-700 font-medium transition"
                   title={lang === 'bn' ? 'টেমপ্লেটের ডিফল্টে ফিরুন' : 'Reset to template defaults'}
                 >
@@ -373,10 +385,10 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
       {/* Preview Scrollable Canvas Area */}
       <div
         ref={containerRef}
- className="rg-preview-stage flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start"
+ className="print-stage rg-preview-stage flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start"
       >
         <div
- className="rg-doc-shadow transition-all duration-150 rounded-md bg-white relative shrink-0 my-2 sm:my-4 overflow-hidden"
+ className="print-document-wrap rg-doc-shadow transition-all duration-150 rounded-md bg-white relative shrink-0 my-2 sm:my-4 overflow-hidden"
           style={{
             width: `${Math.round(794 * zoom)}px`,
             height: `${Math.round(docHeight * zoom)}px`,
@@ -385,7 +397,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
           <div
             ref={cvDocumentRef}
             id="cv-document-node"
- className="bg-white origin-top-left absolute top-0 left-0"
+ className="print-document bg-white origin-top-left absolute top-0 left-0"
             style={{
               width: '794px',
               minWidth: '794px',

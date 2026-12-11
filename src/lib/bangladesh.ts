@@ -41,7 +41,43 @@ export const EMPTY_PERSONAL_DETAILS: CVPersonalDetails = {
   presentAddress: '', permanentAddress: '', district: '', division: '',
 };
 
+
 const filled = (v?: string) => Boolean(v && v.trim());
+
+/** Known personal-detail values in both languages. Stored values stay as
+ * the user picked them (usually English from the selects); printing a
+ * Bangla CV localizes them, and vice versa. Unknown/free-text values are
+ * printed exactly as typed. */
+const NATIONALITY_VALUES: [string, string][] = [['Bangladeshi', 'বাংলাদেশি']];
+const MARITAL_VALUES: [string, string][] = [
+  ['Single', 'অবিবাহিত'], ['Married', 'বিবাহিত'],
+  ['Divorced', 'তালাকপ্রাপ্ত'], ['Widowed', 'বিধবা/বিপত্নীক'],
+];
+const RELIGION_VALUES: [string, string][] = [
+  ['Islam', 'ইসলাম'], ['Hinduism', 'হিন্দু'], ['Hindu', 'হিন্দু'],
+  ['Christianity', 'খ্রিস্টান'], ['Christian', 'খ্রিস্টান'],
+  ['Buddhism', 'বৌদ্ধ'], ['Buddhist', 'বৌদ্ধ'],
+];
+
+export function localizeKnownValue(value: string, lang: Language, pairs: [string, string][]): string {
+  const v = (value || '').trim();
+  if (!v) return value;
+  for (const [en, bn] of pairs) {
+    if (lang === 'bn' && v.toLowerCase() === en.toLowerCase()) return bn;
+    if (lang === 'en' && v === bn) return en;
+  }
+  return value;
+}
+
+export function localizePlace(
+  value: string, lang: Language, places: { en: string; bn: string }[],
+): string {
+  const v = (value || '').trim();
+  if (!v) return value;
+  const hit = places.find((p) => p.en.toLowerCase() === v.toLowerCase() || p.bn === v);
+  return hit ? (lang === 'bn' ? hit.bn : hit.en) : value;
+}
+
 
 export interface PersonalRow { label: string; value: string; }
 
@@ -55,9 +91,12 @@ export function personalDetailRows(data: CVData, lang: Language): PersonalRow[] 
     : { father: "Father's Name", mother: "Mother's Name", dob: 'Date of Birth', nationality: 'Nationality', religion: 'Religion', marital: 'Marital Status', blood: 'Blood Group', present: 'Present Address', permanent: 'Permanent Address', district: 'District', division: 'Division' };
   const rows: [string, string][] = [
     [L.father, pd.fathersName], [L.mother, pd.mothersName], [L.dob, pd.dateOfBirth],
-    [L.nationality, pd.nationality], [L.religion, pd.religion], [L.marital, pd.maritalStatus],
+    [L.nationality, localizeKnownValue(pd.nationality, lang, NATIONALITY_VALUES)],
+    [L.religion, localizeKnownValue(pd.religion, lang, RELIGION_VALUES)],
+    [L.marital, localizeKnownValue(pd.maritalStatus, lang, MARITAL_VALUES)],
     [L.blood, pd.bloodGroup], [L.present, pd.presentAddress], [L.permanent, pd.permanentAddress],
-    [L.district, pd.district], [L.division, pd.division],
+    [L.district, localizePlace(pd.district, lang, BD_DISTRICTS)],
+    [L.division, localizePlace(pd.division, lang, BD_DIVISIONS)],
   ];
   return rows.filter(([, v]) => filled(v)).map(([label, value]) => ({ label, value: value.trim() }));
 }
@@ -98,3 +137,16 @@ export const BD_EDUCATION_PRESETS: BdEducationPreset[] = [
 
 export const BD_GROUPS = ['Science', 'Business Studies', 'Humanities', 'General', 'Vocational'];
 export const BD_BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+
+/**
+ * Education row from a one-tap preset: ONLY the exam/degree name is real
+ * data. Board, group and result stay EMPTY (the preset's boardHint /
+ * resultHint / group are placeholder hints for the inputs) so a fake
+ * "Dhaka Education Board / GPA 5.00" can never be sent by accident.
+ */
+export function educationFromPreset(preset: BdEducationPreset): CVData['educations'][number] {
+  return {
+    id: `edu-${Date.now()}`, institution: '', degree: preset.degree, field: '',
+    group: '', board: '', location: '', startDate: '', endDate: '', grade: '', bullets: [],
+  };
+}

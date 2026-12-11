@@ -1,4 +1,31 @@
 import React, { useRef, useState, useEffect } from 'react';
+/** Focus trap + Escape + focus restore for modal dialogs. */
+function useModalA11y(isOpen: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => (Array.from(panelRef.current?.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []) as HTMLElement[])
+      .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    const timer = setTimeout(() => {
+      const f = focusables();
+      (f.find((el) => el.dataset.autofocus !== undefined) || f[0] || panelRef.current)?.focus();
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const f = focusables(); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  }, [isOpen]);
+  return panelRef;
+}
+
 import { Eraser, Check, Upload, PenTool } from 'lucide-react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
@@ -24,35 +51,41 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const [hasDrawn, setHasDrawn] = useState(false);
   const [strokeColor, setStrokeColor] = useState('#0f172a');
   const t = TRANSLATIONS[lang];
+  const panelRef = useModalA11y(isOpen, onClose);
+  const strokeColorRef = useRef(strokeColor); strokeColorRef.current = strokeColor;
 
-  if (!isOpen) return null;
-
+  // Size the canvas ONCE per open — changing ink colour must not erase it.
   useEffect(() => {
+    if (!isOpen) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (canvas.width !== 400 || canvas.height !== 160) { canvas.width = 400; canvas.height = 160; }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = strokeColorRef.current;
+  }, [isOpen]);
 
-    canvas.width = 400;
-    canvas.height = 160;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = strokeColor;
-  }, [strokeColor]);
+  // Canvas is 400x160 internally but CSS width varies (mobile) — scale coords.
+  const canvasPoint = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height),
+    };
+  };
 
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = strokeColorRef.current;
+    const { x, y } = canvasPoint(e);
 
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -67,12 +100,8 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    ctx.strokeStyle = strokeColorRef.current;
+    const { x, y } = canvasPoint(e);
 
     ctx.lineTo(x, y);
     ctx.stroke();
@@ -113,11 +142,12 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
     }
   };
 
+  if (!isOpen) return null;
+
   return (
- <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
-      <div 
- className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true" aria-label={t.actions.drawSignature} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} tabIndex={-1}
+ className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
  <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
  <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
@@ -154,7 +184,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
  <div className="flex items-center gap-2">
  <span className="text-xs text-slate-500">{lang === 'bn' ? 'কালি:' : 'Ink:'}</span>
               {['#0f172a', '#1e3a8a', '#15803d'].map((color) => (
-                <button
+                <button type="button" aria-label={color} aria-pressed={strokeColor === color}
                   key={color}
                   onClick={() => setStrokeColor(color)}
                   style={{ backgroundColor: color }}

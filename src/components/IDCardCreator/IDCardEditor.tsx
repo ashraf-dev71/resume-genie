@@ -29,7 +29,6 @@ import { processUploadedImage } from '../../utils/helpers';
 import { INITIAL_STUDENT_ID_DATA } from '../../data/initialData';
 import { BANGLADESHI_UNIVERSITIES, BANGLADESHI_COLLEGES } from '../../data/bangladeshiData';
 import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
-import { ID_LABELS } from '../../lib/idCardLabels';
 
 interface IDCardEditorProps {
   data: StudentIDData;
@@ -51,7 +50,6 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const bn = lang === 'bn';
   const outLang: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
-  const L = ID_LABELS[outLang];
   const photoInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
@@ -86,17 +84,10 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
     onChange({ ...data, barcodeNumber: randomNum });
   };
 
-  const setBd = (patch: Partial<StudentIDData>) => {
-    const next = { ...data, ...patch };
-    // Keep generic fields in sync so every card design shows BD info.
- const classLine = [next.className, next.section && `${L.section} ${next.section}`, next.group, next.shift && `${next.shift} ${L.shift}`].filter(Boolean).join(' • ');
-    if (classLine) next.department = classLine;
-    if (next.designation) next.program = next.designation;
-    const batchLine = [next.session && `${L.session} ${next.session}`, next.roll && `${L.roll} ${next.roll}`].filter(Boolean).join(' • ');
-    if (batchLine) next.batch = batchLine;
-    if (next.guardianPhone) next.emergencyContact = next.guardianPhone;
-    onChange(next);
-  };
+  // BD fields are stored separately; the renderer DERIVES display lines from
+  // them. Never overwrite generic department/program/batch/emergency here —
+  // that destroyed the user's own text irreversibly when BD fields cleared.
+  const setBd = (patch: Partial<StudentIDData>) => onChange({ ...data, ...patch });
   const bdField = (labelEn: string, labelBn: string, field: keyof StudentIDData, ph: string) => (
     <div>
  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{lang === 'bn' ? labelBn : labelEn}</label>
@@ -116,7 +107,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
   ];
 
   return (
- <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 max-w-3xl mx-auto w-full">
+ <div className="no-print flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5 max-w-3xl mx-auto w-full">
       
       {/* Top Header Card */}
  <div className="flex flex-wrap items-center justify-between gap-3 p-4 rg-card rounded-lg">
@@ -142,7 +133,10 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
 
           <button
             type="button"
-            onClick={() => onChange(INITIAL_STUDENT_ID_DATA)}
+            onClick={() => {
+              const differs = JSON.stringify(data) !== JSON.stringify(INITIAL_STUDENT_ID_DATA);
+              if (!differs || window.confirm(bn ? 'নমুনা তথ্য বসালে আপনার বর্তমান কার্ডের তথ্য মুছে যাবে। চালিয়ে যাবেন?' : 'Loading the sample will replace your current card details. Continue?')) onChange(INITIAL_STUDENT_ID_DATA);
+            }}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] transition"
           >
  <RotateCcw className="w-3.5 h-3.5" />
@@ -170,7 +164,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
  <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => onChange({ ...data, layout: 'vertical' })}
+            onClick={() => onChange({ ...data, layout: 'vertical', designType: data.designType?.startsWith('horizontal-') ? 'standard-corporate' : data.designType })}
  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border text-xs font-bold transition ${
               data.layout === 'vertical'
                 ? 'bg-[#f0f6fc] dark:bg-[#1c2b3a] border-blue-600 text-[#1a6fc4] dark:text-[#4a9be8] shadow-xs ring-2 ring-[#2383e2]/20'
@@ -183,7 +177,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
 
           <button
             type="button"
-            onClick={() => onChange({ ...data, layout: 'horizontal' })}
+            onClick={() => onChange({ ...data, layout: 'horizontal', designType: data.designType && !data.designType.startsWith('horizontal-') ? (data.designType === 'university-classic' ? 'horizontal-campus' : 'horizontal-dualcol') : data.designType })}
  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border text-xs font-bold transition ${
               data.layout === 'horizontal'
                 ? 'bg-[#f0f6fc] dark:bg-[#1c2b3a] border-blue-600 text-[#1a6fc4] dark:text-[#4a9be8] shadow-xs ring-2 ring-[#2383e2]/20'
@@ -226,7 +220,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                 onClick={() => onChange({ 
                   ...data, 
                   designType: archetype.id as IDCardDesignType,
-                  layout: archetype.id === 'horizontal-dualcol' ? 'horizontal' : data.layout
+                  layout: archetype.id.startsWith('horizontal-') ? 'horizontal' : 'vertical'
                 })}
  className={`p-2 rounded-xl border text-left text-xs font-medium transition ${
                   data.designType === archetype.id
@@ -646,17 +640,17 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
  <label className="font-semibold text-slate-700 dark:text-slate-300">{t.idCard.qrPayload}</label>
               <button
                 type="button"
-                onClick={() => onChange({ ...data, qrPayload: `https://verify.edu/student/${data.idNumber || 'STU-001'}` })}
+                onClick={() => onChange({ ...data, qrPayload: '' })}
  className="text-[10px] text-[#2383e2] font-semibold hover:underline"
               >
-                {bn ? 'লিংক নিজে বসান' : 'Auto-fill Link'}
+                {bn ? 'লিংক মুছুন' : 'Clear link'}
               </button>
             </div>
             <input
               type="text"
               value={data.qrPayload}
               onChange={(e) => onChange({ ...data, qrPayload: e.target.value })}
-              placeholder={bn ? 'যেমন: https://youruniversity.edu/verify/student-id' : 'https://youruniversity.edu/verify/student-id'}
+              placeholder={bn ? 'নিজের যাচাই লিংক দিন — খালি থাকলে QR হবে না' : 'Your own verification link — empty means no QR'}
  className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-mono text-[11px]"
             />
           </div>

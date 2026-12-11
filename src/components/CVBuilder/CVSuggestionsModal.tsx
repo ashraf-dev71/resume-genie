@@ -9,7 +9,8 @@ interface CVSuggestionsModalProps {
   onClose: () => void;
   onApplySummary: (summaryText: string) => void;
   onAddBulletPoint: (bulletText: string) => void;
-  onAddSkills: (skills: string[]) => void;
+  /** Second arg: localized category name for a newly created category. */
+  onAddSkills: (skills: string[], categoryName?: string) => void;
   lang: Language;
   /** CV output language: inserted summary/bullets follow this. */
   cvLanguage?: Language;
@@ -26,6 +27,8 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
 }) => {
   const [selectedRoleIndex, setSelectedRoleIndex] = useState(0);
   const [copiedIndex, setCopiedIndex] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -33,10 +36,31 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
   const t = TRANSLATIONS[lang];
   const bn = lang === 'bn';
 
-  const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(id);
-    setTimeout(() => setCopiedIndex(null), 1800);
+  const handleCopy = async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyError(null);
+      setCopiedIndex(id);
+      setTimeout(() => setCopiedIndex(null), 1800);
+    } catch {
+      // Never claim success when the clipboard write failed.
+      setCopiedIndex(null);
+      setCopyError(id);
+      setTimeout(() => setCopyError(null), 2500);
+    }
+  };
+
+  const flashAdded = (id: string) => {
+    setAddedId(id);
+    setTimeout(() => setAddedId((cur) => (cur === id ? null : cur)), 2000);
+  };
+
+  const handleInsertSummary = (text: string) => {
+    if (!window.confirm(bn
+      ? 'এই সারসংক্ষেপ বসালে আপনার বর্তমান সারসংক্ষেপ বদলে যাবে। চালিয়ে যাবেন?'
+      : 'Inserting this will replace your current summary. Continue?')) return;
+    onApplySummary(text);
+    onClose();
   };
 
   return (
@@ -46,7 +70,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
- <div className="flex items-center justify-between px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
  <div className="flex items-center gap-2.5">
  <div className="p-2 rounded-xl bg-blue-100 dark:bg-[#1c2b3a] text-[#2383e2] dark:text-[#4a9be8]">
  <Sparkles className="w-5 h-5" />
@@ -62,6 +86,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label={t.actions.close}
  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
           >
  <X className="w-5 h-5" />
@@ -71,7 +96,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
         {/* Body Layout */}
  <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Roles Sidebar */}
- <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#e9e9e7] dark:border-[#2f2f2f] p-3 space-y-1 overflow-y-auto bg-[#f7f7f5]/50 dark:bg-[#202020]/40">
+ <div className="w-full md:w-64 max-h-44 md:max-h-none shrink-0 border-b md:border-b-0 md:border-r border-[#e9e9e7] dark:border-[#2f2f2f] p-3 space-y-1 overflow-y-auto bg-[#f7f7f5]/50 dark:bg-[#202020]/40">
  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 block mb-2">
               {bn ? 'পদ বাছুন' : 'Select Job Role'}
             </span>
@@ -96,7 +121,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
           </div>
 
           {/* Suggestions Content Area */}
- <div className="flex-1 overflow-y-auto p-6 space-y-6">
+ <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 min-w-0">
             {/* Header info */}
  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2f2f2f]">
               <div>
@@ -110,11 +135,17 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
 
               {/* Add all recommended skills button */}
               <button
-                onClick={() => onAddSkills(currentRole.recommendedSkills)}
+                onClick={() => {
+                  onAddSkills(currentRole.recommendedSkills,
+                    cvLanguage === 'bn' ? 'প্রধান দক্ষতা' : 'Core Competencies');
+                  flashAdded('skills');
+                }}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#2383e2] dark:text-[#4a9be8] hover:bg-[#e3eef9] border border-[#cfe3f5] dark:border-[#2c4a66]"
               >
  <Plus className="w-3.5 h-3.5" />
-                <span>{bn ? `প্রস্তাবিত দক্ষতা যোগ করুন (${currentRole.recommendedSkills.length})` : `Add Recommended Skills (${currentRole.recommendedSkills.length})`}</span>
+                <span>{addedId === 'skills'
+                  ? (bn ? 'দক্ষতা যোগ হয়েছে ✓' : 'Skills added ✓')
+                  : (bn ? `প্রস্তাবিত দক্ষতা যোগ করুন (${currentRole.recommendedSkills.length})` : `Add Recommended Skills (${currentRole.recommendedSkills.length})`)}</span>
               </button>
             </div>
 
@@ -158,13 +189,10 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
  className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7]/70 dark:hover:bg-slate-700"
                       >
  {copiedIndex === copyId ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
-                        <span>{copiedIndex === copyId ? (bn ? 'কপি হয়েছে' : 'Copied') : (bn ? 'কপি' : 'Copy')}</span>
+                        <span>{copiedIndex === copyId ? (bn ? 'কপি হয়েছে' : 'Copied') : copyError === copyId ? (bn ? 'কপি হয়নি — আবার চেষ্টা করুন' : 'Copy failed — try again') : (bn ? 'কপি' : 'Copy')}</span>
                       </button>
                       <button
-                        onClick={() => {
-                          onApplySummary(text);
-                          onClose();
-                        }}
+                        onClick={() => handleInsertSummary(text)}
  className="flex items-center gap-1 px-3 py-1 rounded text-[11px] font-semibold rg-btn-primary text-white shadow-xs"
                       >
  <Check className="w-3 h-3" />
@@ -196,18 +224,20 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                       <button
                         onClick={() => handleCopy(text, copyId)}
  className="p-1 rounded text-slate-500 hover:bg-[#e9e9e7] dark:hover:bg-slate-700"
-                        title={bn ? 'কপি করুন' : 'Copy to clipboard'}
+                        title={copyError === copyId ? (bn ? 'কপি হয়নি' : 'Copy failed') : (bn ? 'কপি করুন' : 'Copy to clipboard')}
+                        aria-label={copyError === copyId ? (bn ? 'কপি হয়নি' : 'Copy failed') : (bn ? 'কপি করুন' : 'Copy to clipboard')}
                       >
  {copiedIndex === copyId ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                       <button
                         onClick={() => {
                           onAddBulletPoint(text);
+                          flashAdded(copyId);
                         }}
  className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-[#2383e2] hover:text-white transition"
                       >
  <Plus className="w-3 h-3" />
-                        <span>{bn ? 'বুলেট যোগ করুন' : 'Add Bullet'}</span>
+                        <span>{addedId === copyId ? (bn ? 'যোগ হয়েছে ✓' : 'Added ✓') : (bn ? 'বুলেট যোগ করুন' : 'Add Bullet')}</span>
                       </button>
                     </div>
                   </div>

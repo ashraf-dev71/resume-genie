@@ -17,7 +17,7 @@ export const STEP_SECTIONS: Record<WizardStepId, string[]> = {
   experience: ['experience'],
   education: ['education'],
   skills: ['skills'],
-  more: ['projects', 'certifications', 'languages', 'references'],
+  more: ['projects', 'certifications', 'languages', 'references', 'custom'],
   design: [],
   download: [],
 };
@@ -294,4 +294,82 @@ export function translateSampleContent(data: CVData, toLang: Language): CVData |
     skillCategories: data.skillCategories.map((c) =>
       c.categoryName === categoryFrom ? { ...c, categoryName: categoryTo } : c),
   };
+}
+
+/**
+ * Shared CV-language switch for EVERY toggle (wizard, editor, preview,
+ * template modal). Untouched sample text is offered for translation via
+ * confirmFn (window.confirm in the UI; injectable for tests). User-edited
+ * text never matches a sample exactly, so it is never touched.
+ */
+export function changeCvLanguage(
+  data: CVData, next: Language, uiLang: Language,
+  confirmFn: (msg: string) => boolean = (m) => typeof window !== 'undefined' && window.confirm(m),
+): CVData {
+  const current: Language = data.outputLanguage === 'bn' ? 'bn' : 'en';
+  if (next === current) return data;
+  const translated = translateSampleContent(data, next);
+  if (translated && confirmFn(uiLang === 'bn'
+    ? 'নমুনা লেখাটা নতুন ভাষায় বদলে দেব? আপনার নিজের লেখা বদলাবে না।'
+    : 'Also switch the untouched sample text to the new language? Your own writing will not change.')) {
+    return { ...translated, outputLanguage: next };
+  }
+  return { ...data, outputLanguage: next };
+}
+
+/** Parse the comma-separated skills input. Called on blur/comma-commit,
+ * never per keystroke, so spaces inside a skill ("Microsoft Word") survive. */
+export function parseSkillsInput(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of text.split(',')) {
+    const skill = part.trim().replace(/\s+/g, ' ');
+    const key = skill.toLowerCase();
+    if (skill && !seen.has(key)) { seen.add(key); out.push(skill); }
+  }
+  return out;
+}
+
+/** Blank custom section — no fake hardcoded content to accidentally send. */
+export function blankCustomSection(): CVData['customSections'][number] {
+  const now = Date.now();
+  return {
+    id: `custom-${now}`, title: '',
+    items: [{ id: `item-${now}`, heading: '', subheading: '', date: '', bullets: [''] }],
+  };
+}
+
+export function customSectionHasContent(sec: CVData['customSections'][number]): boolean {
+  return filled(sec.title) || sec.items.some((i) =>
+    filled(i.heading) || filled(i.subheading) || filled(i.date) || i.bullets.some((b) => filled(b)));
+}
+
+/**
+ * ATS keyword match: whole-word/phrase matching (so "Java" does not match
+ * "JavaScript" and "cat" does not match "education"), duplicate keywords
+ * counted once (case-insensitive).
+ */
+export function matchKeywords(
+  haystackParts: (string | undefined | null)[], keywordText: string,
+): { pct: number; missing: string[]; total: number; matched: number } | null {
+  const seen = new Set<string>();
+  const keywords: string[] = [];
+  for (const raw of keywordText.split(/[,\n]/)) {
+    const kw = raw.trim().replace(/\s+/g, ' ');
+    const key = kw.toLowerCase();
+    if (kw && !seen.has(key)) { seen.add(key); keywords.push(kw); }
+  }
+  if (!keywords.length) return null;
+  const haystack = haystackParts.filter(Boolean).join(' \n ');
+  const missing = keywords.filter((kw) => {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return !new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(haystack);
+  });
+  const matched = keywords.length - missing.length;
+  return { pct: Math.round((matched / keywords.length) * 100), missing, total: keywords.length, matched };
+}
+
+/** Filled-skill count: whitespace-only entries never count. */
+export function countFilledSkills(data: CVData): number {
+  return data.skillCategories.reduce((n, c) => n + c.skills.filter((s) => filled(s)).length, 0);
 }

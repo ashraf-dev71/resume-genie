@@ -71,7 +71,7 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
   return (
  <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
       {/* Editor */}
- <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+ <div className="no-print flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
  <div className="max-w-xl mx-auto space-y-4">
  <div className="flex flex-wrap items-center justify-between gap-2">
  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{bn ? 'কভার লেটার' : 'Cover Letter'}</h2>
@@ -133,7 +133,7 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
       </div>
 
       {/* Preview */}
- <div className="flex-1 h-full overflow-auto rg-preview-stage p-4 sm:p-6 flex flex-col items-center">
+ <div className="print-preview flex-1 min-h-0 h-full overflow-auto rg-preview-stage p-4 sm:p-6 flex flex-col items-center">
  <div className="no-print flex gap-2 mb-4">
  <button onClick={downloadPDF} disabled={busy} className="rg-btn-primary px-4 py-2.5 min-h-[44px] rounded-md text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60">
  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}PDF
@@ -143,17 +143,17 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
           </button>
         </div>
 
- <div ref={docRef} id="cover-letter-node" className="bg-white text-slate-900 shadow-sm shrink-0"
+ <div ref={docRef} id="cover-letter-node" className="print-document bg-white text-slate-900 shadow-sm shrink-0"
           style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', boxSizing: 'border-box', padding: '18mm 20mm', fontFamily: outLang === 'bn' ? "'Hind Siliguri', sans-serif" : data.style === 'classic' ? 'Georgia, serif' : 'inherit' }}>
           {data.style === 'modern' ? (
             <header style={{ borderBottom: `3px solid ${accent}`, paddingBottom: 14, marginBottom: 22 }}>
-              <h1 style={{ fontSize: 26, fontWeight: 800, color: accent, margin: 0 }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
+              <h1 style={{ fontSize: 26, fontWeight: 800, color: accent, margin: 0, overflowWrap: 'anywhere' }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
               {data.senderTitle && <p style={{ margin: '2px 0', fontWeight: 600 }}>{data.senderTitle}</p>}
               <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{[data.email, data.phone, data.location].filter(Boolean).join('  ·  ')}</p>
             </header>
           ) : (
             <header style={{ marginBottom: 22, textAlign: data.style === 'classic' ? 'center' : 'left' }}>
-              <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
+              <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, overflowWrap: 'anywhere' }}>{data.senderName || (outLang === 'bn' ? 'আপনার নাম' : 'Your Name')}</h1>
               {data.senderTitle && <p style={{ margin: '2px 0', fontWeight: 600 }}>{data.senderTitle}</p>}
               <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{[data.email, data.phone, data.location].filter(Boolean).join('  ·  ')}</p>
               {data.style === 'classic' && <hr style={{ border: 'none', borderTop: `1px solid ${accent}`, marginTop: 12 }} />}
@@ -176,7 +176,7 @@ export const CoverLetterBuilder: React.FC<Props> = ({ data, lang, onChange, onSy
 
           <p style={{ fontSize: 13.5 }}>{data.greeting}</p>
           {paragraphs.map((para, i) => (
-            <p key={i} style={{ fontSize: 13.5, lineHeight: 1.75, margin: '0 0 12px', textAlign: 'justify' }}>{para}</p>
+            <p key={i} style={{ fontSize: 13.5, lineHeight: 1.75, margin: '0 0 12px', textAlign: 'justify', whiteSpace: 'pre-line' }}>{para}</p>
           ))}
           <p style={{ fontSize: 13.5, marginTop: 20 }}>{data.closing}</p>
           <p style={{ fontSize: 14, fontWeight: 800, color: data.style === 'minimal' ? '#0f172a' : accent }}>{data.senderName}</p>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Search, 
   X, 
@@ -17,6 +17,7 @@ import { CV_TEMPLATES, CATEGORY_LABELS, resolveTemplate, applyTemplate } from '.
 import { TRANSLATIONS } from '../../data/i18n';
 import { CVRenderer } from './CVRenderer';
 import { DocumentLanguageToggle } from '../DocumentLanguageToggle';
+import { changeCvLanguage } from '../../lib/wizard';
 
 interface CVTemplateModalProps {
   isOpen: boolean;
@@ -25,7 +26,10 @@ interface CVTemplateModalProps {
   onSelectTemplate: (template: CVTemplate) => void;
   lang: Language;
   currentCvData?: CVData;
-  onCvLanguageChange?: (lang: Language) => void;
+  /** Second arg carries the full next CV (sample text translated) when
+   * available — the owner should apply it instead of only the language. */
+  onCvLanguageChange?: (lang: Language, nextData?: CVData) => void;
+  onCvDataChange?: (data: CVData) => void;
 }
 
 export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
@@ -36,11 +40,33 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
   lang,
   currentCvData,
   onCvLanguageChange,
+  onCvDataChange,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<TemplateCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewTemplate, setPreviewTemplate] = useState<CVTemplate | null>(null);
   const [previewZoom, setPreviewZoom] = useState(0.7);
+  const [previewHeight, setPreviewHeight] = useState(1123);
+  const previewDocRef = useRef<HTMLDivElement>(null);
+
+  // Never reopen with a stale preview from the previous session.
+  const closeAll = () => { setPreviewTemplate(null); setPreviewZoom(0.7); onClose(); };
+  useEffect(() => {
+    if (!isOpen) { setPreviewTemplate(null); setPreviewZoom(0.7); }
+  }, [isOpen]);
+  useEffect(() => () => { setPreviewTemplate(null); }, []);
+  useEffect(() => {
+    if (previewTemplate && previewDocRef.current) {
+      setPreviewHeight(previewDocRef.current.offsetHeight || 1123);
+    }
+  }, [previewTemplate, currentCvData]);
+
+  const handleCvLanguage = (next: Language) => {
+    if (!currentCvData) { onCvLanguageChange?.(next); return; }
+    const nextData = changeCvLanguage(currentCvData, next, lang);
+    if (onCvDataChange) onCvDataChange(nextData);
+    else onCvLanguageChange?.(next, nextData);
+  };
 
   const t = TRANSLATIONS[lang];
 
@@ -313,20 +339,20 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Preview Toolbar */}
- <div className="flex items-center justify-between px-6 py-3 bg-white dark:bg-[#202020] border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-white dark:bg-[#202020] border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
             <div>
  <div className="flex items-center gap-2">
  <span className="font-bold text-slate-900 dark:text-white text-sm">
                   {lang === 'bn' ? (previewTemplate.nameBn ?? previewTemplate.name) : previewTemplate.name}
                 </span>
  <span className="text-[10px] font-semibold text-[#0f7b6c] bg-green-50 dark:bg-green-950/60 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">
-                  {previewTemplate.atsScore}% ATS Match
+                  {previewTemplate.atsScore}% ATS{lang === 'bn' ? ' মিল' : ' Match'}
                 </span>
               </div>
  <p className="text-xs text-slate-500">{lang === 'bn' ? (previewTemplate.descriptionBn ?? previewTemplate.description) : previewTemplate.description}</p>
             </div>
 
- <div className="flex items-center gap-3">
+ <div className="flex flex-wrap items-center gap-2 sm:gap-3">
  <div className="flex items-center gap-1 bg-[#f1f1ef] dark:bg-[#2f2f2f] p-1 rounded-lg">
                 <button
                   onClick={() => setPreviewZoom((z) => Math.max(0.4, z - 0.1))}
@@ -348,8 +374,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
               <button
                 onClick={() => {
                   onSelectTemplate(previewTemplate);
-                  setPreviewTemplate(null);
-                  onClose();
+                  closeAll();
                 }}
  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg rg-btn-primary text-white font-semibold text-xs shadow-md transition"
               >
@@ -367,15 +392,17 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
           </div>
 
           {/* Large Live Render Area */}
- <div className="flex-1 overflow-auto p-6 flex justify-center items-start bg-slate-200/70 dark:bg-[#191919]">
-            <div 
- className="transition-transform duration-150 origin-top shadow-sm rounded-sm border border-[#d9d9d6]/80 bg-white"
-              style={{
-                transform: `scale(${previewZoom})`,
-                marginBottom: `${(previewZoom - 1) * 350}px`,
-              }}
-            >
-              <CVRenderer data={previewCvData} />
+ <div className="flex-1 overflow-auto p-3 sm:p-6 bg-slate-200/70 dark:bg-[#191919]">
+            {/* Sized wrapper: layout box matches the scaled document, so
+                mobile never overflows sideways or clips the bottom. */}
+            <div className="mx-auto relative shrink-0"
+              style={{ width: `${Math.round(794 * previewZoom)}px`, height: `${Math.round(previewHeight * previewZoom)}px` }}>
+              <div ref={previewDocRef}
+ className="transition-transform duration-150 origin-top-left shadow-sm rounded-sm border border-[#d9d9d6]/80 bg-white absolute top-0 left-0"
+                style={{ width: '794px', transform: `scale(${previewZoom})`, transformOrigin: 'top left' }}
+              >
+                <CVRenderer data={previewCvData} />
+              </div>
             </div>
           </div>
         </div>
@@ -390,7 +417,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
- <div className="flex items-center justify-between px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
           <div>
  <div className="flex items-center gap-2">
  <Sparkles className="w-5 h-5 text-[#2383e2] dark:text-[#4a9be8]" />
@@ -403,7 +430,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             </p>
           </div>
           <button
-            onClick={onClose}
+            onClick={closeAll}
+            aria-label={t.actions.close}
  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
           >
  <X className="w-5 h-5" />
@@ -411,10 +439,10 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         </div>
 
         {currentCvData && onCvLanguageChange && (
- <div className="px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="px-4 sm:px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
             <DocumentLanguageToggle uiLang={lang}
               value={currentCvData.outputLanguage === 'bn' ? 'bn' : 'en'}
-              onChange={onCvLanguageChange}
+              onChange={handleCvLanguage}
               labelEn="CV Language / সিভির ভাষা" labelBn="সিভির ভাষা / CV Language" />
  <p className="mt-1 text-[11px] text-slate-400">
               {lang === 'bn'
@@ -425,7 +453,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         )}
 
         {/* Filter and Search Bar */}
- <div className="px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#202020]">
+ <div className="px-4 sm:px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#202020]">
           
           {/* Category Tabs */}
  <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
@@ -471,7 +499,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         </div>
 
         {/* Template Grid */}
- <div className="flex-1 overflow-y-auto p-6">
+ <div className="flex-1 overflow-y-auto p-4 sm:p-6">
  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredTemplates.map((template) => {
               const isSelected = template.id === resolveTemplate(selectedTemplateId).id;
@@ -488,7 +516,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                   <div 
                     onClick={() => {
                       onSelectTemplate(template);
-                      onClose();
+                      closeAll();
                     }}
  className="relative h-44 rounded-lg bg-[#f1f1ef] dark:bg-[#191919] border border-[#e9e9e7]/80 dark:border-[#2f2f2f] p-2 overflow-hidden flex flex-col justify-between cursor-pointer transition-transform"
                   >
@@ -519,7 +547,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectTemplate(template);
-                          onClose();
+                          closeAll();
                         }}
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#2383e2] text-white font-bold text-xs shadow-md hover:bg-[#1a6fc4]"
                       >
@@ -552,7 +580,9 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-[#2f2f2f]">
  <span className="capitalize font-medium flex items-center gap-1">
  <Layout className="w-3 h-3" />
-                        {template.layout.replace('-', ' ')}
+                        {lang === 'bn'
+                          ? ({ single: 'এক কলাম', 'two-column-left': 'দুই কলাম', 'two-column-right': 'দুই কলাম', 'modern-header': 'আধুনিক হেডার', 'harvard-classic': 'হার্ভার্ড ক্লাসিক', 'compact-ats': 'কমপ্যাক্ট ATS', boxed: 'বক্স', timeline: 'টাইমলাইন' } as Record<string, string>)[template.layout] ?? template.layout
+                          : template.layout.replace(/-/g, ' ')}
                       </span>
  <div className="flex items-center gap-1.5">
                         <button
@@ -584,10 +614,10 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         </div>
 
         {/* Modal Footer */}
- <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 flex items-center justify-between text-xs text-slate-500">
+ <div className="px-4 sm:px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 flex items-center justify-between text-xs text-slate-500">
           <span>{lang === 'bn' ? `${CV_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি টেমপ্লেট দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${CV_TEMPLATES.length} templates`}</span>
           <button
-            onClick={onClose}
+            onClick={closeAll}
  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300"
           >
             {t.actions.close}

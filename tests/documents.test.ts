@@ -1,9 +1,11 @@
 import assert from 'node:assert';
 import {
-  loadCVLibrary, loadCoverLibrary, mergeCVData, blankCVData, duplicateDocument,
+  loadCVLibrary, loadCoverLibrary, mergeCVData, mergeCoverData, blankCVData, duplicateDocument,
   removeDocument, renameDocument, serializeBackup, parseImport, serializeSingleCV,
-  LEGACY_CV_KEY, CV_LIBRARY_KEY,
+  sanitizeStudentIDData, sanitizeCertificateData, sanitizeSkillBadges,
+  LEGACY_CV_KEY, CV_LIBRARY_KEY, COVER_LIBRARY_KEY,
 } from '../src/lib/documents';
+import { saveToLocalStorage, safeSetItem } from '../src/utils/helpers';
 
 let passed = 0;
 const check = (name: string, fn: () => void) => { fn(); passed++; console.log('ok -', name); };
@@ -105,4 +107,185 @@ check('cover letter defaults from CV', () => {
   assert.ok(lib.documents[0].data.body.length > 50);
 });
 
-console.log(`\n${passed}/10 document tests passed`);
+
+
+// 11. Deep sanitize: corrupt nested CV data never leaks wrong types
+check('deep sanitize corrupt CV', () => {
+  const cv = mergeCVData({
+    summary: { evil: true },
+    profile: { fullName: { x: 1 }, email: 42, photoShape: 'triangle' },
+    experiences: [{}, null, 'junk', { id: 'e1', title: 'Dev', bullets: 'not-array' }, { id: 'e1', title: 'Dup', bullets: ['ok', 5, null] }],
+    skillCategories: [{ id: 's1', categoryName: 'Core', skills: 'React, TypeScript' }, { skills: [1, 'Go'] }],
+    educations: 'nope',
+    customSections: [{ title: 'X', items: [null, { heading: 'H', bullets: [true, 'b'] }] }],
+    activeSectionsOrder: ['experience', 7, 'experience', 'skills'],
+    fontFamily: 'comic', primaryColor: 'red', showPhoto: 'yes',
+    personalDetails: { fathersName: ['a'], nationality: 'Bangladeshi' },
+    references: [null, { name: 'Ref', phone: 123 }],
+  } as never);
+  assert.equal(cv.summary, '');
+  assert.equal(cv.profile.fullName, '');
+  assert.equal(cv.profile.email, '42');
+  assert.equal(cv.profile.photoShape, 'circle');
+  assert.equal(cv.experiences.length, 3);
+  assert.deepEqual(cv.experiences[0].bullets, []);
+  assert.equal(cv.experiences[1].title, 'Dev');
+  assert.deepEqual(cv.experiences[1].bullets, []);
+  assert.notEqual(cv.experiences[2].id, 'e1'); // duplicate id regenerated
+  assert.deepEqual(cv.experiences[2].bullets, ['ok']);
+  assert.deepEqual(cv.skillCategories[0].skills, ['React', 'TypeScript']);
+  assert.deepEqual(cv.skillCategories[1].skills, ['Go']);
+  assert.equal(cv.skillCategories[1].categoryName, '');
+  assert.deepEqual(cv.educations, []); // wrong type -> empty, not sample data
+  assert.equal(cv.customSections[0].items.length, 1);
+  assert.deepEqual(cv.customSections[0].items[0].bullets, ['b']);
+  assert.deepEqual(cv.activeSectionsOrder, ['experience', 'skills']);
+  assert.equal(cv.fontFamily, 'sans');
+  assert.ok(cv.primaryColor.startsWith('#'));
+  assert.equal(typeof cv.showPhoto, 'boolean');
+  assert.equal(cv.personalDetails?.fathersName, '');
+  assert.equal(cv.personalDetails?.nationality, 'Bangladeshi');
+  assert.equal(cv.references?.length, 1);
+  assert.equal(cv.references?.[0].phone, '123');
+  // sanitizing is idempotent (multi-tab echo guard relies on stable output)
+  assert.deepEqual(mergeCVData(cv), cv);
+});
+
+// 12. Cover sanitize: non-string body etc.
+check('deep sanitize corrupt cover', () => {
+  const cover = mergeCoverData({ body: { x: 1 }, greeting: null, style: 'fancy', primaryColor: 'blue', senderName: 'A' } as never);
+  assert.equal(cover.body, '');
+  assert.equal(cover.greeting, '');
+  assert.equal(cover.style, 'modern');
+  assert.ok(cover.primaryColor.startsWith('#'));
+  assert.equal(cover.senderName, 'A');
+  assert.ok(mergeCoverData(undefined).body.length > 50); // missing -> defaults
+});
+
+// 13. Badges / ID / certificate item filtering
+check('sanitize badges, ID, certificate', () => {
+  assert.deepEqual(sanitizeSkillBadges([null, 'x']), []);
+  const badges = sanitizeSkillBadges([
+    { id: 'b1', title: 'AWS', provider: 'Nope', level: 'God', showOnCV: 'yes' },
+    { id: 'b1', title: 'Dup' },
+  ]);
+  assert.equal(badges.length, 2);
+  assert.equal(badges[0].provider, 'Other');
+  assert.equal(badges[0].level, 'Beginner');
+  assert.equal(badges[0].showOnCV, false);
+  assert.notEqual(badges[1].id, 'b1');
+  const id = sanitizeStudentIDData({ studentName: { a: 1 }, layout: 'diagonal', primaryColor: 'red', roll: 5 });
+  assert.equal(id.studentName, '');
+  assert.equal(id.layout, 'vertical');
+  assert.ok(id.primaryColor.startsWith('#'));
+  assert.equal(id.roll, '5');
+  assert.ok(sanitizeStudentIDData(undefined).studentName.length > 0); // absent -> sample defaults
+  const cert = sanitizeCertificateData({ title: ['x'], sealStyle: 'plastic', recipientName: 'Mim' });
+  assert.equal(cert.title, '');
+  assert.equal(cert.sealStyle, 'gold');
+  assert.equal(cert.recipientName, 'Mim');
+});
+
+// 14. Import validation: duplicate ids, bad meta, cover activeId honored
+check('import dedupes ids and honors cover activeId', () => {
+  const text = JSON.stringify({
+    app: 'resumegenie', version: 4,
+    cvLibrary: {
+      activeId: 'missing',
+      documents: [
+        { id: 'same', name: 42, updatedAt: 'yesterday', data: { profile: { fullName: 'One' } } },
+        { id: 'same', name: '  Two  ', updatedAt: -5, data: { summary: {} } },
+        null,
+        { name: 'No id', data: {} },
+      ],
+    },
+    coverLibrary: {
+      activeId: 'c2',
+      documents: [
+        { id: 'c1', name: 'First', updatedAt: 1, data: { body: 'a' } },
+        { id: 'c2', name: 'Second', updatedAt: 2, data: { body: { x: 1 } } },
+      ],
+    },
+  });
+  const parsed = parseImport(text);
+  assert.equal(parsed.kind, 'backup');
+  assert.equal(parsed.cv?.documents.length, 3);
+  const ids = parsed.cv!.documents.map((d) => d.id);
+  assert.equal(new Set(ids).size, 3);
+  assert.equal(parsed.cv?.activeId, ids[0]); // unknown activeId -> first
+  assert.equal(parsed.cv?.documents[0].name, 'My CV'); // non-string name sanitized
+  assert.equal(parsed.cv?.documents[1].name, 'Two');
+  assert.ok(parsed.cv!.documents.every((d) => typeof d.updatedAt === 'number' && d.updatedAt > 0));
+  assert.equal(parsed.cv?.documents[1].data.summary, '');
+  assert.equal(parsed.cover?.activeId, 'c2'); // honored, not forced to first
+  assert.equal(parsed.cover?.documents[1].data.body, '');
+});
+
+// 15. Backup includes ID/cert/badges; old backups without extras still parse
+check('backup extras round-trip + old backup compat', () => {
+  const cv = loadCVLibrary(store({}));
+  const cover = loadCoverLibrary(store({}));
+  const text = serializeBackup(cv, cover, {
+    idCard: sanitizeStudentIDData({ studentName: 'Mim', idNumber: 'S-1' }),
+    certificate: sanitizeCertificateData({ recipientName: 'Mim', title: 'Merit' }),
+    skillBadges: sanitizeSkillBadges([{ id: 'b1', title: 'AWS', showOnCV: true }]),
+  });
+  const parsed = parseImport(text);
+  assert.equal(parsed.idCard?.studentName, 'Mim');
+  assert.equal(parsed.certificate?.title, 'Merit');
+  assert.equal(parsed.skillBadges?.length, 1);
+  assert.equal(parsed.skillBadges?.[0].showOnCV, true);
+  const old = parseImport(serializeBackup(cv, cover)); // pre-extras format
+  assert.equal(old.kind, 'backup');
+  assert.equal(old.idCard, undefined);
+  assert.equal(old.skillBadges, undefined);
+  assert.ok(old.cv?.documents.length);
+});
+
+// 16. Load libraries dedupe ids / sanitize meta from storage
+check('library load dedupes and sanitizes', () => {
+  const saved = {
+    activeId: 'dup',
+    documents: [
+      { id: 'dup', name: '', updatedAt: 'x', data: { experiences: [{}] } },
+      { id: 'dup', name: 'B', updatedAt: 5, data: {} },
+    ],
+  };
+  const lib = loadCVLibrary(store({ [CV_LIBRARY_KEY]: JSON.stringify(saved) }));
+  assert.equal(lib.documents.length, 2);
+  assert.notEqual(lib.documents[0].id, lib.documents[1].id);
+  assert.equal(lib.documents[0].name, 'My CV');
+  assert.deepEqual(lib.documents[0].data.experiences[0].bullets, []);
+  const coverLib = loadCoverLibrary(store({
+    [COVER_LIBRARY_KEY]: JSON.stringify({ activeId: 'x', documents: [{ id: 'x', name: 'L', updatedAt: 1, data: { body: null } }] }),
+  }));
+  assert.equal(coverLib.documents[0].data.body, '');
+});
+
+// 17. saveToLocalStorage reports quota failure honestly
+check('save returns false on quota', () => {
+  const g = globalThis as Record<string, unknown>;
+  const prev = g.localStorage;
+  const backing = new Map<string, string>();
+  g.localStorage = {
+    getItem: (k: string) => backing.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (v.length > 10) throw new Error('QuotaExceededError');
+      backing.set(k, v);
+    },
+    removeItem: (k: string) => { backing.delete(k); },
+  };
+  const prevWarn = console.warn;
+  console.warn = () => {};
+  try {
+    assert.equal(saveToLocalStorage('k', { a: 1 }), true);
+    assert.equal(saveToLocalStorage('k', { big: 'x'.repeat(100) }), false);
+    assert.equal(safeSetItem('k', 'short'), true);
+    assert.equal(safeSetItem('k', 'x'.repeat(100)), false);
+  } finally {
+    console.warn = prevWarn;
+    g.localStorage = prev;
+  }
+});
+
+console.log(`\n${passed} document tests passed`);

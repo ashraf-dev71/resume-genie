@@ -77,13 +77,13 @@ ok(bank.outputLanguage === 'en', 'English template deterministically resets CV l
 
 // ID + certificate BD sets
 ok(ID_CARD_TEMPLATES.length === 15 && CERTIFICATE_TEMPLATES.length === 15, 'ID/cert still 15 each');
-ok(ID_CARD_TEMPLATES.filter((t) => t.category === 'bangladesh').length >= 8, 'BD ID templates');
+ok(ID_CARD_TEMPLATES.filter((t) => t.category === 'bangladesh' || t.bangladesh).length >= 8, 'BD ID templates');
 for (const id of ['madrasa-student-bd', 'garments-worker-bd', 'coaching-centre-bd', 'bangla-id-bd']) {
   ok(ID_CARD_TEMPLATES.some((t) => t.id === id), `BD ID ${id}`);
 }
 ok(resolveIDTemplate('school-horizontal').id === 'school-student', 'removed ID fallback');
 ok(resolveIDTemplate('minimal-clean').id === 'employee-office', 'removed minimal ID fallback');
-ok(CERTIFICATE_TEMPLATES.filter((t) => t.category === 'bangladesh').length >= 8, 'BD cert templates');
+ok(CERTIFICATE_TEMPLATES.filter((t) => t.category === 'bangladesh' || t.bangladesh).length >= 8, 'BD cert templates');
 for (const id of ['annual-sports-bd', 'bangla-certificate', 'madrasa-certificate', 'ngo-training-bd']) {
   ok(CERTIFICATE_TEMPLATES.some((t) => t.id === id), `BD cert ${id}`);
 }
@@ -98,3 +98,29 @@ ok(TRANSLATIONS.bn.cvHeadings.references === 'রেফারেন্স', 'BN 
 ok(TRANSLATIONS.bn.cvHeadings.declaration === 'ঘোষণা', 'BN declaration heading');
 
 console.log(`bangladesh.test: ${n}/${n} passed (CV ${CV_TEMPLATES.length} + ID ${ID_CARD_TEMPLATES.length} + Cert ${CERTIFICATE_TEMPLATES.length} = ${CV_TEMPLATES.length + ID_CARD_TEMPLATES.length + CERTIFICATE_TEMPLATES.length})`);
+
+// --- Regression: localized personal values + preset leaves fields empty ---
+import { educationFromPreset, localizePlace } from '../src/lib/bangladesh';
+const pdCv = {
+  ...blank, showPersonalDetails: true,
+  personalDetails: { ...EMPTY_PERSONAL_DETAILS, nationality: 'Bangladeshi', maritalStatus: 'Single',
+    religion: 'Islam', district: 'Cumilla', division: 'Chattogram' },
+};
+const bnRows = personalDetailRows(pdCv, 'bn');
+const bnVal = (label: string) => bnRows.find((r) => r.label === label)?.value;
+ok(bnVal('জাতীয়তা') === 'বাংলাদেশি', 'bn nationality value localized');
+ok(bnVal('বৈবাহিক অবস্থা') === 'অবিবাহিত', 'bn marital value localized');
+ok(bnVal('ধর্ম') === 'ইসলাম', 'bn religion value localized');
+ok(bnVal('জেলা') === 'কুমিল্লা', 'bn district value localized');
+ok(bnVal('বিভাগ') === 'চট্টগ্রাম', 'bn division value localized');
+const enRows = personalDetailRows({ ...pdCv, personalDetails: { ...pdCv.personalDetails, district: 'কুমিল্লা', maritalStatus: 'বিবাহিত' } }, 'en');
+ok(enRows.find((r) => r.label === 'District')?.value === 'Cumilla', 'en district from Bangla value');
+ok(enRows.find((r) => r.label === 'Marital Status')?.value === 'Married', 'en marital from Bangla value');
+ok(localizePlace('Nowhere', 'bn', BD_DISTRICTS) === 'Nowhere', 'unknown place printed as typed');
+for (const preset of BD_EDUCATION_PRESETS) {
+  const row = educationFromPreset(preset);
+  ok(row.degree === preset.degree && row.board === '' && row.group === '' && row.grade === ''
+    && row.institution === '' && row.startDate === '' && row.endDate === '',
+    `preset ${preset.id}: degree only, no fake board/group/grade`);
+}
+console.log(`bangladesh regression: ${n} checks total`);

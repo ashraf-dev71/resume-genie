@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Award, 
   Plus, 
@@ -36,13 +36,29 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
     provider: 'Google',
     credentialId: '',
     verificationUrl: '',
-    issueDate: '2024',
+    issueDate: '',
     level: 'Specialist',
-    showOnCV: true,
+    showOnCV: false,
   });
 
   const t = TRANSLATIONS[lang];
   const bn = lang === 'bn';
+  const [notice, setNotice] = useState('');
+  const pendingSyncRef = useRef(false);
+  const syncRef = useRef(onSyncWithCV); syncRef.current = onSyncWithCV;
+  // App's sync reads its badges state, so call it AFTER the badges prop
+  // updates (calling it in the same tick would sync the stale list).
+  useEffect(() => {
+    if (!pendingSyncRef.current) return;
+    pendingSyncRef.current = false;
+    syncRef.current();
+  }, [badges]);
+  const changeAndSync = (updated: SkillBadge[], msg: string) => {
+    pendingSyncRef.current = true;
+    onChange(updated);
+    setNotice(msg);
+  };
+  const syncedMsg = bn ? 'সিভিতে সিঙ্ক হয়েছে ✓' : 'Synced to your CV ✓';
   const levelBn: Record<string,string> = { Beginner: 'শিক্ষানবিশ', Intermediate: 'মাঝারি', Advanced: 'উন্নত', Specialist: 'বিশেষজ্ঞ', Expert: 'দক্ষ' };
 
   const popularPresets: Omit<SkillBadge, 'id'>[] = [
@@ -50,70 +66,74 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
       title: 'Google Cloud Professional Cloud Architect',
       provider: 'Google',
       iconType: 'cloud',
-      credentialId: 'GCP-PCA-2024',
-      verificationUrl: 'https://cloud.google.com/certification',
-      issueDate: '2024',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Specialist',
-      showOnCV: true,
+      showOnCV: false,
     },
     {
       title: 'AWS Certified Solutions Architect - Associate',
       provider: 'AWS',
       iconType: 'server',
-      credentialId: 'AWS-SAA-9021',
-      verificationUrl: 'https://aws.amazon.com/verification',
-      issueDate: '2023',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Advanced',
-      showOnCV: true,
+      showOnCV: false,
     },
     {
       title: 'Meta Front-End Developer Professional Certificate',
       provider: 'Meta',
       iconType: 'code',
-      credentialId: 'META-FED-8841',
-      verificationUrl: 'https://coursera.org/verify/meta',
-      issueDate: '2023',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Specialist',
-      showOnCV: true,
+      showOnCV: false,
     },
     {
       title: 'Microsoft Certified: Azure Fundamentals (AZ-900)',
       provider: 'Microsoft',
       iconType: 'shield',
-      credentialId: 'MSFT-AZ900-3312',
-      verificationUrl: 'https://learn.microsoft.com',
-      issueDate: '2023',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Intermediate',
-      showOnCV: true,
+      showOnCV: false,
     },
     {
       title: 'DeepLearning.AI Machine Learning Specialization',
       provider: 'Coursera',
       iconType: 'book',
-      credentialId: 'COURSERA-ML-5521',
-      verificationUrl: 'https://coursera.org/verify/ml',
-      issueDate: '2024',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Advanced',
-      showOnCV: true,
+      showOnCV: false,
     },
     {
       title: 'Harvard CS50: Introduction to Computer Science',
       provider: 'Harvard',
       iconType: 'book',
-      credentialId: 'CS50x-2023-9912',
-      verificationUrl: 'https://cs50.harvard.edu/certificates',
-      issueDate: '2023',
+      credentialId: '',
+      verificationUrl: '',
+      issueDate: '',
       level: 'Intermediate',
-      showOnCV: true,
+      showOnCV: false,
     }
   ];
 
   const handleAddPreset = (preset: Omit<SkillBadge, 'id'>) => {
+    if (badges.some((b) => b.title.trim().toLowerCase() === preset.title.trim().toLowerCase() && b.provider === preset.provider)) {
+      setNotice(bn ? 'এই ব্যাজ আগেই যোগ করা আছে' : 'That badge is already added');
+      return;
+    }
     const item: SkillBadge = {
       ...preset,
       id: `badge-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
     };
-    onChange([...badges, item]);
+    changeAndSync([...badges, item], bn ? 'নমুনা ব্যাজ যোগ হয়েছে — নিজের আইডি/লিংক/তারিখ বসান, তারপর সিভিতে দেখান চালু করুন' : 'Sample badge added — add your own ID/link/date, then turn on Show on CV');
   };
 
   const handleCreateBadge = () => {
@@ -123,33 +143,37 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
       title: newBadge.title || 'Certified Specialist',
       provider: (newBadge.provider as any) || 'Google',
       iconType: 'cloud',
-      credentialId: newBadge.credentialId || 'ID-12345',
-      verificationUrl: newBadge.verificationUrl || 'https://verify.example.com',
-      issueDate: newBadge.issueDate || '2024',
+      credentialId: newBadge.credentialId || '',
+      verificationUrl: newBadge.verificationUrl || '',
+      issueDate: newBadge.issueDate || '',
       level: (newBadge.level as any) || 'Specialist',
       showOnCV: newBadge.showOnCV ?? true,
     };
-    onChange([...badges, item]);
+    if (badges.some((b) => b.title.trim().toLowerCase() === item.title.trim().toLowerCase() && b.provider === item.provider)) {
+      setNotice(bn ? 'এই ব্যাজ আগেই যোগ করা আছে' : 'That badge is already added');
+      return;
+    }
+    changeAndSync([...badges, item], syncedMsg);
     setIsAdding(false);
     setNewBadge({
       title: '',
       provider: 'Google',
       credentialId: '',
       verificationUrl: '',
-      issueDate: '2024',
+      issueDate: '',
       level: 'Specialist',
       showOnCV: true,
     });
   };
 
   const toggleShowOnCV = (id: string) => {
-    onChange(
-      badges.map((b) => (b.id === id ? { ...b, showOnCV: !b.showOnCV } : b))
-    );
+    changeAndSync(badges.map((b) => (b.id === id ? { ...b, showOnCV: !b.showOnCV } : b)), syncedMsg);
   };
 
   const deleteBadge = (id: string) => {
-    onChange(badges.filter((b) => b.id !== id));
+    const badge = badges.find((b) => b.id === id);
+    if (!window.confirm(bn ? `"${badge?.title ?? ''}" ব্যাজটি মুছে ফেলবেন? সিভি থেকেও সরবে।` : `Delete "${badge?.title ?? ''}"? It will also be removed from your CV.`)) return;
+    changeAndSync(badges.filter((b) => b.id !== id), syncedMsg);
   };
 
   const getProviderBadgeColor = (provider: string) => {
@@ -183,6 +207,13 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
         </div>
 
  <div className="flex items-center gap-2">
+          <button type="button"
+            onClick={() => { onSyncWithCV(); setNotice(syncedMsg); }}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl rg-icon-btn text-xs font-semibold transition"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{bn ? 'সিভিতে সিঙ্ক করুন' : 'Sync to CV'}</span>
+          </button>
           <button
             onClick={() => setIsAdding(true)}
  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl rg-btn-primary text-white text-xs font-semibold shadow-xs transition"
@@ -193,6 +224,8 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
         </div>
       </div>
 
+      {notice && <div role="status" aria-live="polite" className="px-4 py-2.5 rounded-lg bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-xs font-semibold text-green-800 dark:text-green-300">{notice}</div>}
+
       {/* Quick Add Popular Badges Carousel / Grid */}
  <div className="rg-card rounded-lg p-5 space-y-3">
  <div className="flex items-center justify-between">
@@ -200,15 +233,15 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <Sparkles className="w-4 h-4 text-gray-500" />
             <span>{t.skillBadges.presetBadges}</span>
           </span>
- <span className="text-[11px] text-slate-400">{bn ? 'এক ক্লিকে যাচাই করা সনদ যোগ করুন' : '1-Click to add verified credentials'}</span>
+ <span className="text-[11px] text-slate-400">{bn ? 'নমুনা — নিজের সনদ আইডি, লিংক ও তারিখ বসাতে হবে' : 'Samples — add your own credential ID, link and date'}</span>
         </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
           {popularPresets.map((preset, idx) => (
-            <button
+            <button type="button" disabled={badges.some((b) => b.title === preset.title && b.provider === preset.provider)}
               key={idx}
               onClick={() => handleAddPreset(preset)}
- className="p-3 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/70 hover:border-blue-400 dark:hover:border-blue-600 bg-[#f7f7f5]/60 dark:bg-[#2f2f2f]/40 text-left transition group hover:shadow-xs"
+ className="p-3 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/70 hover:border-blue-400 dark:hover:border-blue-600 bg-[#f7f7f5]/60 dark:bg-[#2f2f2f]/40 text-left transition group hover:shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
  <div className="flex items-center justify-between mb-1">
  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${getProviderBadgeColor(preset.provider)}`}>
@@ -219,7 +252,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1 group-hover:text-[#2383e2] transition">
                 {preset.title}
               </h4>
- <span className="text-[10px] text-slate-400 block mt-0.5">{bn ? (levelBn[preset.level] ?? preset.level) : preset.level} • {preset.issueDate}</span>
+ <span className="text-[10px] text-slate-400 block mt-0.5">{bn ? (levelBn[preset.level] ?? preset.level) : preset.level} • {bn ? 'নমুনা' : 'Sample'}</span>
             </button>
           ))}
         </div>
@@ -230,7 +263,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
  <div className="rg-card rounded-lg p-5 !border-[#2383e2]/60 space-y-4 animate-in fade-in">
  <div className="flex items-center justify-between">
  <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              {bn ? 'যাচাই করা সনদ / ব্যাজ যোগ করুন' : 'Add Verified Credential / Badge'}
+              {bn ? 'নিজের সনদ / ব্যাজ যোগ করুন' : 'Add Your Credential / Badge'}
             </h3>
             <button
               onClick={() => setIsAdding(false)}
@@ -290,6 +323,12 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
             </div>
 
             <div>
+ <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'পাওয়ার তারিখ / সাল' : 'Issue Date / Year'}</label>
+              <input type="text" placeholder={bn ? 'যেমন: ২০২৫ / জানুয়ারি ২০২৫' : 'e.g. 2025 / Jan 2025'} value={newBadge.issueDate}
+                onChange={(e) => setNewBadge({ ...newBadge, issueDate: e.target.value })}
+ className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white" />
+            </div>
+            <div>
  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{bn ? 'যাচাইয়ের লিংক' : 'Public Verification URL'}</label>
               <input
                 type="text"
@@ -321,7 +360,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
       {/* User's Badges Showcase */}
  <div className="space-y-3">
  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-          {bn ? `আপনার যাচাই করা ব্যাজ (${badges.length}টি)` : `Your Verified Showcase (${badges.length} Badges)`}
+          {bn ? `আপনার ব্যাজ (${badges.length}টি)` : `Your Badges (${badges.length})`}
         </span>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -346,7 +385,7 @@ export const SkillBadgesManager: React.FC<SkillBadgesManagerProps> = ({
                       {badge.title}
                     </h4>
  <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
-                      {bn ? 'আইডি' : 'ID'}: {badge.credentialId}
+                      {badge.credentialId ? `${bn ? 'আইডি' : 'ID'}: ${badge.credentialId}` : (bn ? 'আইডি দেওয়া হয়নি' : 'No credential ID yet')}{badge.issueDate ? ` • ${badge.issueDate}` : ''}
                     </span>
                   </div>
                 </div>

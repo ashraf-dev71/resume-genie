@@ -1,5 +1,13 @@
 // Heavy export libraries are loaded on demand (dynamic import) to keep the initial bundle small.
 
+/** Keep Unicode (e.g. Bangla) letters/marks in filenames; only strip path-unsafe chars. */
+export function safeExportFilename(filename: string, ext: string): string {
+  const base = filename.replace(/[^\p{L}\p{N}\p{M}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'document';
+  return `${base}.${ext}`;
+}
+const exportFilter = (node: Node) =>
+  !(node instanceof HTMLElement && (node.classList.contains('no-print') || node.classList.contains('export-excluded')));
+
 /**
  * Scans upward from targetSplitY on a canvas to find a horizontal row band
  * that has no text or bullet content, preventing text from being sliced in half across pages.
@@ -144,7 +152,7 @@ async function captureElementDirect(
         width: naturalWidth,
         height: naturalHeight,
         backgroundColor: '#ffffff',
-        filter: (node) => !(node instanceof HTMLElement && node.classList.contains('no-print')),
+        filter: exportFilter,
       });
     } catch (err1) {
       console.warn('Initial toPng failed, retrying with fontEmbedCSS fallback...', err1);
@@ -156,7 +164,7 @@ async function captureElementDirect(
         width: naturalWidth,
         height: naturalHeight,
         backgroundColor: '#ffffff',
-        filter: (node) => !(node instanceof HTMLElement && node.classList.contains('no-print')),
+        filter: exportFilter,
       });
     }
 
@@ -180,7 +188,7 @@ export const downloadElementAsPNG = async (
     if (!dataUrl || dataUrl.length < 1000) return false;
 
     const link = document.createElement('a');
-    link.download = `${filename.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+    link.download = safeExportFilename(filename, 'png');
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
@@ -191,6 +199,18 @@ export const downloadElementAsPNG = async (
     return false;
   }
 };
+
+/** Place image inside page box without stretching (contain, centred). */
+function addImageContain(pdf: any, dataUrl: string, pageW: number, pageH: number, imgW: number, imgH: number) {
+  const scale = Math.min(pageW / imgW, pageH / imgH);
+  const w = imgW * scale, h = imgH * scale;
+  pdf.addImage(dataUrl, 'PNG', (pageW - w) / 2, (pageH - h) / 2, w, h, undefined, 'FAST');
+}
+async function loadImage(dataUrl: string): Promise<HTMLImageElement> {
+  const img = new Image(); img.src = dataUrl;
+  await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+  return img;
+}
 
 /**
  * Downloads a DOM element as a formatted PDF file with guaranteed full-width content
@@ -215,7 +235,7 @@ export const downloadElementAsPDF = async (
       return false;
     }
 
-    const cleanFilename = `${filename.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+    const cleanFilename = safeExportFilename(filename, 'pdf');
 
     // 1. CR80 ID Card
     if (format === 'cr80') {
@@ -228,7 +248,8 @@ export const downloadElementAsPDF = async (
         unit: 'mm',
         format: [width, height],
       });
-      pdf.addImage(dataUrl, 'PNG', 0, 0, width, height, undefined, 'FAST');
+      const crImg = await loadImage(dataUrl);
+      addImageContain(pdf, dataUrl, width, height, crImg.width, crImg.height);
       pdf.save(cleanFilename);
       return true;
     }
@@ -240,7 +261,8 @@ export const downloadElementAsPDF = async (
         unit: 'mm',
         format: 'a4',
       });
-      pdf.addImage(dataUrl, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+      const lsImg = await loadImage(dataUrl);
+      addImageContain(pdf, dataUrl, 297, 210, lsImg.width, lsImg.height);
       pdf.save(cleanFilename);
       return true;
     }
@@ -257,13 +279,13 @@ export const downloadElementAsPDF = async (
     const totalHeightMm = (img.height * 210) / img.width;
 
     // Single-page CV
-    if (totalHeightMm <= 297 + 5) {
+    if (totalHeightMm <= 297) {
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
         format: 'a4',
       });
-      pdf.addImage(dataUrl, 'PNG', 0, 0, 210, Math.min(totalHeightMm, 297), undefined, 'FAST');
+      pdf.addImage(dataUrl, 'PNG', 0, 0, 210, totalHeightMm, undefined, 'FAST');
       pdf.save(cleanFilename);
       return true;
     }
@@ -296,7 +318,9 @@ export const downloadElementAsPDF = async (
     ctx.drawImage(img, 0, 0);
 
     const a4Ratio = 297 / 210; // 1.4142857
+    const TOP_MARGIN_MM = 8;
     const pageCanvasHeight = Math.floor(fullCanvas.width * a4Ratio);
+    const laterPageCanvasHeight = Math.floor(fullCanvas.width * ((297 - TOP_MARGIN_MM) / 210));
 
     const pdf = new jsPDF({
       orientation: 'portrait',
@@ -309,8 +333,9 @@ export const downloadElementAsPDF = async (
 
     while (currentY < fullCanvas.height) {
       const remainingHeight = fullCanvas.height - currentY;
+      const thisPageHeight = pageIndex > 0 ? laterPageCanvasHeight : pageCanvasHeight;
 
-      if (remainingHeight <= pageCanvasHeight + 20) {
+      if (remainingHeight <= thisPageHeight) {
         // Last page slice
         const sliceCanvas = document.createElement('canvas');
         sliceCanvas.width = fullCanvas.width;
@@ -328,14 +353,14 @@ export const downloadElementAsPDF = async (
 
         if (pageIndex > 0) pdf.addPage();
         const sliceHeightMm = (remainingHeight * 210) / fullCanvas.width;
-        const topMarginMm = pageIndex > 0 ? 8 : 0;
+        const topMarginMm = pageIndex > 0 ? TOP_MARGIN_MM : 0;
         pdf.addImage(
           sliceCanvas.toDataURL('image/png', 0.98),
           'PNG',
           0,
           topMarginMm,
           210,
-          Math.min(sliceHeightMm, 297 - topMarginMm),
+          sliceHeightMm,
           undefined,
           'FAST'
         );
@@ -343,8 +368,8 @@ export const downloadElementAsPDF = async (
       }
 
       // Find clean section break in the bottom 18% of this page
-      const targetSplitY = currentY + pageCanvasHeight;
-      const searchRange = Math.floor(pageCanvasHeight * 0.18);
+      const targetSplitY = currentY + thisPageHeight;
+      const searchRange = Math.floor(thisPageHeight * 0.18);
       const splitY = findCleanSplitPoint(ctx, fullCanvas.width, targetSplitY, searchRange);
 
       const sliceHeight = splitY - currentY;
@@ -364,14 +389,14 @@ export const downloadElementAsPDF = async (
 
       if (pageIndex > 0) pdf.addPage();
       const sliceHeightMm = (sliceHeight * 210) / fullCanvas.width;
-      const topMarginMm = pageIndex > 0 ? 8 : 0;
+      const topMarginMm = pageIndex > 0 ? TOP_MARGIN_MM : 0;
       pdf.addImage(
         sliceCanvas.toDataURL('image/png', 0.98),
         'PNG',
         0,
         topMarginMm,
         210,
-        Math.min(sliceHeightMm, 297 - topMarginMm),
+        sliceHeightMm,
         undefined,
         'FAST'
       );

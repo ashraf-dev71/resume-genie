@@ -143,3 +143,14 @@ ok(CERTIFICATE_TEMPLATES.find((t) => t.id === 'bangla-certificate')!.outputLangu
 ok(!hasLatinWord('মেধা সনদপত্র'), 'sanity: latin detector');
 
 console.log(`language.test: ${n} checks passed`);
+
+// --- Regression: Bangla CV personal VALUES are Bangla, not just labels ---
+import { EMPTY_PERSONAL_DETAILS } from '../src/lib/bangladesh';
+const pdBlank = blankCVData();
+pdBlank.showPersonalDetails = true;
+pdBlank.personalDetails = { ...EMPTY_PERSONAL_DETAILS, nationality: 'Bangladeshi',
+  maritalStatus: 'Married', religion: 'Islam', district: 'Dhaka', division: 'Dhaka' };
+for (const row of personalDetailRows(pdBlank, 'bn')) {
+  ok(hasBn(row.value), `personal bn value is Bangla: ${row.label}=${row.value}`);
+}
+console.log(`language regression: ${n} checks total`);

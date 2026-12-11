@@ -12,7 +12,7 @@ const ok = (cond: unknown, msg: string) => { assert.ok(cond, msg); n++; };
 // Steps cover all editor sections exactly once (except design/download)
 const sections = WIZARD_STEPS.flatMap((s) => STEP_SECTIONS[s]);
 assert.deepStrictEqual([...sections].sort(),
-  ['certifications', 'education', 'experience', 'languages', 'profile', 'projects', 'references', 'skills', 'summary']);
+  ['certifications', 'custom', 'education', 'experience', 'languages', 'profile', 'projects', 'references', 'skills', 'summary']);
 n++;
 
 // Blank CV: nothing complete except design (template preset), mostly empty
@@ -114,3 +114,55 @@ ok(resolveCertificateTemplate('course-cert-04').id === 'course-completion', 'leg
 ok(resolveCertificateTemplate('sport-cert-01').id === 'sports-champion', 'legacy sports cert fallback');
 ok(resolveCertificateTemplate(undefined).id === CERTIFICATE_TEMPLATES[0].id, 'undefined cert fallback');
 console.log(`templates total: CV ${CV_TEMPLATES.length} + ID ${ID_CARD_TEMPLATES.length} + Cert ${CERTIFICATE_TEMPLATES.length} = ${CV_TEMPLATES.length + ID_CARD_TEMPLATES.length + CERTIFICATE_TEMPLATES.length}`);
+
+// --- Regression: shared language switch / skills parse / ATS keywords / custom ---
+import {
+  changeCvLanguage, parseSkillsInput, blankCustomSection,
+  customSectionHasContent, matchKeywords, countFilledSkills,
+} from '../src/lib/wizard';
+import { applyTemplate, resolveTemplate as resolveTpl2 } from '../src/data/templates';
+
+// Untouched sample translates via shared handler only when confirmed
+const enCv = { ...blankCVData(), outputLanguage: 'en' as const, summary: teacher.summaryEn,
+  profile: { ...blankCVData().profile, jobTitle: teacher.jobTitleEn } };
+const switched = changeCvLanguage(enCv, 'bn', 'en', () => true);
+ok(switched.outputLanguage === 'bn' && switched.summary === teacher.summaryBn, 'changeCvLanguage translates untouched sample on confirm');
+const declined = changeCvLanguage(enCv, 'bn', 'en', () => false);
+ok(declined.outputLanguage === 'bn' && declined.summary === teacher.summaryEn, 'changeCvLanguage keeps sample when declined');
+const editedCv = { ...enCv, summary: 'My own words here, not a sample at all.' };
+ok(changeCvLanguage(editedCv, 'bn', 'bn', () => true).summary === editedCv.summary, 'changeCvLanguage never touches user text');
+ok(changeCvLanguage(enCv, 'en', 'en', () => true) === enCv, 'same language is a no-op');
+
+// Skills input parse: spaces inside skills survive, dupes/empties dropped
+assert.deepStrictEqual(parseSkillsInput('Microsoft Word, Excel , ,microsoft word, Bangla Typing'),
+  ['Microsoft Word', 'Excel', 'Bangla Typing']); n++;
+assert.deepStrictEqual(parseSkillsInput('  '), []); n++;
+
+// Blank custom section has no fake content
+const blankSec = blankCustomSection();
+ok(blankSec.title === '' && !customSectionHasContent(blankSec), 'blank custom section is empty');
+ok(customSectionHasContent({ ...blankSec, title: 'Publications' }), 'titled custom section has content');
+
+// ATS keywords: word-boundary, dedupe
+const kw = matchKeywords(['Expert in JavaScript and teamwork, education sector'], 'Java, java, Teamwork, cat, education')!;
+ok(kw.total === 4, 'duplicate keywords counted once');
+ok(kw.missing.includes('Java') && kw.missing.includes('cat'), 'Java!=JavaScript, cat!=education (word boundary)');
+ok(kw.matched === 2 && kw.pct === 50, 'keyword pct from whole-word matches');
+ok(matchKeywords(['x'], ' , ') === null, 'no keywords -> null');
+ok(matchKeywords(['Built with C++ and Node.js'], 'C++, Node.js')!.pct === 100, 'C++/Node.js keywords match');
+
+// Whitespace skills never count
+const wsSkills = { ...blankCVData(), skillCategories: [{ id: 's', categoryName: 'X', skills: ['  ', 'Excel', ''] }] };
+ok(countFilledSkills(wsSkills) === 1, 'whitespace-only skills do not count');
+
+// Template switch: personal/declaration never leak into ATS templates
+const bdCv = { ...blankCVData(), showPersonalDetails: true, showDeclaration: true };
+const atsCv = applyTemplate(bdCv, resolveTpl2('simple-ats'));
+ok(atsCv.showPersonalDetails === false && atsCv.showDeclaration === false, 'ATS template hides personal + declaration');
+const backToBd = applyTemplate(atsCv, resolveTpl2('bdjobs-professional'));
+ok(backToBd.showPersonalDetails === true && backToBd.showDeclaration === true, 'BD template restores personal + declaration');
+const bankCv = applyTemplate(bdCv, resolveTpl2('bank-corporate-bd'));
+ok(bankCv.showPersonalDetails === false && bankCv.showDeclaration === true, 'bank BD: personal off, declaration on');
+const userDecl = applyTemplate({ ...bdCv, showDeclaration: true, declarationUserSet: true } as never, resolveTpl2('simple-ats'));
+ok(userDecl.showDeclaration === true, 'explicit user declaration toggle survives template switch');
+console.log(`wizard regression: ${n} checks total`);

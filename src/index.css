@@ -66,142 +66,64 @@ html { scroll-behavior: smooth; }
   scrollbar-width: none;
 }
 
-/* Print Specific Rules for perfect A4, Landscape Certificate, and CR80 ID Card outputs */
+/* Print rules. Named @page rules must be TOP-LEVEL (nesting @page inside
+   body.print-* was invalid and ignored). helpers.triggerPrint adds
+   body.print-portrait / body.print-certificate; the named page is applied
+   to the document node itself. */
+@page { margin: 0; size: auto; }
+@page portrait { size: A4 portrait; margin: 0; }
+@page landscape { size: A4 landscape; margin: 0; }
+.print-document, #cv-document-node, #cover-letter-node, #certificate-print-node, #idcard-print-stage { page: portrait; }
+body.print-certificate .print-document, body.print-certificate #certificate-print-node { page: landscape; }
+
 @media print {
-  @page {
-    margin: 0;
-    size: auto;
-  }
-
-  body.print-certificate {
-    @page {
-      size: A4 landscape;
-      margin: 0;
-    }
-  }
-
-  body.print-portrait {
-    @page {
-      size: A4 portrait;
-      margin: 0;
-    }
-  }
-
-  html, body, #root, main, .overflow-hidden, .overflow-auto {
-    overflow: visible !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only {
-    display: block !important;
-  }
-
-  .page-break-avoid {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  /* Specific A4 dimensions container (CV) */
-  .a4-print-container {
-    width: 210mm !important;
-    min-height: 297mm !important;
-    margin: 0 auto !important;
-    padding: 12mm 14mm !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: #ffffff !important;
-    box-sizing: border-box !important;
-    page-break-inside: auto !important;
-  }
-
-  /* Specific A4 Landscape dimensions container (Certificate) */
-  .certificate-print-wrapper {
-    transform: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 297mm !important;
-    height: 210mm !important;
-    max-width: 297mm !important;
-    max-height: 210mm !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .certificate-outer-wrapper {
-    transform: none !important;
-    box-shadow: none !important;
-    margin: 0 auto !important;
-    width: 297mm !important;
-    height: 210mm !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .certificate-print-box {
-    width: 297mm !important;
-    height: 210mm !important;
-    max-width: 297mm !important;
-    max-height: 210mm !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-  }
-
-  /* CR80 ID Card dimensions: centered on print paper with crisp border */
-  .id-card-print-stage {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 100vh !important;
-    margin: 0 auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .id-card-print-vertical {
-    width: 320px !important;
-    height: 500px !important;
-    margin: 20mm auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    box-shadow: 0 0 0 1px #cbd5e1 !important;
-    print-color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-
-  .id-card-print-horizontal {
-    width: 500px !important;
-    height: 320px !important;
-    margin: 20mm auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    box-shadow: 0 0 0 1px #cbd5e1 !important;
-    print-color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
+  html, body, #root, main { overflow: visible !important; height: auto !important; max-height: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  /* Chrome / editor never prints */
+  .no-print, .export-excluded, .rg-nav, .rg-hero, nav { display: none !important; }
+  /* App editor column wrapper whose only child is a no-print editor */
+  div:has(> .no-print:only-child) { display: none !important; }
+  /* Sibling columns of a preview (editor side) never print */
+  div:has(> .print-preview) > :not(.print-preview):not(:has(.print-document)) { display: none !important; }
+  main > div:has(#cv-document-node) > div:not(:has(#cv-document-node)) { display: none !important; }
+  /* Preview always prints, even when hidden behind the mobile editor toggle */
+  .print-preview, div:has(> .print-preview) { display: block !important; overflow: visible !important;
+    height: auto !important; min-height: 0 !important; width: 100% !important; flex: none !important; }
+  main > div:has(.print-document), main > div:has(#cv-document-node) { display: block !important; overflow: visible !important; height: auto !important; }
+  /* No preview zoom / transforms in print */
+  .print-document, #cv-document-node, #cover-letter-node, #certificate-print-node, #idcard-print-stage,
+  .certificate-outer-wrapper, .certificate-print-wrapper { transform: none !important; }
+  .print-only { display: block !important; }
+  .page-break-avoid { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .print-stage { overflow: visible !important; padding: 0 !important; }
+  .print-document-wrap { width: auto !important; height: auto !important; overflow: visible !important;
+    margin: 0 !important; box-shadow: none !important; border: none !important; }
+  #cv-document-node { position: static !important; width: 210mm !important; min-width: 0 !important; }
+  .a4-print-container { width: 210mm !important; min-height: 297mm !important; margin: 0 auto !important;
+    padding: 32px !important; box-shadow: none !important; border: none !important;
+    background: #ffffff !important; box-sizing: border-box !important; page-break-inside: auto !important; }
+  .a4-print-container.cv-size-compact { padding: 24px !important; }
+  .a4-print-container.cv-size-spacious { padding: 40px !important; }
+  #cover-letter-node { width: 210mm !important; max-width: 210mm !important; margin: 0 auto !important; box-shadow: none !important; }
+  .certificate-print-wrapper { margin: 0 !important; padding: 0 !important; box-shadow: none !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 297mm !important; height: 210mm !important; max-width: 297mm !important; max-height: 210mm !important;
+    page-break-inside: avoid !important; break-inside: avoid !important; }
+  .certificate-outer-wrapper { box-shadow: none !important; margin: 0 auto !important;
+    width: 297mm !important; height: 210mm !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+  .certificate-print-box { width: 297mm !important; height: 210mm !important; max-width: 297mm !important;
+    max-height: 210mm !important; margin: 0 auto !important; padding: 0 !important; box-shadow: none !important;
+    page-break-inside: avoid !important; break-inside: avoid !important; box-sizing: border-box !important; overflow: hidden !important; }
+  .id-card-print-stage, #idcard-print-stage { display: flex !important; flex-wrap: wrap !important;
+    align-items: center !important; justify-content: center !important; margin: 0 auto !important;
+    page-break-inside: avoid !important; break-inside: avoid !important; }
+  .id-card-print-vertical { width: 320px !important; height: 500px !important; margin: 10mm auto !important;
+    page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 0 0 1px #cbd5e1 !important;
+    print-color-adjust: exact !important; -webkit-print-color-adjust: exact !important; }
+  .id-card-print-horizontal { width: 500px !important; height: 320px !important; margin: 10mm auto !important;
+    page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 0 0 1px #cbd5e1 !important;
+    print-color-adjust: exact !important; -webkit-print-color-adjust: exact !important; }
 }
 
 /* Motion safety, skeletons, toast */
@@ -278,6 +200,5 @@ button{transition:background-color .15s,border-color .15s,color .15s}
 ::-webkit-scrollbar-thumb{background:rgba(55,53,47,.28);border-radius:9999px}
 .dark ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25)}
 :focus-visible{outline:2px solid var(--rg-accent);outline-offset:2px}
-@media print{body{background:#fff!important}.rg-hero,.rg-nav{display:none!important}}
 .rg-input{border-radius:6px;border:1px solid var(--rg-border-strong);background:var(--rg-surface);color:var(--rg-text);outline:none;transition:border-color .15s,box-shadow .15s}
 .rg-input:focus{border-color:var(--rg-accent);box-shadow:0 0 0 3px var(--rg-accent-soft)}

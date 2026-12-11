@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Gauge, CheckCircle2, AlertTriangle, XCircle, ChevronDown } from 'lucide-react';
 import { CVData, Language } from '../../types';
+import { matchKeywords, countFilledSkills } from '../../lib/wizard';
 
 interface Props { data: CVData; lang: Language; }
 
@@ -44,12 +45,16 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
 
   const { checks, score, kwResult } = useMemo(() => {
     const p = data.profile;
-    const bullets = data.experiences.flatMap((e) => e.bullets).filter((b) => b.trim());
+    // Only FILLED entries count: a blank experience/education row, a
+    // whitespace-only skill or an untitled entry earns no points.
+    const filledExps = data.experiences.filter((e) => e.title?.trim());
+    const bullets = filledExps.flatMap((e) => e.bullets).filter((b) => b.trim());
     const quantified = bullets.filter((b) => /\d/.test(b)).length;
-    const skillCount = data.skillCategories.reduce((n, c) => n + c.skills.filter(Boolean).length, 0);
+    const skillCount = countFilledSkills(data);
+    const hasEducation = data.educations.some((e) => e.institution?.trim() && e.degree?.trim());
     const summaryWords = data.summary.trim() ? data.summary.trim().split(/\s+/).length : 0;
     const contactParts = [p.fullName, p.jobTitle, p.email, p.phone].filter((v) => v?.trim()).length;
-    const sectionCount = [data.experiences.length > 0, data.educations.length > 0, skillCount > 0, summaryWords > 0].filter(Boolean).length;
+    const sectionCount = [filledExps.length > 0, hasEducation, skillCount > 0, summaryWords > 0].filter(Boolean).length;
 
     const mk = (id: string, label: string, tip: string, ratio: number, max: number): Check => ({
       id, label, tip, max, points: Math.round(max * Math.min(1, Math.max(0, ratio))),
@@ -59,29 +64,25 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
     const list: Check[] = [
       mk('contact', t.contact, t.contactTip, contactParts / 4, 20),
       mk('summary', t.summary, t.summaryTip, summaryWords >= 25 && summaryWords <= 90 ? 1 : summaryWords > 0 ? 0.5 : 0, 15),
-      mk('exp', t.experience, t.expTip, data.experiences.length > 0 && bullets.length >= 3 ? 1 : data.experiences.length > 0 ? 0.5 : 0, 15),
+      mk('exp', t.experience, t.expTip, filledExps.length > 0 && bullets.length >= 3 ? 1 : filledExps.length > 0 ? 0.5 : 0, 15),
       mk('quant', t.quantified, t.quantTip, bullets.length ? quantified / Math.max(1, Math.ceil(bullets.length / 2)) : 0, 15),
       mk('skills', t.skills, t.skillsTip, skillCount / 6, 15),
-      mk('edu', t.education, t.eduTip, data.educations.length > 0 ? 1 : 0, 10),
+      mk('edu', t.education, t.eduTip, hasEducation ? 1 : 0, 10),
       mk('sections', t.sections, t.secTip, sectionCount / 4, 5),
-      mk('links', t.links, t.linksTip, (p.linkedin || p.github || p.website) ? 1 : 0, 5),
+      mk('links', t.links, t.linksTip, (p.linkedin?.trim() || p.github?.trim() || p.website?.trim()) ? 1 : 0, 5),
     ];
 
-    const kwList = keywords.split(/[,\n]/).map((k) => k.trim()).filter(Boolean);
-    let kw: { pct: number; missing: string[] } | null = null;
-    if (kwList.length) {
-      const haystack = [
-        p.fullName, p.jobTitle, p.location, data.summary,
-        ...data.experiences.flatMap((e) => [e.title, e.company, ...e.bullets]),
-        ...data.educations.flatMap((e) => [e.institution, e.degree, e.field, ...e.bullets]),
-        ...data.skillCategories.flatMap((c) => [c.categoryName, ...c.skills]),
-        ...data.projects.flatMap((pr) => [pr.title, pr.role, pr.tools, pr.description, ...pr.bullets]),
-        ...data.certifications.map((c) => c.name),
-        ...data.languages.map((l) => l.language),
-      ].join(' ').toLowerCase();
-      const missing = kwList.filter((k) => !haystack.includes(k.toLowerCase()));
-      kw = { pct: Math.round(((kwList.length - missing.length) / kwList.length) * 100), missing };
-    }
+    const kw = matchKeywords([
+      p.fullName, p.jobTitle, p.location, data.summary,
+      ...data.experiences.flatMap((e) => [e.title, e.company, ...e.bullets]),
+      ...data.educations.flatMap((e) => [e.institution, e.degree, e.field, e.group, e.board, ...e.bullets]),
+      ...data.skillCategories.flatMap((c) => [c.categoryName, ...c.skills]),
+      ...data.projects.flatMap((pr) => [pr.title, pr.role, pr.tools, pr.description, ...pr.bullets]),
+      ...data.certifications.map((c) => c.name),
+      ...data.awards.flatMap((a) => [a.title, a.issuer, a.description]),
+      ...data.languages.map((l) => l.language),
+      ...(data.customSections || []).flatMap((sec) => [sec.title, ...sec.items.flatMap((i) => [i.heading, i.subheading, ...i.bullets])]),
+    ], keywords);
     return { checks: list, score: list.reduce((n, c) => n + c.points, 0), kwResult: kw };
   }, [data, keywords, t]);
 

@@ -1,4 +1,31 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+/** Focus trap + Escape + focus restore for modal dialogs. */
+function useModalA11y(isOpen: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => (Array.from(panelRef.current?.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []) as HTMLElement[])
+      .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    const timer = setTimeout(() => {
+      const f = focusables();
+      (f.find((el) => el.dataset.autofocus !== undefined) || f[0] || panelRef.current)?.focus();
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const f = focusables(); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  }, [isOpen]);
+  return panelRef;
+}
+
 import { 
   X, 
   Search, 
@@ -42,6 +69,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
   onClose,
   currentTemplateId,
   selectedTemplateId,
+  currentData,
   lang = 'en' as Language,
   onSelectTemplate,
 }) => {
@@ -52,7 +80,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
 
   const filteredTemplates = useMemo(() => {
     return [...CERTIFICATE_TEMPLATES].sort((a, b) => Number(b.recommended || false) - Number(a.recommended || false)).filter((tpl) => {
-      const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
+      const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory || (selectedCategory === 'bangladesh' && tpl.bangladesh) || tpl.tags.includes(selectedCategory);
       const q = searchQuery.toLowerCase().trim();
       const matchSearch =
         !q ||
@@ -64,13 +92,14 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
     });
   }, [searchQuery, selectedCategory]);
 
+  const panelRef = useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
- <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
-      <div 
- className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} tabIndex={-1}
+ className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden outline-none"
       >
         {/* Header */}
  <div className="px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-4 bg-[#f7f7f5] dark:bg-[#202020]/80">
@@ -96,7 +125,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
           <button
             onClick={onClose}
  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
-            title={bn ? 'বন্ধ করুন' : 'Close modal'}
+            title={bn ? 'বন্ধ করুন' : 'Close modal'} aria-label={bn ? 'বন্ধ করুন' : 'Close'}
           >
  <X className="w-5 h-5" />
           </button>
@@ -108,7 +137,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
             {/* Search Input */}
  <div className="relative flex-1 max-w-md">
  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
+              <input data-autofocus
                 type="text"
                 placeholder={bn ? 'শিক্ষা, কোর্স, সম্মাননা বা ক্রীড়া সার্টিফিকেট খুঁজুন...' : 'Search academic, course, honors, or sports certificates...'}
                 value={searchQuery}
@@ -176,9 +205,12 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
               {filteredTemplates.map((template) => {
                 const isCurrent = resolveCertificateTemplate(activeTemplateId).id === template.id;
                 return (
-                  <div
+                  <button type="button" aria-pressed={isCurrent}
                     key={template.id}
                     onClick={() => {
+                      const customTitle = currentData?.title && !CERTIFICATE_TEMPLATES.some((t) => t.title === currentData.title);
+                      if (customTitle && currentData.title !== template.title &&
+                          !window.confirm(bn ? 'এই টেমপ্লেট বসালে আপনার নিজের শিরোনাম বদলে যাবে। চালিয়ে যাবেন?' : 'This template will replace your custom title. Continue?')) return;
                       const layoutType = getTemplateLayoutType(template);
                       onSelectTemplate({
                         ...template,
@@ -186,7 +218,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                       });
                       onClose();
                     }}
- className={`group relative rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
+ className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
                       isCurrent
                         ? 'border-gray-500 ring-2 ring-gray-500/20 shadow-md'
                         : 'border-[#e9e9e7] dark:border-[#2f2f2f] hover:border-gray-300 dark:hover:border-gray-700'
@@ -295,7 +327,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

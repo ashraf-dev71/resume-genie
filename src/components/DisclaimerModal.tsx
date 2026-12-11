@@ -1,4 +1,31 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
+/** Focus trap + Escape + focus restore for modal dialogs. */
+function useModalA11y(isOpen: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => (Array.from(panelRef.current?.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []) as HTMLElement[])
+      .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    const timer = setTimeout(() => {
+      const f = focusables();
+      (f.find((el) => el.dataset.autofocus !== undefined) || f[0] || panelRef.current)?.focus();
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const f = focusables(); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  }, [isOpen]);
+  return panelRef;
+}
+
 import { ShieldAlert, Lock, Code, X, Check } from 'lucide-react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
@@ -14,14 +41,14 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
   onClose,
   lang,
 }) => {
-  if (!isOpen) return null;
   const t = TRANSLATIONS[lang];
+  const panelRef = useModalA11y(isOpen, onClose);
+  if (!isOpen) return null;
 
   return (
- <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true">
-      <div 
- className="relative w-full max-w-2xl rg-modal-panel rounded-lg overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rg-modal-backdrop" role="dialog" aria-modal="true" aria-label={t.legal.title} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} tabIndex={-1}
+ className="relative w-full max-w-2xl rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
         {/* Header */}
  <div className="flex items-center justify-between px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
@@ -33,7 +60,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
               {t.legal.title}
             </h3>
           </div>
-          <button
+          <button type="button" aria-label={t.legal.closeBtn}
             onClick={onClose}
  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
           >
@@ -92,7 +119,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
 
         {/* Footer */}
  <div className="flex items-center justify-end px-6 py-4 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
-          <button
+          <button type="button" data-autofocus
             onClick={onClose}
  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold rg-btn-primary text-white shadow-sm transition"
           >

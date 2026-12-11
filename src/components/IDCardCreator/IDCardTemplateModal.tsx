@@ -1,4 +1,31 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+/** Focus trap + Escape + focus restore for modal dialogs. */
+function useModalA11y(isOpen: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => (Array.from(panelRef.current?.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []) as HTMLElement[])
+      .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    const timer = setTimeout(() => {
+      const f = focusables();
+      (f.find((el) => el.dataset.autofocus !== undefined) || f[0] || panelRef.current)?.focus();
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const f = focusables(); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  }, [isOpen]);
+  return panelRef;
+}
+
 import { 
   X, 
   Search, 
@@ -39,6 +66,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
   onClose,
   currentTemplateId,
   selectedTemplateId,
+  currentData,
   lang = 'en' as Language,
   onSelectTemplate,
 }) => {
@@ -50,7 +78,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
 
   const filteredTemplates = useMemo(() => {
     return [...ID_CARD_TEMPLATES].sort((a, b) => Number(b.recommended || false) - Number(a.recommended || false)).filter((tpl) => {
-      const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
+      const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory || (selectedCategory === 'bangladesh' && tpl.bangladesh);
       const matchLayout = layoutFilter === 'all' || tpl.layout === layoutFilter;
       const q = searchQuery.toLowerCase().trim();
       const matchSearch =
@@ -62,13 +90,14 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
     });
   }, [searchQuery, selectedCategory, layoutFilter]);
 
+  const panelRef = useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
- <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
-      <div 
- className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} tabIndex={-1}
+ className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden outline-none"
       >
         {/* Modal Header */}
  <div className="px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-4 bg-[#f7f7f5] dark:bg-[#202020]/80">
@@ -94,7 +123,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
           <button
             onClick={onClose}
  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
-            title={bn ? 'বন্ধ করুন' : 'Close modal'}
+            title={bn ? 'বন্ধ করুন' : 'Close modal'} aria-label={bn ? 'বন্ধ করুন' : 'Close'}
           >
  <X className="w-5 h-5" />
           </button>
@@ -106,7 +135,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
             {/* Search Input */}
  <div className="relative flex-1 max-w-md">
  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
+              <input data-autofocus
                 type="text"
                 placeholder={bn ? 'পদ, প্রতিষ্ঠান বা ধরন দিয়ে খুঁজুন...' : 'Search by role, university, tech, or style...'}
                 value={searchQuery}
@@ -204,9 +233,12 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
               {filteredTemplates.map((template) => {
                 const isCurrent = resolveIDTemplate(activeTemplateId).id === template.id;
                 return (
-                  <div
+                  <button type="button" aria-pressed={isCurrent}
                     key={template.id}
                     onClick={() => {
+                      const customBadge = currentData?.badgeText && !ID_CARD_TEMPLATES.some((t) => t.badgeText === currentData.badgeText);
+                      if (customBadge && currentData.badgeText !== template.badgeText &&
+                          !window.confirm(bn ? 'এই টেমপ্লেট বসালে আপনার নিজের ব্যাজ লেখা বদলে যাবে। চালিয়ে যাবেন?' : 'This template will replace your custom badge text. Continue?')) return;
                       const designType = getTemplateDesignType(template);
                       onSelectTemplate({
                         ...template,
@@ -214,7 +246,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                       });
                       onClose();
                     }}
- className={`group relative rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
+ className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
                       isCurrent
                         ? 'border-blue-600 dark:border-[#2383e2] ring-2 ring-[#2383e2]/20 shadow-md'
                         : 'border-[#e9e9e7] dark:border-[#2f2f2f] hover:border-blue-300 dark:hover:border-blue-700'
@@ -289,7 +321,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

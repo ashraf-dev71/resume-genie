@@ -51,7 +51,7 @@ export const Dashboard: React.FC<Props> = (p) => {
  <button onClick={() => { setEditing(doc.id); setDraft(doc.name);}} aria-label={bn ? 'নাম বদলান' : 'Rename'} className="rg-icon-btn px-3 min-h-[40px] text-xs font-semibold inline-flex items-center gap-1"><Pencil className="w-3.5 h-3.5" />{bn ? 'নাম' : 'Rename'}</button>
  <button onClick={onDup} aria-label={bn ? 'কপি করুন' : 'Duplicate'} className="rg-icon-btn px-3 min-h-[40px] text-xs font-semibold inline-flex items-center gap-1"><Copy className="w-3.5 h-3.5" />{bn ? 'কপি' : 'Copy'}</button>
         {canDelete && (
-          <button onClick={() => { if (window.confirm(bn ? `"${doc.name}" মুছে ফেলবেন?` : `Delete "${doc.name}"?`)) onDel(); }}
+          <button onClick={() => { if (window.confirm(bn ? `"${doc.name}" মুছে ফেলবেন?${active ? ' এটি এখন খোলা আছে — পরের ডকুমেন্টটি খুলবে।' : ''}` : `Delete "${doc.name}"?${active ? ' It is open now — the next document will open instead.' : ''}`)) onDel(); }}
  aria-label={bn ? 'মুছুন' : 'Delete'} className="rg-icon-btn px-3 min-h-[40px] text-xs font-semibold inline-flex items-center gap-1 text-red-500"><Trash2 className="w-3.5 h-3.5" />{bn ? 'মুছুন' : 'Delete'}</button>
         )}
       </div>
@@ -64,11 +64,11 @@ export const Dashboard: React.FC<Props> = (p) => {
  <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
  <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">{bn ? 'আমার ডকুমেন্ট' : 'My Documents'}</h2>
- <p className="text-sm text-slate-500 dark:text-slate-400">{bn ? 'সব ডকুমেন্ট আপনার ব্রাউজারেই সেভ থাকে — সার্ভারে যায় না।' : 'Everything is saved in your browser only — nothing goes to a server.'}</p>
+ <p className="text-sm text-slate-500 dark:text-slate-400">{bn ? 'সব ডকুমেন্ট আপনার ব্রাউজারেই সেভ থাকে — সার্ভারে যায় না। পূর্ণ ব্যাকআপে সিভি, কভার লেটার, আইডি কার্ড, সার্টিফিকেট ও স্কিল ব্যাজ থাকে; ইমপোর্টের আগে নিশ্চিতকরণ চাওয়া হবে, আর একক সিভি ফাইল নতুন ডকুমেন্ট হিসেবে যোগ হবে।' : 'Everything is saved in your browser only — nothing goes to a server. The full backup includes CVs, cover letters, ID card, certificate and skill badges; import asks before replacing anything, and a single-CV file is added as a new document.'}</p>
           </div>
  <div className="flex flex-wrap gap-2">
- <button onClick={p.onExportBackup} className="rg-icon-btn px-3.5 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" />{bn ? 'ব্যাকআপ ডাউনলোড' : 'Download backup'}</button>
- <button onClick={() => fileRef.current?.click()} className="rg-icon-btn px-3.5 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5"><Upload className="w-4 h-4" />{bn ? 'ব্যাকআপ ইমপোর্ট' : 'Import backup'}</button>
+ <button onClick={p.onExportBackup} className="rg-icon-btn px-3.5 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" />{bn ? 'পূর্ণ ব্যাকআপ ডাউনলোড' : 'Download full backup'}</button>
+ <button onClick={() => fileRef.current?.click()} className="rg-icon-btn px-3.5 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5"><Upload className="w-4 h-4" />{bn ? 'ব্যাকআপ / সিভি ইমপোর্ট' : 'Import backup / CV'}</button>
  <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-label={bn ? 'ব্যাকআপ ফাইল বেছে নিন' : 'Choose backup file'}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onImportFile(f); e.target.value = ''; }} />
           </div>

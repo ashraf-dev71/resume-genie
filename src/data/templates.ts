@@ -77,7 +77,12 @@ export function resolveTemplate(id: string | undefined | null): CVTemplate {
  * অ্যাকাডেমিক) set outputLanguage 'bn', every other template sets 'en',
  * so headings never stay in the previous template's language. The user
  * can still flip the CV Language toggle afterwards. */
+/** Set by the editor when the user explicitly toggles the declaration
+ * checkbox, so a template switch does not silently undo their choice. */
+export type CVDataWithDeclarationFlag = CVData & { declarationUserSet?: boolean };
+
 export function applyTemplate(data: CVData, template: CVTemplate): CVData {
+  const declarationUserSet = (data as CVDataWithDeclarationFlag).declarationUserSet === true;
   return {
     ...data,
     selectedTemplateId: template.id,
@@ -86,7 +91,12 @@ export function applyTemplate(data: CVData, template: CVTemplate): CVData {
     fontFamily: template.fontFamily,
     showPhoto: template.hasPhoto,
     outputLanguage: template.outputLanguage ?? 'en',
-    showPersonalDetails: template.showPersonalDetails ?? data.showPersonalDetails ?? false,
-    showDeclaration: template.bangladesh ? true : data.showDeclaration,
+    // Explicit per-template default: BD templates that ask for the block
+    // show it, every other template (incl. ATS) hides it — personal
+    // details never leak across a template switch.
+    showPersonalDetails: template.bangladesh ? (template.showPersonalDetails ?? true) : false,
+    // Declaration is a BD govt/bank convention: on for BD templates, off
+    // elsewhere — unless the user explicitly toggled it themselves.
+    showDeclaration: declarationUserSet ? Boolean(data.showDeclaration) : Boolean(template.bangladesh),
   };
 }
