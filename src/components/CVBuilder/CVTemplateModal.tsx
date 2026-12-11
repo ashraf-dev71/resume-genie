@@ -399,7 +399,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                112+ ATS-Friendly Resume Templates
+                {CV_TEMPLATES.length} ATS-Friendly Resume Templates
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

@@ -8,9 +8,12 @@ import {
   Download,
   Image as ImageIcon,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  Palette,
+  RotateCcw,
+  ChevronDown
 } from 'lucide-react';
-import { CVData, Language } from '../../types';
+import { CVData, CVFontFamily, Language } from '../../types';
 import { CVRenderer } from './CVRenderer';
 import { TRANSLATIONS } from '../../data/i18n';
 import { CV_TEMPLATES } from '../../data/templates';
@@ -24,6 +27,16 @@ interface CVPreviewProps {
   lang: Language;
 }
 
+const PRIMARY_COLORS = ['#0f172a', '#1e3a8a', '#0369a1', '#0f766e', '#047857', '#166534', '#ea580c', '#dc2626', '#be185d', '#7c3aed', '#92400e', '#1c1917', '#0b3b5e', '#065f46'];
+const SECONDARY_COLORS = ['#3b82f6', '#0ea5a4', '#38bdf8', '#10b981', '#84cc16', '#f59e0b', '#fb923c', '#ec4899', '#a78bfa', '#64748b', '#991b1b', '#d97706'];
+const FONT_OPTIONS: { id: CVFontFamily; en: string; bn: string; className: string }[] = [
+  { id: 'sans', en: 'Modern Sans', bn: 'মডার্ন স্যান্স', className: 'font-sans' },
+  { id: 'serif', en: 'Classic Serif', bn: 'ক্লাসিক সেরিফ', className: 'font-serif' },
+  { id: 'mono', en: 'Mono / Tech', bn: 'মনো / টেক', className: 'font-mono-code' },
+  { id: 'display', en: 'Display', bn: 'ডিসপ্লে', className: 'font-outfit' },
+  { id: 'bengali', en: 'Bangla (Hind Siliguri)', bn: 'বাংলা (হিন্দ শিলিগুড়ি)', className: 'font-bengali' },
+];
+
 export const CVPreview: React.FC<CVPreviewProps> = ({
   data,
   onChange,
@@ -34,6 +47,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
   const [docHeight, setDocHeight] = useState(1123);
   const [isExporting, setIsExporting] = useState<'pdf' | 'png' | null>(null);
   const [exportSuccess, setExportSuccess] = useState(false);
+  const [showDesign, setShowDesign] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const cvDocumentRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
@@ -152,23 +166,24 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
             <span className="truncate max-w-[110px] sm:max-w-[180px]">{currentTemplate.name}</span>
-            <span className="text-[10px] bg-indigo-200/60 dark:bg-indigo-900/80 px-1.5 py-0.2 rounded font-mono">112+</span>
+            <span className="text-[10px] bg-indigo-200/60 dark:bg-indigo-900/80 px-1.5 py-0.2 rounded font-mono">{CV_TEMPLATES.length}</span>
           </button>
 
-          {/* Quick Color Picker */}
-          <div className="hidden sm:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-            {['#0f172a', '#1e3a8a', '#047857', '#ea580c', '#7c3aed', '#1c1917'].map((color) => (
-              <button
-                key={color}
-                onClick={() => onChange({ ...data, primaryColor: color })}
-                style={{ backgroundColor: color }}
-                className={`w-3.5 h-3.5 rounded-full border transition ${
-                  data.primaryColor === color ? 'ring-2 ring-indigo-500 scale-110' : 'border-transparent'
-                }`}
-                title={`Accent ${color}`}
-              />
-            ))}
-          </div>
+          {/* Design customizer toggle (visible on mobile too) */}
+          <button
+            onClick={() => setShowDesign((v) => !v)}
+            aria-expanded={showDesign}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold border transition ${
+              showDesign
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Palette className="w-3.5 h-3.5" />
+            <span>{lang === 'bn' ? 'ডিজাইন' : 'Design'}</span>
+            <span className="w-3 h-3 rounded-full border border-white/60" style={{ backgroundColor: data.primaryColor }} />
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showDesign ? 'rotate-180' : ''}`} />
+          </button>
         </div>
 
         {/* Zoom & Fit Controls */}
@@ -278,6 +293,75 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
         </div>
 
       </div>
+
+
+      {/* Design customizer panel: colors, font, size */}
+      {showDesign && (
+        <div className="no-print border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-4 py-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div>
+              <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                {lang === 'bn' ? 'প্রধান রঙ' : 'Primary color'} <span className="font-mono font-normal text-slate-400">{data.primaryColor}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PRIMARY_COLORS.map((color) => (
+                  <button key={color} onClick={() => onChange({ ...data, primaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`Primary ${color}`}
+                    className={`w-6 h-6 rounded-full border transition ${data.primaryColor === color ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110' : 'border-slate-300/60 hover:scale-105'}`} />
+                ))}
+                <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
+                  <input type="color" value={data.primaryColor} onChange={(e) => onChange({ ...data, primaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
+                  <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                {lang === 'bn' ? 'দ্বিতীয় রঙ' : 'Secondary color'} <span className="font-mono font-normal text-slate-400">{data.secondaryColor}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SECONDARY_COLORS.map((color) => (
+                  <button key={color} onClick={() => onChange({ ...data, secondaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`Secondary ${color}`}
+                    className={`w-6 h-6 rounded-full border transition ${data.secondaryColor === color ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110' : 'border-slate-300/60 hover:scale-105'}`} />
+                ))}
+                <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
+                  <input type="color" value={data.secondaryColor} onChange={(e) => onChange({ ...data, secondaryColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-300 dark:border-slate-600 p-0.5" />
+                  <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{lang === 'bn' ? 'ফন্ট' : 'Font'}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {FONT_OPTIONS.map((f) => (
+                  <button key={f.id} onClick={() => onChange({ ...data, fontFamily: f.id })}
+                    className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${data.fontFamily === f.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+                    {lang === 'bn' ? f.bn : f.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{lang === 'bn' ? 'ফন্ট সাইজ / স্পেসিং' : 'Font size / spacing'}</div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['compact', 'normal', 'spacious'] as const).map((size) => (
+                  <button key={size} onClick={() => onChange({ ...data, fontSize: size })}
+                    className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+                    {lang === 'bn' ? (size === 'compact' ? 'কমপ্যাক্ট' : size === 'normal' ? 'নরমাল' : 'স্পেসিয়াস') : size}
+                  </button>
+                ))}
+                <button
+                  onClick={() => onChange({ ...data, primaryColor: currentTemplate.primaryColor, secondaryColor: currentTemplate.secondaryColor, fontFamily: currentTemplate.fontFamily, fontSize: 'normal' })}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium transition"
+                  title={lang === 'bn' ? 'টেমপ্লেটের ডিফল্টে ফিরুন' : 'Reset to template defaults'}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {lang === 'bn' ? 'রিসেট' : 'Reset to template'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Preview Scrollable Canvas Area */}
       <div

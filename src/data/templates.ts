@@ -1,6 +1,6 @@
 import { CVTemplate, TemplateCategory, CVLayoutType, CVFontFamily } from '../types';
 
-// Generate 112 categorized open-source ATS-friendly templates
+// Categorized open-source ATS-friendly templates (112 base + 12 design26 premium additions)
 export const CV_TEMPLATES: CVTemplate[] = [
   // ================= CORPORATE (28 Templates) =================
   {
@@ -467,6 +467,19 @@ export const CV_TEMPLATES: CVTemplate[] = [
       borderStyle: (i % 2 === 0 ? 'none' : 'accent-top') as 'none' | 'thin' | 'accent-top' | 'frame',
     };
   }),
+  // ================= DESIGN 2026 PREMIUM (12 Templates) =================
+  { id: 'design26-corp-01', name: 'Dhaka Executive 2026', category: 'corporate', layout: 'modern-header', primaryColor: '#0b3b5e', secondaryColor: '#0ea5a4', fontFamily: 'sans', atsScore: 97, tags: ['Premium', 'Executive', 'Modern Header'], description: 'Deep navy and teal executive header with a clean, boardroom-ready hierarchy.', hasPhoto: true, borderStyle: 'accent-top' },
+  { id: 'design26-corp-02', name: 'Emerald Boardroom', category: 'corporate', layout: 'two-column-left', primaryColor: '#065f46', secondaryColor: '#d97706', fontFamily: 'serif', atsScore: 95, tags: ['Premium', 'Finance', 'Sidebar'], description: 'Emerald sidebar with warm gold accents for senior finance and operations roles.', hasPhoto: true, borderStyle: 'thin' },
+  { id: 'design26-corp-03', name: 'Minimal Swiss Pro', category: 'corporate', layout: 'single', primaryColor: '#111827', secondaryColor: '#6b7280', fontFamily: 'sans', atsScore: 99, tags: ['ATS Max', 'Minimal', 'Single Column'], description: 'Ultra-clean Swiss grid, maximum ATS parsing safety, zero decoration.', hasPhoto: false, borderStyle: 'none' },
+  { id: 'design26-creative-01', name: 'Coral Studio', category: 'creative', layout: 'boxed', primaryColor: '#e11d48', secondaryColor: '#fb923c', fontFamily: 'display', atsScore: 92, tags: ['Premium', 'Designer', 'Bold Color'], description: 'Coral-to-orange studio energy in tidy boxed sections for designers and marketers.', hasPhoto: true, borderStyle: 'frame' },
+  { id: 'design26-creative-02', name: 'Violet Portfolio', category: 'creative', layout: 'two-column-right', primaryColor: '#6d28d9', secondaryColor: '#ec4899', fontFamily: 'display', atsScore: 91, tags: ['Portfolio', 'Creative', 'Gradient Feel'], description: 'Violet and pink portfolio layout that puts projects and skills up front.', hasPhoto: true, borderStyle: 'accent-top' },
+  { id: 'design26-creative-03', name: 'Golden Editorial', category: 'creative', layout: 'harvard-classic', primaryColor: '#92400e', secondaryColor: '#b45309', fontFamily: 'serif', atsScore: 94, tags: ['Editorial', 'Writer', 'Classic Serif'], description: 'Magazine-editorial serif styling with refined gold-brown rules.', hasPhoto: false, borderStyle: 'thin' },
+  { id: 'design26-it-01', name: 'Midnight Developer', category: 'it', layout: 'timeline', primaryColor: '#0f172a', secondaryColor: '#22d3ee', fontFamily: 'mono', atsScore: 96, tags: ['Developer', 'Timeline', 'Tech'], description: 'Midnight timeline with cyan accents built for software engineers.', hasPhoto: false, borderStyle: 'accent-top' },
+  { id: 'design26-it-02', name: 'Terminal Green', category: 'it', layout: 'compact-ats', primaryColor: '#14532d', secondaryColor: '#16a34a', fontFamily: 'mono', atsScore: 98, tags: ['ATS High', 'DevOps', 'Compact'], description: 'Dense terminal-inspired compact format for DevOps, SRE and backend roles.', hasPhoto: false, borderStyle: 'none' },
+  { id: 'design26-it-03', name: 'Sky Product Engineer', category: 'it', layout: 'two-column-left', primaryColor: '#0369a1', secondaryColor: '#38bdf8', fontFamily: 'sans', atsScore: 95, tags: ['Product', 'Full-Stack', 'Sidebar Skills'], description: 'Sky-blue product-engineer layout with a skills-first left rail.', hasPhoto: true, borderStyle: 'thin' },
+  { id: 'design26-acad-01', name: 'Oxford Scholar 2026', category: 'academic', layout: 'harvard-classic', primaryColor: '#1e3a8a', secondaryColor: '#991b1b', fontFamily: 'serif', atsScore: 98, tags: ['Scholar', 'Research', 'Classic'], description: 'Oxford navy and crimson scholarly format for faculty and researchers.', hasPhoto: false, borderStyle: 'frame' },
+  { id: 'design26-acad-02', name: 'Teal Researcher', category: 'academic', layout: 'single', primaryColor: '#0f766e', secondaryColor: '#155e75', fontFamily: 'sans', atsScore: 97, tags: ['Research', 'Public Health', 'Clean'], description: 'Calm teal single-column CV for research, NGO and public-health roles.', hasPhoto: false, borderStyle: 'none' },
+  { id: 'design26-acad-03', name: 'Bangla Academic', category: 'academic', layout: 'modern-header', primaryColor: '#166534', secondaryColor: '#dc2626', fontFamily: 'bengali', atsScore: 94, tags: ['Bangla', 'Teacher', 'BCS / Govt'], description: 'Green-red Bangladeshi academic header, tuned for Bangla typography and teaching roles.', hasPhoto: true, borderStyle: 'accent-top' },
 ];
 
 export const CATEGORY_LABELS: Record<TemplateCategory, { en: string; bn: string }> = {

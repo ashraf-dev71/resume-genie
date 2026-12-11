@@ -32,8 +32,9 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
     const font = data.fontFamily || currentTemplate.fontFamily || 'sans';
     switch (font) {
       case 'serif': return 'font-serif';
-      case 'mono': return 'font-mono';
-      case 'display': return 'font-sans tracking-tight';
+      case 'mono': return 'font-mono-code';
+      case 'display': return 'font-outfit tracking-tight';
+      case 'bengali': return 'font-bengali';
       default: return 'font-sans';
     }
   };
@@ -869,7 +870,7 @@ export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
 
   return (
     <div 
-      className={`a4-print-container bg-white text-slate-900 p-8 ${getFontFamilyClass()} ${getContainerBorderClass()}`}
+      className={`a4-print-container bg-white text-slate-900 ${data.fontSize === 'compact' ? 'p-6 cv-size-compact' : data.fontSize === 'spacious' ? 'p-10 cv-size-spacious' : 'p-8 cv-size-normal'} ${getFontFamilyClass()} ${getContainerBorderClass()}`}
       style={{
         width: '210mm',
         minHeight: '297mm',

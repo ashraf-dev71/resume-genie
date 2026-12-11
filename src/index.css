@@ -22,6 +22,18 @@
   font-family: 'Fira Code', monospace;
 }
 
+.font-bengali {
+  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* CV font-size / spacing customizer (data.fontSize) */
+.cv-size-compact .text-xs { font-size: 10.5px; line-height: 1.35; }
+.cv-size-compact .text-sm { font-size: 12px; line-height: 1.4; }
+.cv-size-compact .text-2xl { font-size: 21px; }
+.cv-size-spacious .text-xs { font-size: 13px; line-height: 1.6; }
+.cv-size-spacious .text-sm { font-size: 15px; line-height: 1.6; }
+.cv-size-spacious .text-2xl { font-size: 27px; }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
