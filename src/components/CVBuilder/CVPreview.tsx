@@ -162,7 +162,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenTemplates}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 transition"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] rounded-lg font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 transition"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
             <span className="truncate max-w-[110px] sm:max-w-[180px]">{currentTemplate.name}</span>
@@ -173,7 +173,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
           <button
             onClick={() => setShowDesign((v) => !v)}
             aria-expanded={showDesign}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold border transition ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] rounded-lg font-semibold border transition ${
               showDesign
                 ? 'bg-indigo-600 text-white border-indigo-600'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
@@ -254,7 +254,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               id="btn-cv-download-pdf"
               onClick={handleDownloadPDF}
               disabled={isExporting !== null}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-xs transition active:scale-95 cursor-pointer"
+              className="flex items-center gap-1 sm:gap-1.5 px-3 py-2 min-h-[38px] rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-xs transition active:scale-95 cursor-pointer"
               title="Download CV as PDF"
             >
               {isExporting === 'pdf' ? (
@@ -277,7 +277,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               ) : (
                 <ImageIcon className="w-3.5 h-3.5" />
               )}
-              <span className="hidden xs:inline sm:inline">PNG</span>
+              <span>PNG</span>
             </button>
 
             <button
@@ -287,7 +287,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               title="Print CV"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t.actions.print}</span>
+              <span>{t.actions.print}</span>
             </button>
           </div>
         </div>

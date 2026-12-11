@@ -34,6 +34,11 @@
 .cv-size-spacious .text-sm { font-size: 15px; line-height: 1.6; }
 .cv-size-spacious .text-2xl { font-size: 27px; }
 
+/* Accessible focus + smooth UI polish */
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
+button { -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

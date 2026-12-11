@@ -65,7 +65,8 @@ import {
   triggerPrint 
 } from './utils/helpers';
 import { downloadElementAsPDF } from './utils/exportUtils';
-import { Edit3, Eye } from 'lucide-react';
+import { Edit3, Eye, CircleHelp } from 'lucide-react';
+import { HeroWelcome } from './components/HeroWelcome';
 
 const CV_STORAGE_KEY = 'resumegenie_cv_data_v1';
 const ID_STORAGE_KEY = 'resumegenie_id_data_v1';
@@ -73,6 +74,7 @@ const BADGES_STORAGE_KEY = 'resumegenie_badges_data_v1';
 const CERT_STORAGE_KEY = 'resumegenie_cert_data_v1';
 const LANG_STORAGE_KEY = 'resumegenie_lang_v1';
 const THEME_STORAGE_KEY = 'resumegenie_dark_theme_v1';
+const HERO_STORAGE_KEY = 'resumegenie_hero_dismissed_v1';
 
 export default function App() {
   // App state
@@ -87,6 +89,12 @@ export default function App() {
   }, []);
   const [isSaved, setIsSaved] = useState<boolean>(true);
   const [mobileViewMode, setMobileViewMode] = useState<'editor' | 'preview'>('editor');
+  const [showHero, setShowHero] = useState<boolean>(() => localStorage.getItem(HERO_STORAGE_KEY) !== '1');
+  const dismissHero = () => { setShowHero(false); localStorage.setItem(HERO_STORAGE_KEY, '1'); };
+  const startFromHero = (tab: AppTab) => {
+    setActiveTab(tab); setMobileViewMode('editor');
+    requestAnimationFrame(() => document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   // Core Data models
   const [cvData, setCvData] = useState<CVData>(() => {
@@ -341,8 +349,18 @@ export default function App() {
         isSaved={isSaved}
       />
 
+      {showHero ? (
+        <HeroWelcome lang={lang} onDismiss={dismissHero} onStart={startFromHero} onBrowseTemplates={() => { setActiveTab('cv-builder'); setIsTemplateModalOpen(true); }} />
+      ) : (
+        <div className="no-print flex justify-end px-3 py-1 bg-slate-50 dark:bg-slate-950">
+          <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-indigo-500 transition py-1">
+            <CircleHelp className="w-3.5 h-3.5" />{lang === 'bn' ? 'কীভাবে কাজ করে' : 'How it works'}
+          </button>
+        </div>
+      )}
+
       {/* Main Workspace Stage */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
+      <main id="workspace" className="flex-1 min-h-0 flex flex-col overflow-hidden relative scroll-mt-2">
         
         {/* Mobile View Toggle (Editor vs Preview) for CV and ID Maker */}
         {(activeTab === 'cv-builder' || activeTab === 'id-creator') && (
@@ -500,7 +518,7 @@ export default function App() {
         lang={lang}
       />
 
-      {/* 2. 112+ CV Template Library Modal */}
+      {/* 2. CV Template Library Modal */}
       <CVTemplateModal
         isOpen={isTemplateModalOpen}
         onClose={() => setIsTemplateModalOpen(false)}
@@ -510,7 +528,7 @@ export default function App() {
         currentCvData={cvData}
       />
 
-      {/* 3. 72+ ID Card Template Library Modal */}
+      {/* 3. ID Card Template Library Modal */}
       <IDCardTemplateModal
         isOpen={isIdCardTemplateModalOpen}
         onClose={() => setIsIdCardTemplateModalOpen(false)}
@@ -520,7 +538,7 @@ export default function App() {
         lang={lang}
       />
 
-      {/* 4. 75+ Certificate Template Library Modal */}
+      {/* 4. Certificate Template Library Modal */}
       <CertificateTemplateModal
         isOpen={isCertificateTemplateModalOpen}
         onClose={() => setIsCertificateTemplateModalOpen(false)}

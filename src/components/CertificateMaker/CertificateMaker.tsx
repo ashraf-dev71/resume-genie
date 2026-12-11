@@ -785,7 +785,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>75+ Templates</span>
+                <span>{CERTIFICATE_TEMPLATES.length} Templates</span>
               </button>
             )}
 

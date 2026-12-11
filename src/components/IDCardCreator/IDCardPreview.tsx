@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { ID_CARD_TEMPLATES } from '../../data/idCardTemplates';
 import {
   Printer,
   RotateCw,
@@ -125,7 +126,7 @@ export const IDCardPreview: React.FC<IDCardPreviewProps> = ({
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>72+ Templates</span>
+              <span>{ID_CARD_TEMPLATES.length} Templates</span>
             </button>
           )}
 

@@ -10,7 +10,7 @@ export const INITIAL_CV_DATA: CVData = {
     website: 'https://arifur.dev',
     linkedin: 'https://linkedin.com/in/arifur-rahman',
     github: 'https://github.com/arifur-dev',
-    photoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    photoUrl: '', // empty = neutral placeholder until the user uploads their own photo
     photoShape: 'circle',
   },
   summary: 'Results-driven Senior Full Stack Engineer with 5+ years of experience architecting distributed cloud systems and high-throughput web applications with TypeScript, React, and Node.js. Successfully scaled platforms to 2M+ active users and reduced API latency by 35%. Passionate about clean architecture, CI/CD automation, and mentoring junior engineers.',
@@ -148,7 +148,7 @@ export const INITIAL_CV_DATA: CVData = {
 export const INITIAL_STUDENT_ID_DATA: StudentIDData = {
   instituteName: 'Dhaka University of Engineering & Technology',
   instituteSub: 'Department of Computer Science & Engineering',
-  instituteLogoUrl: 'https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=160&auto=format&fit=crop&q=80',
+  instituteLogoUrl: '',
   studentName: 'Tasmia Nahian Kabir',
   idNumber: 'CSE-2023-0482',
   department: 'Computer Science & Engineering',
@@ -161,7 +161,7 @@ export const INITIAL_STUDENT_ID_DATA: StudentIDData = {
   studentPhone: '+880 1711 223344',
   studentEmail: 'tasmia.nahian@duet.ac.bd',
   address: 'Room 402, Hall of Residence, Gazipur-1700',
-  studentPhotoUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop&q=80',
+  studentPhotoUrl: '', // empty = placeholder avatar until upload
   signatureUrl: '',
   qrPayload: 'https://duet.ac.bd/verify/student/CSE-2023-0482',
   barcodeNumber: '8901234567890',

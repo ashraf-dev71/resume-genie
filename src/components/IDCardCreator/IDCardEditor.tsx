@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { ID_CARD_TEMPLATES } from '../../data/idCardTemplates';
 import { 
   CreditCard, 
   Upload, 
@@ -110,7 +111,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>72+ Card Templates</span>
+              <span>{ID_CARD_TEMPLATES.length} Card Templates</span>
             </button>
           )}
 
