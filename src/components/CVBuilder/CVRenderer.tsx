@@ -17,14 +17,14 @@ import {
 } from 'lucide-react';
 import { CVData } from '../../types';
 import { TRANSLATIONS } from '../../data/i18n';
-import { CV_TEMPLATES } from '../../data/templates';
+import { CV_TEMPLATES, resolveTemplate } from '../../data/templates';
 
 interface CVRendererProps {
   data: CVData;
 }
 
 export const CVRenderer: React.FC<CVRendererProps> = ({ data }) => {
-  const currentTemplate = CV_TEMPLATES.find((t) => t.id === data.selectedTemplateId) || CV_TEMPLATES[0];
+  const currentTemplate = resolveTemplate(data.selectedTemplateId);
   const t = TRANSLATIONS.en;
 
   // Font family mapping

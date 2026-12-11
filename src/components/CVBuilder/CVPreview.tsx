@@ -16,7 +16,7 @@ import {
 import { CVData, CVFontFamily, Language } from '../../types';
 import { CVRenderer } from './CVRenderer';
 import { TRANSLATIONS } from '../../data/i18n';
-import { CV_TEMPLATES } from '../../data/templates';
+import { CV_TEMPLATES, resolveTemplate } from '../../data/templates';
 import { triggerPrint } from '../../utils/helpers';
 import { downloadElementAsPDF, downloadElementAsPNG } from '../../utils/exportUtils';
 
@@ -52,7 +52,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
   const cvDocumentRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
 
-  const currentTemplate = CV_TEMPLATES.find((t) => t.id === data.selectedTemplateId) || CV_TEMPLATES[0];
+  const currentTemplate = resolveTemplate(data.selectedTemplateId);
 
   // Auto-fit scale calculation
   const getOptimalFitScale = useCallback(() => {

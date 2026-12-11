@@ -2,7 +2,7 @@ export type Language = 'en' | 'bn';
 export type AppTab = 'dashboard' | 'cv-builder' | 'cover-letter' | 'id-creator' | 'skill-badges' | 'certificate-maker';
 export type ThemeMode = 'light' | 'dark';
 
-export type TemplateCategory = 'corporate' | 'creative' | 'it' | 'academic';
+export type TemplateCategory = 'simple' | 'professional' | 'creative' | 'student' | 'academic';
 
 export type CVLayoutType = 
   | 'single'
@@ -28,6 +28,10 @@ export interface CVTemplate {
   tags: string[];
   description: string;
   hasPhoto: boolean;
+  /** One-line "best for whom" shown on template cards. */
+  bestForEn?: string;
+  bestForBn?: string;
+  recommended?: boolean;
   borderStyle?: 'none' | 'thin' | 'accent-top' | 'frame';
 }
 
@@ -164,7 +168,7 @@ export type IDCardDesignType =
 export interface IDCardTemplate {
   id: string;
   name: string;
-  category: 'corporate' | 'academic' | 'medical' | 'school' | 'tech' | 'event' | 'minimalist' | 'security';
+  category: 'school' | 'university' | 'employee' | 'event' | 'medical' | 'modern';
   layout: IDCardLayout;
   designType?: IDCardDesignType;
   primaryColor: string;
@@ -176,6 +180,9 @@ export interface IDCardTemplate {
   badgeText: string;
   description: string;
   previewGradient: string;
+  bestForEn?: string;
+  bestForBn?: string;
+  recommended?: boolean;
 }
 
 export interface StudentIDData {
@@ -268,7 +275,7 @@ export type CertificateFontPairing =
 export interface CertificateTemplate {
   id: string;
   name: string;
-  category: 'academic' | 'corporate' | 'course' | 'honors' | 'tech' | 'creative' | 'sports' | 'appreciation';
+  category: 'academic' | 'course' | 'appreciation' | 'participation' | 'employee' | 'sports';
   layoutType?: CertificateLayoutType;
   borderStyle: CertificateBorderStyle;
   primaryColor: string;
@@ -281,6 +288,9 @@ export interface CertificateTemplate {
   title: string;
   description: string;
   tags: string[];
+  bestForEn?: string;
+  bestForBn?: string;
+  recommended?: boolean;
 }
 
 export interface CertificateData {

@@ -14,7 +14,7 @@ export const INITIAL_CV_DATA: CVData = {
     photoShape: 'circle',
   },
   summary: 'Results-driven Senior Full Stack Engineer with 5+ years of experience architecting distributed cloud systems and high-throughput web applications with TypeScript, React, and Node.js. Successfully scaled platforms to 2M+ active users and reduced API latency by 35%. Passionate about clean architecture, CI/CD automation, and mentoring junior engineers.',
-  selectedTemplateId: 'corp-01',
+  selectedTemplateId: 'clean-professional',
   primaryColor: '#0f172a',
   secondaryColor: '#3b82f6',
   fontFamily: 'sans',

@@ -2,9 +2,9 @@ import React, { useState, useEffect, Suspense, lazy, useCallback, useRef } from 
 import { 
   Navbar 
 } from './components/Navbar';
-import { 
-  CVEditor 
-} from './components/CVBuilder/CVEditor';
+import {
+  CVWizard
+} from './components/CVBuilder/CVWizard';
 import { 
   CVPreview 
 } from './components/CVBuilder/CVPreview';
@@ -40,7 +40,6 @@ import {
 } from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
 import { parseRoute, isKnownRoute, routeForTab, pageTitle, PAGE_TITLES } from './lib/router';
-import { ATSChecker } from './components/CVBuilder/ATSChecker';
 // Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
 const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
 const ImageCropperModal = lazy(() => import('./components/ImageCropperModal').then(m => ({ default: m.ImageCropperModal })));
@@ -587,17 +586,8 @@ export default function App() {
               <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
                 <button onClick={undoCV} disabled={historyRef.current.past.length === 0} aria-label={lang === 'bn' ? 'আগের অবস্থা' : 'Undo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Undo2 className="w-4 h-4" />{lang === 'bn' ? 'আগে' : 'Undo'}</button>
                 <button onClick={redoCV} disabled={historyRef.current.future.length === 0} aria-label={lang === 'bn' ? 'পরের অবস্থা' : 'Redo'} className="rg-icon-btn px-3 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"><Redo2 className="w-4 h-4" />{lang === 'bn' ? 'পরে' : 'Redo'}</button>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{lang === 'bn' ? 'সেকশনের ক্রম:' : 'Section order:'}</span>
-                {(cvData.activeSectionsOrder || []).map((sec, i) => (
-                  <span key={sec} className="rg-chip inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-bold capitalize">
-                    {sec}
-                    <button onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label={`${sec} ${lang === 'bn' ? 'উপরে' : 'move up'}`} className="p-1 disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
-                    <button onClick={() => moveSection(i, 1)} disabled={i === (cvData.activeSectionsOrder.length - 1)} aria-label={`${sec} ${lang === 'bn' ? 'নিচে' : 'move down'}`} className="p-1 disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
-                  </span>
-                ))}
               </div>
-              <ATSChecker data={cvData} lang={lang} />
-              <CVEditor
+              <CVWizard
                 data={cvData}
                 onChange={handleCvChange}
                 onOpenCrop={(imgSrc) => {
@@ -613,7 +603,21 @@ export default function App() {
                 }}
                 onOpenSuggestions={() => setIsSuggestionsModalOpen(true)}
                 onOpenTemplates={() => setIsTemplateModalOpen(true)}
+                onShowPreview={() => setMobileViewMode('preview')}
+                showToast={showToast}
                 lang={lang}
+                advancedExtra={(
+                  <div className="no-print flex flex-wrap items-center gap-2 px-4 pt-4">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">{lang === 'bn' ? 'সেকশনের ক্রম:' : 'Section order:'}</span>
+                {(cvData.activeSectionsOrder || []).map((sec, i) => (
+                  <span key={sec} className="rg-chip inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-bold capitalize">
+                    {sec}
+                    <button onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label={`${sec} ${lang === 'bn' ? 'উপরে' : 'move up'}`} className="p-1 disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
+                    <button onClick={() => moveSection(i, 1)} disabled={i === (cvData.activeSectionsOrder.length - 1)} aria-label={`${sec} ${lang === 'bn' ? 'নিচে' : 'move down'}`} className="p-1 disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
+                  </span>
+                ))}
+                  </div>
+                )}
               />
             </div>
 

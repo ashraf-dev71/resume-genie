@@ -53,6 +53,8 @@ interface CVEditorProps {
   onOpenSuggestions: () => void;
   onOpenTemplates: () => void;
   lang: Language;
+  /** Guided wizard mode: only these accordion sections are shown, all open. */
+  onlySections?: string[];
 }
 
 export const CVEditor: React.FC<CVEditorProps> = ({
@@ -62,8 +64,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   onOpenSuggestions,
   onOpenTemplates,
   lang,
+  onlySections,
 }) => {
-  const [openSection, setOpenSection] = useState<string>('profile');
+  const [openSection, setOpenSection] = useState<string>(onlySections?.[0] ?? 'profile');
+  const showSection = (sec: string) => !onlySections || onlySections.includes(sec);
+  const isOpen = (sec: string) => (onlySections ? onlySections.includes(sec) : openSection === sec);
   const [showBdJobPresets, setShowBdJobPresets] = useState(false);
   const [selectedBdJobCategory, setSelectedBdJobCategory] = useState<string>('All');
   const [showBdEduPresets, setShowBdEduPresets] = useState(false);
@@ -380,8 +385,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-3xl mx-auto w-full">
       
-      {/* Top Quick Actions Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rg-card rounded-[1.4rem]">
+      {/* Top Quick Actions Bar (advanced mode only) */}
+      {!onlySections && (<div className="flex flex-wrap items-center justify-between gap-2 p-3 rg-card rounded-[1.4rem]">
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenTemplates}
@@ -425,7 +430,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         </div>
       </div>
 
+      )}
+
       {/* Accordion 1: Personal Details */}
+      {showSection('profile') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('profile')}
@@ -435,10 +443,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <User className="w-4 h-4 text-indigo-600" />
             <span>{t.cvEditor.personalDetails}</span>
           </div>
-          {openSection === 'profile' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('profile') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'profile' && (
+        {isOpen('profile') && (
           <div className="px-5 pb-5 pt-1 space-y-4 border-t border-slate-100 dark:border-slate-800 text-xs">
             
             {/* Photo Upload & Crop Controls */}
@@ -580,7 +588,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 2: Professional Summary */}
+      {showSection('summary') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('summary')}
@@ -590,10 +600,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <FileText className="w-4 h-4 text-indigo-600" />
             <span>{t.cvEditor.professionalSummary}</span>
           </div>
-          {openSection === 'summary' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('summary') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'summary' && (
+        {isOpen('summary') && (
           <div className="px-5 pb-5 pt-1 space-y-2 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div className="flex justify-between items-center mb-1">
               <span className="text-slate-500">2-3 sentences summarizing your value proposition and metrics:</span>
@@ -616,7 +626,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 3: Work Experience */}
+      {showSection('experience') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('experience')}
@@ -626,10 +638,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <Briefcase className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.experience} ({data.experiences.length})</span>
           </div>
-          {openSection === 'experience' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('experience') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'experience' && (
+        {isOpen('experience') && (
           <div className="px-5 pb-5 pt-1 space-y-4 border-t border-slate-100 dark:border-slate-800 text-xs">
             {/* Bangladeshi Job Presets Bar */}
             <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800/60 space-y-2">
@@ -832,7 +844,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 4: Education */}
+      {showSection('education') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('education')}
@@ -842,10 +856,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <GraduationCap className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.education} ({data.educations.length})</span>
           </div>
-          {openSection === 'education' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('education') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'education' && (
+        {isOpen('education') && (
           <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             {/* Bangladeshi Education Presets Bar */}
             <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800/60 space-y-2">
@@ -1049,7 +1063,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 5: Skills Categories */}
+      {showSection('skills') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('skills')}
@@ -1059,10 +1075,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <Code2 className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.skills} ({data.skillCategories.length} categories)</span>
           </div>
-          {openSection === 'skills' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('skills') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'skills' && (
+        {isOpen('skills') && (
           <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             {data.skillCategories.map((sc) => (
               <div key={sc.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2">
@@ -1099,7 +1115,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 6: Key Projects */}
+      {showSection('projects') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('projects')}
@@ -1109,10 +1127,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <FolderGit2 className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.projects} ({data.projects.length})</span>
           </div>
-          {openSection === 'projects' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('projects') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'projects' && (
+        {isOpen('projects') && (
           <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             {data.projects.map((proj) => (
               <div key={proj.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2">
@@ -1172,7 +1190,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 7: Certifications & Licenses */}
+      {showSection('certifications') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('certifications')}
@@ -1182,10 +1202,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <Award className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.certifications} ({data.certifications.length})</span>
           </div>
-          {openSection === 'certifications' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('certifications') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'certifications' && (
+        {isOpen('certifications') && (
           <div className="px-5 pb-5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             {data.certifications.map((cert) => (
               <div key={cert.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2">
@@ -1231,7 +1251,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Accordion 8: Languages & Awards */}
+      {showSection('languages') && (
       <div className="rg-card rounded-[1.4rem] overflow-hidden">
         <button
           onClick={() => toggleSection('languages')}
@@ -1241,10 +1263,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <LangIcon className="w-4 h-4 text-indigo-600" />
             <span>{t.cvHeadings.languages} & {t.cvHeadings.awards}</span>
           </div>
-          {openSection === 'languages' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen('languages') ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </button>
 
-        {openSection === 'languages' && (
+        {isOpen('languages') && (
           <div className="px-5 pb-5 pt-1 space-y-4 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div className="space-y-2">
               <span className="font-bold text-slate-700 dark:text-slate-300 block">Languages:</span>
@@ -1324,7 +1346,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}
       </div>
 
+      )}
       {/* Add Custom Section Button */}
+      {(!onlySections || onlySections.includes('languages')) && (
       <div className="pt-2">
         <button
           onClick={addCustomSection}
@@ -1334,6 +1358,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           <span>{t.actions.addCustomSection}</span>
         </button>
       </div>
+      )}
 
     </div>
   );

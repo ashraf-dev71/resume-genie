@@ -13,7 +13,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { CVTemplate, TemplateCategory, Language, CVData } from '../../types';
-import { CV_TEMPLATES, CATEGORY_LABELS } from '../../data/templates';
+import { CV_TEMPLATES, CATEGORY_LABELS, resolveTemplate } from '../../data/templates';
 import { TRANSLATIONS } from '../../data/i18n';
 import { CVRenderer } from './CVRenderer';
 
@@ -399,11 +399,11 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                {CV_TEMPLATES.length} ATS-Friendly Resume Templates
+                {lang === 'bn' ? `${CV_TEMPLATES.length}টি সহজ CV টেমপ্লেট` : `${CV_TEMPLATES.length} Simple CV Templates`}
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Select or preview in real-time. Full fidelity match with live exports.
+              {lang === 'bn' ? 'কম কিন্তু পরিষ্কার ডিজাইন — বিভ্রান্তি ছাড়া বেছে নিন।' : 'Few, clear designs — choose without confusion.'}
             </p>
           </div>
           <button
@@ -429,7 +429,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             >
               All ({CV_TEMPLATES.length})
             </button>
-            {(['corporate', 'creative', 'it', 'academic'] as TemplateCategory[]).map((cat) => {
+            {(['simple', 'professional', 'creative', 'student', 'academic'] as TemplateCategory[]).map((cat) => {
               const count = CV_TEMPLATES.filter((tpl) => tpl.category === cat).length;
               return (
                 <button
@@ -441,7 +441,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  {CATEGORY_LABELS[cat].en} ({count})
+                  {CATEGORY_LABELS[cat][lang]} ({count})
                 </button>
               );
             })}
@@ -452,7 +452,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search templates, styles, Harvard, ATS..."
+              placeholder={lang === 'bn' ? 'টেমপ্লেট খুঁজুন…' : 'Search templates…'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -464,7 +464,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredTemplates.map((template) => {
-              const isSelected = template.id === selectedTemplateId;
+              const isSelected = template.id === resolveTemplate(selectedTemplateId).id;
               return (
                 <div
                   key={template.id}
@@ -531,7 +531,10 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                           {template.atsScore}% ATS
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 leading-relaxed">
+                        {lang === 'bn' ? template.bestForBn : template.bestForEn}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed">
                         {template.description}
                       </p>
                     </div>

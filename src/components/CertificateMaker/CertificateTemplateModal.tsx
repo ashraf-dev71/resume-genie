@@ -10,7 +10,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { CertificateTemplate, CertificateData, CertificateLayoutType } from '../../types';
-import { CERTIFICATE_TEMPLATES, CERTIFICATE_CATEGORIES } from '../../data/certificateTemplates';
+import { CERTIFICATE_TEMPLATES, CERTIFICATE_CATEGORIES, resolveCertificateTemplate } from '../../data/certificateTemplates';
 
 interface CertificateTemplateModalProps {
   isOpen: boolean;
@@ -26,9 +26,9 @@ const getTemplateLayoutType = (template: CertificateTemplate): CertificateLayout
   }
   if (template.borderStyle === 'modern-geometric') return 'modern-bauhaus';
   if (template.borderStyle === 'ribbon-frame') return 'corporate-sash';
-  if (template.borderStyle === 'cyber-bracket' || template.category === 'tech' || template.category === 'course') return 'cyber-matrix';
-  if (template.category === 'honors') return 'art-deco';
-  if (template.category === 'creative') return 'botanical-ivy';
+  if (template.borderStyle === 'cyber-bracket') return 'cyber-matrix';
+  if (template.category === 'participation') return 'youth-achievement';
+  if (template.category === 'appreciation') return 'botanical-ivy';
   if (template.category === 'sports') return 'sports-championship';
   if (template.borderStyle === 'minimalist-line') return 'minimalist-monoline';
   return 'classic-royal';
@@ -44,7 +44,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const filteredTemplates = useMemo(() => {
-    return CERTIFICATE_TEMPLATES.filter((tpl) => {
+    return [...CERTIFICATE_TEMPLATES].sort((a, b) => Number(b.recommended || false) - Number(a.recommended || false)).filter((tpl) => {
       const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
       const q = searchQuery.toLowerCase().trim();
       const matchSearch =
@@ -167,7 +167,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTemplates.map((template) => {
-                const isCurrent = currentTemplateId === template.id;
+                const isCurrent = resolveCertificateTemplate(currentTemplateId).id === template.id;
                 return (
                   <div
                     key={template.id}
@@ -260,8 +260,11 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                        {template.description}
+                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 leading-relaxed">
+                        {template.recommended ? '★ ' : ''}{template.bestForEn}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        {template.bestForBn}
                       </p>
 
                       <div className="pt-2 flex flex-wrap gap-1">

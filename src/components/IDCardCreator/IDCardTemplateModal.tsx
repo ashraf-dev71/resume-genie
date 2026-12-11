@@ -9,7 +9,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { IDCardTemplate, StudentIDData, IDCardDesignType } from '../../types';
-import { ID_CARD_TEMPLATES, ID_CARD_CATEGORIES } from '../../data/idCardTemplates';
+import { ID_CARD_TEMPLATES, ID_CARD_CATEGORIES, resolveIDTemplate } from '../../data/idCardTemplates';
 
 interface IDCardTemplateModalProps {
   isOpen: boolean;
@@ -20,12 +20,11 @@ interface IDCardTemplateModalProps {
 
 const getTemplateDesignType = (template: IDCardTemplate): IDCardDesignType => {
   if (template.designType) return template.designType;
-  if (template.bgPattern === 'circuit' || template.category === 'tech') return 'tech-silicon';
+  if (template.bgPattern === 'circuit' || template.category === 'modern') return 'tech-silicon';
   if (template.headerStyle === 'split-vertical' || template.layout === 'horizontal') return 'horizontal-dualcol';
   if (template.category === 'medical') return 'medical-emergency';
-  if (template.category === 'security') return 'police-security';
   if (template.category === 'event') return 'conference-vip';
-  if (template.category === 'minimalist') return 'swiss-minimalist';
+  if (template.category === 'school' || template.category === 'university') return 'university-classic';
   if (template.headerStyle === 'slanted' || template.name.toLowerCase().includes('athletic')) return 'sports-athletic';
   if (template.headerStyle === 'badge-top' || template.name.toLowerCase().includes('cyber')) return 'cyber-keycard';
   return 'executive-smartchip';
@@ -42,7 +41,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
   const [layoutFilter, setLayoutFilter] = useState<'all' | 'vertical' | 'horizontal'>('all');
 
   const filteredTemplates = useMemo(() => {
-    return ID_CARD_TEMPLATES.filter((tpl) => {
+    return [...ID_CARD_TEMPLATES].sort((a, b) => Number(b.recommended || false) - Number(a.recommended || false)).filter((tpl) => {
       const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
       const matchLayout = layoutFilter === 'all' || tpl.layout === layoutFilter;
       const q = searchQuery.toLowerCase().trim();
@@ -195,7 +194,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTemplates.map((template) => {
-                const isCurrent = currentTemplateId === template.id;
+                const isCurrent = resolveIDTemplate(currentTemplateId).id === template.id;
                 return (
                   <div
                     key={template.id}
@@ -265,8 +264,11 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                        {template.description}
+                      <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 leading-relaxed">
+                        {template.recommended ? '★ ' : ''}{template.bestForEn}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        {template.bestForBn}
                       </p>
 
                       <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 text-[11px]">
