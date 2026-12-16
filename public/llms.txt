@@ -2,14 +2,14 @@
 
 > Free, private, browser-based ATS CV builder, student/employee ID card generator, and certificate maker with 54 templates (24 CV, 15 ID card, 15 certificate). English and Bengali UI. No account, no watermark, no server — all data stays in the user's browser (localStorage).
 
-- Website: https://resume-genie.bdhyperashraf71.me/
+- Website: https://resume-genie.ashraf-dev71.tech/
 - Source: https://github.com/ashraf-dev71/resume-genie
 
 ## Pages (hash routes)
 
-- Dashboard: https://resume-genie.bdhyperashraf71.me/#/dashboard
-- CV Builder: https://resume-genie.bdhyperashraf71.me/#/cv
-- Cover Letter: https://resume-genie.bdhyperashraf71.me/#/cover-letter
-- ID Card Creator: https://resume-genie.bdhyperashraf71.me/#/id-card
-- Certificate Maker: https://resume-genie.bdhyperashraf71.me/#/certificate
-- Skill Badges: https://resume-genie.bdhyperashraf71.me/#/badges
+- Dashboard: https://resume-genie.ashraf-dev71.tech/#/dashboard
+- CV Builder: https://resume-genie.ashraf-dev71.tech/#/cv
+- Cover Letter: https://resume-genie.ashraf-dev71.tech/#/cover-letter
+- ID Card Creator: https://resume-genie.ashraf-dev71.tech/#/id-card
+- Certificate Maker: https://resume-genie.ashraf-dev71.tech/#/certificate
+- Skill Badges: https://resume-genie.ashraf-dev71.tech/#/badges

@@ -9,6 +9,10 @@ backend service.
 The interface supports English and Bengali, works on desktop and mobile
 screens, and stores working data locally in the browser.
 
+## 🌐 Live Website
+
+Visit the deployed app at **[resume-genie.ashraf-dev71.tech](https://resume-genie.ashraf-dev71.tech/)**.
+
 ## Highlights (v4 rebuild)
 
 - **Separate page per feature** (hash routing, deep-linkable, Back/Forward
@@ -174,7 +178,7 @@ To enable deployment for a fork or new repository:
 This repository is configured with the custom domain:
 
 ```text
-https://resume-genie.bdhyperashraf71.me
+https://resume-genie.ashraf-dev71.tech
 ```
 
 The root `CNAME` file must remain in the repository for the custom domain to
