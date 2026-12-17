@@ -100,9 +100,9 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
  className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden outline-none"
       >
         {/* Modal Header */}
- <div className="px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-4 bg-[#f7f7f5] dark:bg-[#202020]/80">
+ <div className="px-6 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex flex-wrap items-center justify-between gap-4 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface)]/80">
  <div className="flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-[#2383e2] text-white shadow-md">
+ <div className="p-2.5 rounded-xl bg-[var(--rg-accent)] text-white shadow-md">
  <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -110,7 +110,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   {bn ? 'আইডি কার্ড টেমপ্লেট' : 'ID Card Templates'}
                 </h3>
- <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-950 text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] font-mono">
+ <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)] dark:border-[var(--rg-border)] font-mono">
                   {bn ? `${ID_CARD_TEMPLATES.length}টি ডিজাইন` : `${ID_CARD_TEMPLATES.length} Designs`}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
 
           <button
             onClick={onClose}
- className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
+ className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800 transition"
             title={bn ? 'বন্ধ করুন' : 'Close modal'} aria-label={bn ? 'বন্ধ করুন' : 'Close'}
           >
  <X className="w-5 h-5" />
@@ -130,7 +130,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
         </div>
 
         {/* Filter Bar & Search */}
- <div className="p-4 sm:px-6 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-white dark:bg-[#202020]/60 space-y-3">
+ <div className="p-4 sm:px-6 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-white dark:bg-[var(--rg-surface)]/60 space-y-3">
  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Search Input */}
  <div className="relative flex-1 max-w-md">
@@ -140,7 +140,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                 placeholder={bn ? 'পদ, প্রতিষ্ঠান বা ধরন দিয়ে খুঁজুন...' : 'Search by role, university, tech, or style...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
- className="w-full pl-10 pr-4 py-2 bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#2383e2]"
+ className="w-full pl-10 pr-4 py-2 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)]/80 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--rg-accent)]"
               />
               {searchQuery && (
                 <button
@@ -153,7 +153,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
             </div>
 
             {/* Layout filter pills */}
- <div className="flex items-center gap-1.5 bg-[#f1f1ef] dark:bg-[#2f2f2f] p-1 rounded-xl text-xs font-semibold self-start sm:self-auto">
+ <div className="flex items-center gap-1.5 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] p-1 rounded-xl text-xs font-semibold self-start sm:self-auto">
               <button
                 onClick={() => setLayoutFilter('all')}
  className={`px-3 py-1.5 rounded-lg transition ${
@@ -168,7 +168,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                 onClick={() => setLayoutFilter('vertical')}
  className={`px-3 py-1.5 rounded-lg transition ${
                   layoutFilter === 'vertical'
-                    ? 'bg-white dark:bg-slate-700 text-[#2383e2] dark:text-[#4a9be8] shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] shadow-xs'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -178,7 +178,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                 onClick={() => setLayoutFilter('horizontal')}
  className={`px-3 py-1.5 rounded-lg transition ${
                   layoutFilter === 'horizontal'
-                    ? 'bg-white dark:bg-slate-700 text-[#2383e2] dark:text-[#4a9be8] shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] shadow-xs'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -197,8 +197,8 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                   onClick={() => setSelectedCategory(cat.id)}
  className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#2383e2] text-white font-semibold shadow-xs'
-                      : 'bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7] dark:hover:bg-slate-700'
+                      ? 'bg-[var(--rg-accent)] text-white font-semibold shadow-xs'
+                      : 'bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)]/80 text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-border)] dark:hover:bg-slate-700'
                   }`}
                 >
                   {bn ? cat.labelBn : cat.label}
@@ -209,7 +209,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
         </div>
 
         {/* Template Grid Canvas */}
- <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f7f7f5] dark:bg-[#191919]/50">
+ <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[var(--rg-bg-soft)] dark:bg-[#0a1128]/50">
           {filteredTemplates.length === 0 ? (
  <div className="flex flex-col items-center justify-center h-64 text-center">
  <Layers className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-3" />
@@ -223,7 +223,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                   setSelectedCategory('all');
                   setLayoutFilter('all');
                 }}
- className="mt-4 px-3 py-1.5 text-xs font-semibold text-[#2383e2] hover:underline"
+ className="mt-4 px-3 py-1.5 text-xs font-semibold text-[var(--rg-accent)] hover:underline"
               >
                 {bn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
               </button>
@@ -246,10 +246,10 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                       });
                       onClose();
                     }}
- className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
+ className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[var(--rg-surface)] cursor-pointer transition-all duration-200 hover:shadow-sm ${
                       isCurrent
-                        ? 'border-blue-600 dark:border-[#2383e2] ring-2 ring-[#2383e2]/20 shadow-md'
-                        : 'border-[#e9e9e7] dark:border-[#2f2f2f] hover:border-blue-300 dark:hover:border-blue-700'
+                        ? 'border-[#b8912a] dark:border-[var(--rg-accent)] ring-2 ring-[var(--rg-accent)]/20 shadow-md'
+                        : 'border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] hover:border-[#d4af37] dark:hover:border-blue-700'
                     }`}
                   >
                     {/* Visual Card Representation */}
@@ -278,7 +278,7 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
 
                       {/* Active checkmark */}
                       {isCurrent && (
- <div className="absolute top-2 right-2 p-1 rounded-full bg-[#2383e2] text-white shadow-md">
+ <div className="absolute top-2 right-2 p-1 rounded-full bg-[var(--rg-accent)] text-white shadow-md">
  <Check className="w-3.5 h-3.5" />
                         </div>
                       )}
@@ -287,35 +287,35 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
                     {/* Metadata & Description */}
  <div className="space-y-1.5">
  <div className="flex items-center justify-between">
- <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2383e2] dark:group-hover:text-blue-400 transition">
+ <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[var(--rg-accent)] dark:group-hover:text-[var(--rg-gold-bright)] transition">
                           {bn ? (template.nameBn ?? template.name) : template.name}
                         </h4>
  <div className="flex items-center gap-1">
                           <span 
- className="w-3 h-3 rounded-full border border-white dark:border-[#2f2f2f] shadow-xs" 
+ className="w-3 h-3 rounded-full border border-white dark:border-[var(--rg-surface-2)] shadow-xs" 
                             style={{ backgroundColor: template.primaryColor }} 
                             title={bn ? 'প্রধান রঙ' : 'Primary Accent'}
                           />
                           <span 
- className="w-3 h-3 rounded-full border border-white dark:border-[#2f2f2f] shadow-xs" 
+ className="w-3 h-3 rounded-full border border-white dark:border-[var(--rg-surface-2)] shadow-xs" 
                             style={{ backgroundColor: template.secondaryColor }} 
                             title={bn ? 'দ্বিতীয় রঙ' : 'Secondary Accent'}
                           />
                         </div>
                       </div>
 
- <p className="text-[11px] font-semibold text-[#2383e2] dark:text-[#4a9be8] leading-relaxed">
+ <p className="text-[11px] font-semibold text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] leading-relaxed">
                         {template.recommended ? '★ ' : ''}{bn ? template.bestForBn : template.bestForEn}
                       </p>
  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                         {bn ? (template.descriptionBn ?? template.description) : template.description}
                       </p>
 
- <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[#2f2f2f] text-[11px]">
+ <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[var(--rg-surface-2)] text-[11px]">
  <span className="text-slate-400 font-mono capitalize">
                           {bn ? 'ধরন' : 'Archetype'}: {(template.designType || getTemplateDesignType(template)).replace('-', ' ')}
                         </span>
- <span className="font-semibold text-[#2383e2] dark:text-[#4a9be8] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+ <span className="font-semibold text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
                           {isCurrent ? (bn ? 'বর্তমান' : 'Current') : (bn ? 'বাছুন' : 'Select')}
  <ArrowRight className="w-3 h-3" />
                         </span>
@@ -329,11 +329,11 @@ export const IDCardTemplateModal: React.FC<IDCardTemplateModalProps> = ({
         </div>
 
         {/* Modal Footer */}
- <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] flex items-center justify-between text-xs bg-[#f7f7f5] dark:bg-[#202020]/80 text-slate-500">
+ <div className="px-6 py-3 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex items-center justify-between text-xs bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface)]/80 text-slate-500">
           <span>{bn ? `${ID_CARD_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি ডিজাইন দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${ID_CARD_TEMPLATES.length} ID Card Designs`}</span>
           <button
             onClick={onClose}
- className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7] dark:hover:bg-slate-800 transition"
+ className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-border)] dark:hover:bg-slate-800 transition"
           >
             {bn ? 'সম্পন্ন' : 'Done'}
           </button>

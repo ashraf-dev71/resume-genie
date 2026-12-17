@@ -102,7 +102,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
  className="relative w-full max-w-5xl h-[90vh] rg-modal-panel rounded-lg flex flex-col overflow-hidden outline-none"
       >
         {/* Header */}
- <div className="px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-4 bg-[#f7f7f5] dark:bg-[#202020]/80">
+ <div className="px-6 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex flex-wrap items-center justify-between gap-4 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface)]/80">
  <div className="flex items-center gap-3">
  <div className="p-2.5 rounded-xl bg-gray-500 text-white shadow-md">
  <Award className="w-5 h-5" />
@@ -124,7 +124,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
 
           <button
             onClick={onClose}
- className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
+ className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800 transition"
             title={bn ? 'বন্ধ করুন' : 'Close modal'} aria-label={bn ? 'বন্ধ করুন' : 'Close'}
           >
  <X className="w-5 h-5" />
@@ -132,7 +132,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
         </div>
 
         {/* Filter Bar & Search */}
- <div className="p-4 sm:px-6 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-white dark:bg-[#202020]/60 space-y-3">
+ <div className="p-4 sm:px-6 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-white dark:bg-[var(--rg-surface)]/60 space-y-3">
  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Search Input */}
  <div className="relative flex-1 max-w-md">
@@ -142,7 +142,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                 placeholder={bn ? 'শিক্ষা, কোর্স, সম্মাননা বা ক্রীড়া সার্টিফিকেট খুঁজুন...' : 'Search academic, course, honors, or sports certificates...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
- className="w-full pl-10 pr-4 py-2 bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+ className="w-full pl-10 pr-4 py-2 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)]/80 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
               />
               {searchQuery && (
                 <button
@@ -171,7 +171,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
  className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer ${
                     isSelected
                       ? 'bg-gray-600 text-white font-semibold shadow-xs'
-                      : 'bg-[#f1f1ef] dark:bg-[#2f2f2f]/80 text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7] dark:hover:bg-slate-700'
+                      : 'bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)]/80 text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-border)] dark:hover:bg-slate-700'
                   }`}
                 >
                   {bn ? cat.labelBn : cat.label}
@@ -182,7 +182,7 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
         </div>
 
         {/* Templates Grid Canvas */}
- <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f7f7f5] dark:bg-[#191919]/50">
+ <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[var(--rg-bg-soft)] dark:bg-[#0a1128]/50">
           {filteredTemplates.length === 0 ? (
  <div className="flex flex-col items-center justify-center h-64 text-center">
  <Layers className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-3" />
@@ -218,10 +218,10 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                       });
                       onClose();
                     }}
- className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[#202020] cursor-pointer transition-all duration-200 hover:shadow-sm ${
+ className={`group relative text-left w-full rounded-lg border p-4 bg-white dark:bg-[var(--rg-surface)] cursor-pointer transition-all duration-200 hover:shadow-sm ${
                       isCurrent
                         ? 'border-gray-500 ring-2 ring-gray-500/20 shadow-md'
-                        : 'border-[#e9e9e7] dark:border-[#2f2f2f] hover:border-gray-300 dark:hover:border-gray-700'
+                        : 'border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] hover:border-gray-300 dark:hover:border-gray-700'
                     }`}
                   >
                     {/* Miniature Certificate Preview Frame */}
@@ -310,14 +310,14 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
                         {template.tags.slice(0, 3).map((tag, idx) => (
                           <span 
                             key={idx} 
- className="text-[9px] font-medium px-2 py-0.5 rounded-md bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-600 dark:text-slate-300"
+ className="text-[9px] font-medium px-2 py-0.5 rounded-md bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-600 dark:text-slate-300"
                           >
                             {tag}
                           </span>
                         ))}
                       </div>
 
- <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[#2f2f2f] text-[11px]">
+ <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[var(--rg-surface-2)] text-[11px]">
  <span className="text-slate-400 font-serif capitalize">
                           Font: {template.fontPairing.replace('-', ' ')}
                         </span>
@@ -335,11 +335,11 @@ export const CertificateTemplateModal: React.FC<CertificateTemplateModalProps> =
         </div>
 
         {/* Footer */}
- <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] flex items-center justify-between text-xs bg-[#f7f7f5] dark:bg-[#202020]/80 text-slate-500">
+ <div className="px-6 py-3 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex items-center justify-between text-xs bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface)]/80 text-slate-500">
           <span>{bn ? `${CERTIFICATE_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি টেমপ্লেট দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${CERTIFICATE_TEMPLATES.length} Certificate Templates`}</span>
           <button
             onClick={onClose}
- className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7] dark:hover:bg-slate-800 transition"
+ className="px-4 py-2 rounded-xl font-semibold text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-border)] dark:hover:bg-slate-800 transition"
           >
             {bn ? 'সম্পন্ন' : 'Done'}
           </button>

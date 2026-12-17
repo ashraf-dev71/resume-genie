@@ -56,7 +56,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
     let bn = false;
     try { bn = localStorage.getItem('resumegenie_lang_v2') === 'bn'; } catch { /* keep English */ }
     return (
- <div className="min-h-screen flex items-center justify-center p-6 bg-[#f7f7f5] dark:bg-[#191919] text-slate-900 dark:text-slate-100">
+ <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--rg-bg-soft)] dark:bg-[#0a1128] text-slate-900 dark:text-slate-100">
  <div role="alert" className="max-w-md text-center space-y-4">
  <div className="text-5xl" aria-hidden="true">🛠️</div>
  <h1 className="text-xl font-bold">{bn ? 'কিছু একটা সমস্যা হয়েছে' : 'Something went wrong'}</h1>
@@ -71,7 +71,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             {bn ? 'রিলোড করুন' : 'Reload'}
           </button>
           <button type="button" onClick={this.downloadRawBackup}
- className="px-5 py-2.5 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a] text-sm font-semibold transition">
+ className="px-5 py-2.5 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-sm font-semibold transition">
             {bn ? 'কাঁচা ব্যাকআপ ডাউনলোড' : 'Download raw backup'}
           </button>
           <button type="button" onClick={() => this.resetSavedData(bn)}

@@ -51,7 +51,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
  className="relative w-full max-w-2xl rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
         {/* Header */}
- <div className="flex items-center justify-between px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)]/50 dark:bg-[var(--rg-surface-2)]/40">
  <div className="flex items-center gap-3">
  <div className="p-2 rounded-xl bg-gray-100 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400">
  <ShieldAlert className="w-5 h-5" />
@@ -62,7 +62,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           </div>
           <button type="button" aria-label={t.legal.closeBtn}
             onClick={onClose}
- className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 transition"
+ className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800 transition"
           >
  <X className="w-5 h-5" />
           </button>
@@ -83,7 +83,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           </div>
 
           {/* Privacy Policy */}
- <div className="p-4 rounded-xl bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 border border-[#e9e9e7]/70 dark:border-[#3a3a3a]/60 space-y-2">
+ <div className="p-4 rounded-xl bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50 border border-[var(--rg-border)]/70 dark:border-[var(--rg-border-strong)]/60 space-y-2">
  <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm">
  <Lock className="w-4 h-4 text-[#0f7b6c] dark:text-[#4dab9a]" />
               <span>{t.legal.privacyTitle}</span>
@@ -105,9 +105,9 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           </div>
 
           {/* Licensing */}
- <div className="p-4 rounded-xl bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 border border-[#e9e9e7]/70 dark:border-[#3a3a3a]/60 space-y-2">
+ <div className="p-4 rounded-xl bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50 border border-[var(--rg-border)]/70 dark:border-[var(--rg-border-strong)]/60 space-y-2">
  <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm">
- <Code className="w-4 h-4 text-[#2383e2] dark:text-[#4a9be8]" />
+ <Code className="w-4 h-4 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)]" />
               <span>{t.legal.licensingTitle}</span>
             </div>
  <p className="leading-relaxed text-xs sm:text-sm">
@@ -118,7 +118,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
         </div>
 
         {/* Footer */}
- <div className="flex items-center justify-end px-6 py-4 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-end px-6 py-4 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)]/50 dark:bg-[var(--rg-surface-2)]/40">
           <button type="button" data-autofocus
             onClick={onClose}
  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold rg-btn-primary text-white shadow-sm transition"

@@ -92,7 +92,7 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
   return (
  <section aria-label={t.title} className="no-print rg-card mx-3 mt-3 sm:mx-4 rounded-lg overflow-hidden">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
- className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[52px] text-left hover:bg-[#f0f6fc]/70 dark:hover:bg-blue-400/10 transition">
+ className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[52px] text-left hover:bg-[var(--rg-accent-soft)]/70 dark:hover:bg-[rgba(212,175,55,.12)] transition">
  <Gauge className={`w-5 h-5 ${color}`} aria-hidden="true" />
  <span className="flex-1 min-w-0">
  <span className="block text-sm font-bold text-slate-900 dark:text-white">{t.title}</span>
@@ -101,7 +101,7 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
  <span className={`text-lg font-extrabold tabular-nums ${color}`}>{score}/100</span>
  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
- <div className="h-2 bg-slate-200/70 dark:bg-[#2f2f2f]" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
+ <div className="h-2 bg-slate-200/70 dark:bg-[var(--rg-surface-2)]" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t.title}>
  <div className={`h-full ${bar} transition-all duration-500`} style={{ width: `${score}%`}} />
       </div>
       {open && (
@@ -124,7 +124,7 @@ export const ATSChecker: React.FC<Props> = ({ data, lang }) => {
  <label htmlFor="ats-keywords" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t.keywords}</label>
             <textarea id="ats-keywords" value={keywords} onChange={(e) => setKeywords(e.target.value)} rows={2}
               placeholder={t.kwPlaceholder}
- className="w-full px-3 py-2 text-xs bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white" />
+ className="w-full px-3 py-2 text-xs bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white" />
             {kwResult && (
  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
                 <strong>{t.kwMatch}: {kwResult.pct}%</strong>

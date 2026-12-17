@@ -9,10 +9,6 @@ backend service.
 The interface supports English and Bengali, works on desktop and mobile
 screens, and stores working data locally in the browser.
 
-## 🌐 Live Website
-
-Visit the deployed app at **[resume-genie.ashraf-dev71.tech](https://resume-genie.ashraf-dev71.tech/)**.
-
 ## Highlights (v4 rebuild)
 
 - **Separate page per feature** (hash routing, deep-linkable, Back/Forward

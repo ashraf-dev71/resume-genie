@@ -222,7 +222,7 @@ export const CVWizard: React.FC<Props> = ({
     );
   }
 
-  const chipBtn = 'px-3 py-2 min-h-[40px] rounded-full text-xs font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] hover:bg-[#e3eef9] dark:hover:bg-[#24384d]  transition text-left';
+  const chipBtn = 'px-3 py-2 min-h-[40px] rounded-full text-xs font-semibold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)] dark:border-[var(--rg-border)] hover:bg-[var(--rg-accent-soft)] dark:hover:bg-[var(--rg-surface-2)]  transition text-left';
 
   return (
  <div className="no-print pb-24 lg:pb-6">
@@ -234,10 +234,10 @@ export const CVWizard: React.FC<Props> = ({
           <span>{t.step} {stepIdx + 1} {t.of} {WIZARD_STEPS.length} · {lang === 'bn' ? meta.bn : meta.en}</span>
           <span>{progress.pct}% {t.done}</span>
         </div>
- <div className="mt-1.5 h-2 rounded-full bg-slate-200/80 dark:bg-[#2f2f2f] overflow-hidden"
+ <div className="mt-1.5 h-2 rounded-full bg-slate-200/80 dark:bg-[var(--rg-surface-2)] overflow-hidden"
           role="progressbar" aria-valuenow={progress.pct} aria-valuemin={0} aria-valuemax={100}
           aria-label={`${t.step} ${stepIdx + 1} ${t.of} ${WIZARD_STEPS.length}`}>
- <div className="h-full bg-[#2383e2] transition-all duration-500"
+ <div className="h-full bg-[var(--rg-accent)] transition-all duration-500"
             style={{ width: `${Math.max(4, progress.pct)}%` }} />
         </div>
  <ol className="mt-3 flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" aria-label={t.step}>
@@ -250,8 +250,8 @@ export const CVWizard: React.FC<Props> = ({
                   aria-label={`${t.goStep} ${i + 1}: ${lang === 'bn' ? STEP_META[s].bn : STEP_META[s].en}`}
  className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-bold transition ${
                     active
-                      ? 'bg-[#2383e2] text-white shadow'
-                      : 'bg-white/70 dark:bg-[#202020]/70 text-slate-600 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a]'
+                      ? 'bg-[var(--rg-accent)] text-white shadow'
+                      : 'bg-white/70 dark:bg-[var(--rg-surface)]/70 text-slate-600 dark:text-slate-300 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)]'
                   }`}>
                   {done && !active
  ? <Check className="w-3.5 h-3.5 text-green-500" aria-hidden="true" />
@@ -279,13 +279,13 @@ export const CVWizard: React.FC<Props> = ({
       {step === 'profile' && isMostlyEmptyCV(data) && (
  <section aria-label={t.startSample} className="mx-4 mt-4 rg-card rounded-lg p-4">
  <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
- <Sparkles className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />{t.startSample}
+ <Sparkles className="w-4 h-4 text-[var(--rg-accent)]" aria-hidden="true" />{t.startSample}
           </h3>
  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.startSampleSub}</p>
  <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
             {PROFESSION_SAMPLES.map((s) => (
               <button key={s.id} type="button" onClick={() => applySample(s.id)}
- className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] hover:bg-[#e3eef9] dark:hover:bg-[#24384d] transition">
+ className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)] dark:border-[var(--rg-border)] hover:bg-[var(--rg-accent-soft)] dark:hover:bg-[var(--rg-surface-2)] transition">
                 {lang === 'bn' ? s.labelBn : s.labelEn}
               </button>
             ))}
@@ -363,7 +363,7 @@ export const CVWizard: React.FC<Props> = ({
           </section>
  <section aria-label={t.recommended} className="mx-4 rg-card rounded-lg p-4">
  <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
- <Palette className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />{t.recommended}
+ <Palette className="w-4 h-4 text-[var(--rg-accent)]" aria-hidden="true" />{t.recommended}
             </h3>
  <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
               {recommended.map((tpl) => (
@@ -372,8 +372,8 @@ export const CVWizard: React.FC<Props> = ({
                   aria-pressed={data.selectedTemplateId === tpl.id}
  className={`p-3 min-h-[64px] rounded-lg text-left border transition ${
                     data.selectedTemplateId === tpl.id
-                      ? 'border-[#2383e2] ring-2 ring-[#2383e2]/40 bg-[#f0f6fc] dark:bg-[#1c2b3a]'
-                      : 'border-[#e9e9e7] dark:border-[#3a3a3a] bg-white/70 dark:bg-[#202020]/70'}`}>
+                      ? 'border-[var(--rg-accent)] ring-2 ring-[var(--rg-accent)]/40 bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)]'
+                      : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-white/70 dark:bg-[var(--rg-surface)]/70'}`}>
  <span className="block h-2.5 rounded-full mb-2" style={{ background: `linear-gradient(90deg, ${tpl.primaryColor}, ${tpl.secondaryColor})`}} />
  <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">{lang === 'bn' ? (tpl.nameBn ?? tpl.name) : tpl.name}</span>
  <span className="block text-[10px] font-semibold text-slate-400 mt-0.5">ATS {tpl.atsScore}/100</span>
@@ -392,7 +392,7 @@ export const CVWizard: React.FC<Props> = ({
                   {COLOURS.map((c) => (
                     <button key={c} type="button" onClick={() => onChange({ ...data, primaryColor: c })}
                       aria-label={`${t.colour} ${c}`} aria-pressed={data.primaryColor === c}
- className={`w-10 h-10 rounded-full border-2 transition ${data.primaryColor === c ? 'border-[#2383e2] scale-110' : 'border-transparent'}`}
+ className={`w-10 h-10 rounded-full border-2 transition ${data.primaryColor === c ? 'border-[var(--rg-accent)] scale-110' : 'border-transparent'}`}
                       style={{ backgroundColor: c }} />
                   ))}
                   <input type="color" aria-label={t.colour}
@@ -405,7 +405,7 @@ export const CVWizard: React.FC<Props> = ({
  <label className="text-[11px] font-bold text-slate-400">{t.font}
                   <select value={data.fontFamily}
                     onChange={(e) => onChange({ ...data, fontFamily: e.target.value as CVFontFamily })}
- className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-900 dark:text-white">
+ className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-900 dark:text-white">
                     {FONTS.map((f) => (
                       <option key={f.id} value={f.id} disabled={cvLang === 'bn' && f.id !== 'bengali'}>
                         {lang === 'bn' ? f.bn : f.en}
@@ -421,7 +421,7 @@ export const CVWizard: React.FC<Props> = ({
  <label className="text-[11px] font-bold text-slate-400">{t.fontSize}
                   <select value={data.fontSize}
                     onChange={(e) => onChange({ ...data, fontSize: e.target.value as CVData['fontSize'] })}
- className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-900 dark:text-white">
+ className="mt-1.5 w-full px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-900 dark:text-white">
                     <option value="compact">{t.compact}</option>
                     <option value="normal">{t.normal}</option>
                     <option value="spacious">{t.spacious}</option>
@@ -437,7 +437,7 @@ export const CVWizard: React.FC<Props> = ({
       {/* Download step */}
       {step === 'download' && (
  <section className="mx-4 mt-4 rg-card rounded-lg p-5 text-center">
- <FileText className="w-10 h-10 mx-auto text-[#2383e2]" aria-hidden="true" />
+ <FileText className="w-10 h-10 mx-auto text-[var(--rg-accent)]" aria-hidden="true" />
  <h3 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
             {progress.pct >= 80 ? t.finish : t.almost}
           </h3>
@@ -457,16 +457,16 @@ export const CVWizard: React.FC<Props> = ({
  <Download className="w-4 h-4" />{t.downloadPdf}
             </button>
             <button type="button" disabled={downloading} onClick={() => download('png')}
- className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
+ className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-800 dark:text-slate-100 transition">
  <ImageIcon className="w-4 h-4" />{t.downloadPng}
             </button>
             <button type="button" onClick={() => triggerPrint(`${data.profile.fullName?.trim() || 'Resume'}_CV`, 'portrait')}
- className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-800 dark:text-slate-100 transition">
+ className="flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] rounded-lg text-sm font-bold bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-800 dark:text-slate-100 transition">
  <Printer className="w-4 h-4" />{t.print}
             </button>
           </div>
           <button type="button" onClick={onShowPreview}
- className="lg:hidden mt-3 w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] transition">
+ className="lg:hidden mt-3 w-full px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)] dark:border-[var(--rg-border)] transition">
  <Eye className="inline w-4 h-4 mr-1.5" />{t.preview}
           </button>
         </section>
@@ -481,15 +481,15 @@ export const CVWizard: React.FC<Props> = ({
 
       {/* Sticky Back / Skip / Next */}
       <nav aria-label={t.step}
- className="no-print fixed lg:sticky bottom-0 left-0 right-0 z-30 mt-4 px-4 py-3 bg-white/90 dark:bg-[#191919]/90 border-t border-[#e9e9e7] dark:border-[#2f2f2f]">
+ className="no-print fixed lg:sticky bottom-0 left-0 right-0 z-30 mt-4 px-4 py-3 bg-white/90 dark:bg-[#0a1128]/90 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
  <div className="flex items-center gap-2 max-w-3xl mx-auto">
           <button type="button" onClick={() => go(stepIdx - 1)} disabled={stepIdx === 0}
- className="flex items-center gap-1.5 px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+ className="flex items-center gap-1.5 px-4 py-3 min-h-[48px] rounded-lg text-sm font-bold bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
  <ArrowLeft className="w-4 h-4" />{t.back}
           </button>
           {OPTIONAL_STEPS.includes(step) && (
             <button type="button" onClick={() => go(stepIdx + 1)}
- className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#2383e2] transition">
+ className="px-3 py-3 min-h-[48px] rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[var(--rg-accent)] transition">
               {t.skip}
             </button>
           )}

@@ -70,9 +70,9 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
- <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40">
  <div className="flex items-center gap-2.5">
- <div className="p-2 rounded-xl bg-blue-100 dark:bg-[#1c2b3a] text-[#2383e2] dark:text-[#4a9be8]">
+ <div className="p-2 rounded-xl bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)]">
  <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -87,7 +87,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
           <button
             onClick={onClose}
             aria-label={t.actions.close}
- className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
+ className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800"
           >
  <X className="w-5 h-5" />
           </button>
@@ -96,7 +96,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
         {/* Body Layout */}
  <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Roles Sidebar */}
- <div className="w-full md:w-64 max-h-44 md:max-h-none shrink-0 border-b md:border-b-0 md:border-r border-[#e9e9e7] dark:border-[#2f2f2f] p-3 space-y-1 overflow-y-auto bg-[#f7f7f5]/50 dark:bg-[#202020]/40">
+ <div className="w-full md:w-64 max-h-44 md:max-h-none shrink-0 border-b md:border-b-0 md:border-r border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] p-3 space-y-1 overflow-y-auto bg-[var(--rg-bg-soft)]/50 dark:bg-[var(--rg-surface)]/40">
  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 block mb-2">
               {bn ? 'পদ বাছুন' : 'Select Job Role'}
             </span>
@@ -106,8 +106,8 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                 onClick={() => setSelectedRoleIndex(idx)}
  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-2 ${
                   selectedRoleIndex === idx
-                    ? 'bg-[#2383e2] text-white shadow-xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]/60 dark:hover:bg-slate-800'
+                    ? 'bg-[var(--rg-accent)] text-white shadow-xs font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-border)]/60 dark:hover:bg-slate-800'
                 }`}
               >
                 {role.roleId.startsWith('bd-') ? (
@@ -123,12 +123,12 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
           {/* Suggestions Content Area */}
  <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 min-w-0">
             {/* Header info */}
- <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2f2f2f]">
+ <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--rg-surface-2)]">
               <div>
  <h4 className="text-base font-bold text-slate-900 dark:text-white">
                   {bn ? currentRole.titleBn : currentRole.title}
                 </h4>
- <span className="text-xs text-[#2383e2] dark:text-[#4a9be8] font-medium">
+ <span className="text-xs text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-medium">
                   {bn ? currentRole.categoryBn : currentRole.category}
                 </span>
               </div>
@@ -140,7 +140,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                     cvLanguage === 'bn' ? 'প্রধান দক্ষতা' : 'Core Competencies');
                   flashAdded('skills');
                 }}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#2383e2] dark:text-[#4a9be8] hover:bg-[#e3eef9] border border-[#cfe3f5] dark:border-[#2c4a66]"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] hover:bg-[var(--rg-accent-soft)] border border-[var(--rg-border)] dark:border-[var(--rg-border)]"
               >
  <Plus className="w-3.5 h-3.5" />
                 <span>{addedId === 'skills'
@@ -152,14 +152,14 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
             {/* Recommended Skills Pills */}
  <div className="space-y-2">
  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
- <BookOpen className="w-3.5 h-3.5 text-[#2383e2]" />
+ <BookOpen className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
                 {bn ? 'গুরুত্বপূর্ণ ATS কীওয়ার্ড:' : 'High-Impact ATS Keywords:'}
               </span>
  <div className="flex flex-wrap gap-1.5">
                 {currentRole.recommendedSkills.map((skill, i) => (
                   <span
                     key={i}
- className="px-2.5 py-1 text-xs rounded-md bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 border border-[#e9e9e7]/80 dark:border-[#3a3a3a]"
+ className="px-2.5 py-1 text-xs rounded-md bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-300 border border-[var(--rg-border)]/80 dark:border-[var(--rg-border-strong)]"
                   >
                     {skill}
                   </span>
@@ -178,15 +178,15 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                 return (
                   <div
                     key={i}
- className="p-3.5 rounded-xl border border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/60 dark:bg-[#2f2f2f]/40 space-y-2 group hover:border-blue-300 transition"
+ className="p-3.5 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)]/60 dark:bg-[var(--rg-surface-2)]/40 space-y-2 group hover:border-[#d4af37] transition"
                   >
  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
                       "{text}"
                     </p>
- <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#e9e9e7]/60 dark:border-[#3a3a3a]/60">
+ <div className="flex items-center justify-end gap-2 pt-1 border-t border-[var(--rg-border)]/60 dark:border-[var(--rg-border-strong)]/60">
                       <button
                         onClick={() => handleCopy(text, copyId)}
- className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-[#e9e9e7]/70 dark:hover:bg-slate-700"
+ className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-border)]/70 dark:hover:bg-slate-700"
                       >
  {copiedIndex === copyId ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                         <span>{copiedIndex === copyId ? (bn ? 'কপি হয়েছে' : 'Copied') : copyError === copyId ? (bn ? 'কপি হয়নি — আবার চেষ্টা করুন' : 'Copy failed — try again') : (bn ? 'কপি' : 'Copy')}</span>
@@ -215,7 +215,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                 return (
                   <div
                     key={i}
- className="p-3 rounded-xl border border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/60 dark:bg-[#2f2f2f]/40 flex items-start justify-between gap-3 group hover:border-blue-300 transition"
+ className="p-3 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)]/60 dark:bg-[var(--rg-surface-2)]/40 flex items-start justify-between gap-3 group hover:border-[#d4af37] transition"
                   >
  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                       • {text}
@@ -223,7 +223,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
  <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => handleCopy(text, copyId)}
- className="p-1 rounded text-slate-500 hover:bg-[#e9e9e7] dark:hover:bg-slate-700"
+ className="p-1 rounded text-slate-500 hover:bg-[var(--rg-border)] dark:hover:bg-slate-700"
                         title={copyError === copyId ? (bn ? 'কপি হয়নি' : 'Copy failed') : (bn ? 'কপি করুন' : 'Copy to clipboard')}
                         aria-label={copyError === copyId ? (bn ? 'কপি হয়নি' : 'Copy failed') : (bn ? 'কপি করুন' : 'Copy to clipboard')}
                       >
@@ -234,7 +234,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
                           onAddBulletPoint(text);
                           flashAdded(copyId);
                         }}
- className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-[#2383e2] hover:text-white transition"
+ className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-[var(--rg-accent)] hover:text-white transition"
                       >
  <Plus className="w-3 h-3" />
                         <span>{addedId === copyId ? (bn ? 'যোগ হয়েছে ✓' : 'Added ✓') : (bn ? 'বুলেট যোগ করুন' : 'Add Bullet')}</span>
@@ -248,7 +248,7 @@ export const CVSuggestionsModal: React.FC<CVSuggestionsModalProps> = ({
         </div>
 
         {/* Footer */}
- <div className="px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 flex justify-end">
+ <div className="px-6 py-3 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 flex justify-end">
           <button
             onClick={onClose}
  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300"

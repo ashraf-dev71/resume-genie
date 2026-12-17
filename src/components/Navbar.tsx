@@ -78,14 +78,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           
           {/* Brand Logo & Name */}
  <a href={routeForTab('dashboard')} aria-label="ResumeGenie home" className="flex items-center gap-3 shrink-0">
- <div className="rg-logo w-11 h-11 rounded-lg flex items-center justify-center text-white shrink-0">
- <FileText className="w-5 h-5" />
+ <div className="rg-logo w-11 h-11 rounded-[11px] flex items-center justify-center shrink-0 text-lg" aria-hidden="true">R
             </div>
             <div>
  <div className="flex items-center gap-2">
- <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="">Genie</span></span>
- <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-md bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5]/60 dark:border-[#2c4a66]/60">
-                  v4.1
+ <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="text-[var(--rg-accent)]">Genie</span></span>
+ <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)]/60 dark:border-[var(--rg-border)]/60">
+                  v4.2
                 </span>
               </div>
  <p className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block">
@@ -129,8 +128,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Language toggle */}
             <button type="button" onClick={handleLanguageToggle}
               aria-label={lang === 'en' ? 'Website language: switch to Bangla' : 'ওয়েবসাইটের ভাষা: English করুন'}
- className="rg-icon-btn flex items-center gap-1 px-2 sm:px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[40px]">
- <Globe className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />
+ className="rg-icon-btn flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-[#f6e27a] border border-[var(--rg-border)] min-h-[40px]">
+ <Globe className="w-4 h-4 text-[var(--rg-accent)]" aria-hidden="true" />
               <span className="hidden sm:inline">{lang === 'en' ? 'Website: বাংলা' : 'ওয়েবসাইট: English'}</span><span className="sm:hidden">{lang === 'en' ? 'বাংলা' : 'EN'}</span>
             </button>
             {/* Theme toggle */}
@@ -138,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label={theme === 'dark' ? (lang === 'bn' ? 'লাইট মোড চালু করুন' : 'Switch to light mode') : (lang === 'bn' ? 'ডার্ক মোড চালু করুন' : 'Switch to dark mode')}
               aria-pressed={theme === 'dark'}
  className="rg-icon-btn p-2 text-slate-600 dark:text-slate-300 min-h-[40px] min-w-[40px] flex items-center justify-center">
- {theme === 'dark' ? <Sun className="w-4 h-4 text-gray-400" aria-hidden="true" /> : <Moon className="w-4 h-4 text-[#2383e2]" aria-hidden="true" />}
+ {theme === 'dark' ? <Sun className="w-4 h-4 text-gray-400" aria-hidden="true" /> : <Moon className="w-4 h-4 text-[var(--rg-accent)]" aria-hidden="true" />}
             </button>
 
             {/* Legal / Disclaimer Notice */}

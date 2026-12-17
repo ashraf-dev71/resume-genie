@@ -226,7 +226,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
     if (sealType === 'sapphire-ribbon') {
       return (
         <div className="flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full border-2 border-blue-600 bg-gradient-to-tr from-blue-100 to-blue-50 flex flex-col items-center justify-center p-1 shadow-md text-center">
+          <div className="w-16 h-16 rounded-full border-2 border-[#b8912a] bg-gradient-to-tr from-blue-100 to-blue-50 flex flex-col items-center justify-center p-1 shadow-md text-center">
             <CheckCircle2 className="w-5 h-5 mb-0.5 text-blue-700" />
             <span className="text-[7px] font-bold uppercase tracking-widest leading-none text-blue-800">
               {L.verified}
@@ -815,7 +815,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
       {/* Left Controls Sidebar (Hidden during print) */}
  <div className={`no-print w-full lg:w-[420px] flex-1 min-h-0 lg:flex-none overflow-y-auto p-4 sm:p-6 space-y-4 text-xs ${mobileView === 'preview' ? 'hidden lg:block' : 'block'}`}>
 
- <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2f2f2f]">
+ <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--rg-surface-2)]">
           <div>
  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
  <Award className="w-4 h-4 text-gray-500" />
@@ -841,7 +841,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 const differs = JSON.stringify(data) !== JSON.stringify(INITIAL_CERTIFICATE_DATA);
                 if (!differs || window.confirm(bn ? 'নমুনা তথ্য বসালে আপনার বর্তমান সার্টিফিকেটের তথ্য মুছে যাবে। চালিয়ে যাবেন?' : 'Loading the sample will replace your current certificate details. Continue?')) onChange(INITIAL_CERTIFICATE_DATA);
               }}
- className="p-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 rounded-lg transition"
+ className="p-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800 rounded-lg transition"
               title={t.actions.loadSample}
             >
  <RotateCcw className="w-3.5 h-3.5" />
@@ -856,13 +856,13 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         </div>
 
         {/* Design Architecture Selector */}
- <div className="space-y-1.5 p-3 rounded-xl bg-[#f7f7f5] dark:bg-[#2f2f2f]/60 border border-[#e9e9e7] dark:border-[#3a3a3a]">
+ <div className="space-y-1.5 p-3 rounded-xl bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/60 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)]">
  <label className="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
  <span className="flex items-center gap-1.5">
- <Layers className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Layers className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
               <span>{bn ? 'ডিজাইন লেআউটের ধরন' : 'Design Layout Architecture'}</span>
             </span>
- <span className="text-[10px] text-[#2383e2] dark:text-[#4a9be8] font-mono font-semibold">
+ <span className="text-[10px] text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-mono font-semibold">
               {effectiveLayoutType}
             </span>
           </label>
@@ -883,8 +883,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 onClick={() => onChange({ ...data, layoutType: arch.id as CertificateLayoutType })}
  className={`px-2 py-1.5 rounded-lg text-left text-[11px] font-medium border transition ${
                   effectiveLayoutType === arch.id
-                    ? 'border-[#2383e2] bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] font-bold shadow-2xs ring-1 ring-[#2383e2]'
-                    : 'border-[#e9e9e7] dark:border-[#3a3a3a] bg-white dark:bg-[#202020] text-slate-700 dark:text-slate-300 hover:bg-[#f7f7f5] dark:hover:bg-slate-800'
+                    ? 'border-[var(--rg-accent)] bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] font-bold shadow-2xs ring-1 ring-[var(--rg-accent)]'
+                    : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-white dark:bg-[var(--rg-surface)] text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-bg-soft)] dark:hover:bg-slate-800'
                 }`}
               >
                 {bn ? arch.labelBn : arch.label}
@@ -897,14 +897,14 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="space-y-2">
  <div className="flex items-center justify-between">
  <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
- <Palette className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Palette className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
               <span>{bn ? 'রঙের থিম' : 'Color Themes'}</span>
             </label>
             {onOpenTemplates && (
               <button
                 type="button"
                 onClick={onOpenTemplates}
- className="text-[#2383e2] dark:text-[#4a9be8] font-semibold hover:underline"
+ className="text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-semibold hover:underline"
               >
                 {bn ? `সব ${CERTIFICATE_TEMPLATES.length}টি দেখুন` : `Browse all ${CERTIFICATE_TEMPLATES.length}`}
               </button>
@@ -931,8 +931,8 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 })}
  className={`flex items-center gap-2 p-2 rounded-lg border text-left transition ${
                   data.primaryColor === preset.p
-                    ? 'border-[#2383e2] bg-[#f0f6fc]/50 dark:bg-[#1c2b3a] font-semibold ring-1 ring-[#2383e2]'
-                    : 'border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#f7f7f5] dark:hover:bg-slate-800'
+                    ? 'border-[var(--rg-accent)] bg-[var(--rg-accent-soft)]/50 dark:bg-[var(--rg-accent-soft)] font-semibold ring-1 ring-[var(--rg-accent)]'
+                    : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-[var(--rg-bg-soft)] dark:hover:bg-slate-800'
                 }`}
               >
  <span className="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: preset.p}} />
@@ -952,7 +952,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               type="text"
               value={data.recipientName}
               onChange={(e) => onChange({ ...data, recipientName: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white font-bold"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white font-bold"
             />
           </div>
 
@@ -964,7 +964,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               type="text"
               value={data.title}
               onChange={(e) => onChange({ ...data, title: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white font-semibold"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white font-semibold"
             />
           </div>
 
@@ -977,7 +977,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               value={data.organization ?? data.organizationName ?? ''}
               placeholder={bn ? 'যেমন: মিরপুর সরকারি উচ্চ বিদ্যালয়, ঢাকা' : 'e.g. Mirpur Govt. High School, Dhaka'}
               onChange={(e) => onChange({ ...data, organization: e.target.value, organizationName: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white"
             />
           </div>
 
@@ -989,7 +989,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               rows={3}
               value={data.description}
               onChange={(e) => onChange({ ...data, description: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white leading-relaxed"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white leading-relaxed"
             />
           </div>
 
@@ -1000,7 +1000,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 type="text"
                 value={data.issueDate}
                 onChange={(e) => onChange({ ...data, issueDate: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg"
               />
             </div>
             <div>
@@ -1009,7 +1009,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                 type="text"
                 value={data.certificateId}
                 onChange={(e) => onChange({ ...data, certificateId: e.target.value })}
- className="w-full px-3 py-1.5 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg font-mono"
+ className="w-full px-3 py-1.5 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg font-mono"
               />
             </div>
           </div>
@@ -1033,7 +1033,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{label}</label>
                 <input type="text" value={data[field] || ''} placeholder={ph}
                   onChange={(e) => onChange({ ...data, [field]: e.target.value })}
- className="w-full px-3 py-1.5 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg" />
+ className="w-full px-3 py-1.5 bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg" />
               </div>
             ))}
           </div>
@@ -1046,7 +1046,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
                   const hasOwn = (data.title && data.title !== INITIAL_CERTIFICATE_DATA.title) || (data.description && data.description !== INITIAL_CERTIFICATE_DATA.description);
                   if (!differs || !hasOwn || window.confirm(bn ? 'তৈরি লেখা বসালে আপনার শিরোনাম ও লেখা বদলে যাবে। চালিয়ে যাবেন?' : 'This ready wording will replace your title and text. Continue?')) onChange({ ...data, title: w.title, description: w.text, outputLanguage: w.lang });
                 }}
- className="px-3 py-2 min-h-[40px] rounded-md font-bold bg-white dark:bg-[#202020] text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700 transition">
+ className="px-3 py-2 min-h-[40px] rounded-md font-bold bg-white dark:bg-[var(--rg-surface)] text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700 transition">
                 {bn ? w.labelBn : w.labelEn}
               </button>
             ))}
@@ -1054,19 +1054,19 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
         </div>
 
         {/* Signatures Configuration */}
- <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-[#2f2f2f]">
+ <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-[var(--rg-surface-2)]">
  <span className="font-bold text-slate-800 dark:text-slate-200 block">
             {bn ? 'অনুমোদিত স্বাক্ষরকারী' : 'Authorized Signatories'}
           </span>
 
           {/* Signer 1 */}
- <div className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 rounded-xl space-y-2 border border-[#e9e9e7] dark:border-[#3a3a3a]">
+ <div className="p-3 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50 rounded-xl space-y-2 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)]">
  <div className="flex justify-between items-center">
  <span className="font-semibold">{bn ? 'স্বাক্ষরকারী ১' : 'Signatory 1'}</span>
               <button
                 type="button"
                 onClick={() => onOpenSignature('sign1')}
- className="flex items-center gap-1 text-[#2383e2] dark:text-[#4a9be8] hover:underline text-[11px]"
+ className="flex items-center gap-1 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] hover:underline text-[11px]"
               >
  <PenTool className="w-3 h-3" />
                 <span>{bn ? 'স্বাক্ষর আঁকুন / আপলোড করুন' : 'Draw / Upload Signature'}</span>
@@ -1077,25 +1077,25 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               placeholder={bn ? 'স্বাক্ষরকারীর নাম' : 'Signer Name'}
               value={data.signatory1Name}
               onChange={(e) => onChange({ ...data, signatory1Name: e.target.value })}
- className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+ className="w-full px-2.5 py-1 bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-md"
             />
             <input
               type="text"
               placeholder={bn ? 'যেমন: অধ্যক্ষ (সিলসহ) / প্রধান শিক্ষক' : 'e.g. Principal (with seal) / Head Teacher'}
               value={data.signatory1Title}
               onChange={(e) => onChange({ ...data, signatory1Title: e.target.value })}
- className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+ className="w-full px-2.5 py-1 bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-md"
             />
           </div>
 
           {/* Signer 2 */}
- <div className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/50 rounded-xl space-y-2 border border-[#e9e9e7] dark:border-[#3a3a3a]">
+ <div className="p-3 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50 rounded-xl space-y-2 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)]">
  <div className="flex justify-between items-center">
  <span className="font-semibold">{bn ? 'স্বাক্ষরকারী ২' : 'Signatory 2'}</span>
               <button
                 type="button"
                 onClick={() => onOpenSignature('sign2')}
- className="flex items-center gap-1 text-[#2383e2] dark:text-[#4a9be8] hover:underline text-[11px]"
+ className="flex items-center gap-1 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] hover:underline text-[11px]"
               >
  <PenTool className="w-3 h-3" />
                 <span>{bn ? 'স্বাক্ষর আঁকুন / আপলোড করুন' : 'Draw / Upload Signature'}</span>
@@ -1106,14 +1106,14 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               placeholder={bn ? 'স্বাক্ষরকারীর নাম' : 'Signer Name'}
               value={data.signatory2Name}
               onChange={(e) => onChange({ ...data, signatory2Name: e.target.value })}
- className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+ className="w-full px-2.5 py-1 bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-md"
             />
             <input
               type="text"
               placeholder={bn ? 'যেমন: শ্রেণি শিক্ষক / আহ্বায়ক' : 'e.g. Class Teacher / Convener'}
               value={data.signatory2Title}
               onChange={(e) => onChange({ ...data, signatory2Title: e.target.value })}
- className="w-full px-2.5 py-1 bg-white dark:bg-[#202020] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-md"
+ className="w-full px-2.5 py-1 bg-white dark:bg-[var(--rg-surface)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-md"
             />
           </div>
         </div>
@@ -1124,7 +1124,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className={`rg-preview-stage print-preview flex-1 min-h-[320px] lg:min-h-0 flex-col h-full overflow-hidden ${mobileView === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
 
         {/* Top Floating Viewport Toolbar (Hidden during print) */}
- <div className="no-print p-3 bg-white/90 dark:bg-[#202020]/90 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-wrap items-center justify-between gap-3 z-10 text-xs">
+ <div className="no-print p-3 bg-white/90 dark:bg-[var(--rg-surface)]/90 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex flex-wrap items-center justify-between gap-3 z-10 text-xs">
 
  <div className="flex items-center gap-2">
  <span className="font-mono text-slate-500 font-semibold">{bn ? 'A4 আনুভূমিক' : 'A4 Landscape'}</span>
@@ -1135,21 +1135,21 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
  <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setZoom((z) => Math.max(0.3, z - 0.05))}
- className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200"
+ className="p-1.5 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] text-slate-700 dark:text-slate-200"
               title={bn ? 'ছোট করুন' : 'Zoom Out'}
             >
  <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setZoom((z) => Math.min(1.2, z + 0.05))}
- className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200"
+ className="p-1.5 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] text-slate-700 dark:text-slate-200"
               title={bn ? 'বড় করুন' : 'Zoom In'}
             >
  <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleFitScreen}
- className="px-2 py-1 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200 font-medium flex items-center gap-1"
+ className="px-2 py-1 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] text-slate-700 dark:text-slate-200 font-medium flex items-center gap-1"
               title={bn ? 'স্ক্রিনের প্রস্থে ফিট করুন' : 'Fit to Screen width'}
             >
  <Maximize2 className="w-3.5 h-3.5" />
@@ -1157,7 +1157,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             </button>
             <button
               onClick={() => setZoom(1.0)}
- className="px-2 py-1 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] text-slate-700 dark:text-slate-200 font-medium text-[11px]"
+ className="px-2 py-1 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] text-slate-700 dark:text-slate-200 font-medium text-[11px]"
               title="100% Actual Scale"
             >
               100%
@@ -1170,7 +1170,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
               id="btn-certificate-export-png"
               onClick={handleDownloadPNG}
               disabled={isExporting !== null}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#f0f6fc] dark:bg-[#1c2b3a] hover:bg-[#e3eef9] dark:hover:bg-[#24384d] text-[#1a6fc4] dark:text-[#4a9be8] border border-[#cfe3f5] dark:border-[#2c4a66] transition disabled:opacity-50 cursor-pointer"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] hover:bg-[var(--rg-accent-soft)] dark:hover:bg-[var(--rg-surface-2)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)] dark:border-[var(--rg-border)] transition disabled:opacity-50 cursor-pointer"
               title={bn ? 'PNG ছবি ডাউনলোড করুন' : 'Download High-Res PNG'}
             >
  {isExporting === 'png' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
@@ -1193,7 +1193,7 @@ export const CertificateMaker: React.FC<CertificateMakerProps> = ({
             <button
               id="btn-certificate-print"
               onClick={handlePrint}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#d9d9d6] dark:border-[#3a3a3a] transition cursor-pointer"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[var(--rg-border-strong)] dark:border-[var(--rg-border-strong)] transition cursor-pointer"
               title={bn ? 'সার্টিফিকেট প্রিন্ট করুন' : 'Print Certificate'}
             >
  <Printer className="w-3.5 h-3.5" />

@@ -846,7 +846,7 @@ export default function App() {
 
   return (
  <div className="rg-app-bg min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans overflow-x-clip">
- <a href="#workspace" onClick={(e) => { e.preventDefault(); document.getElementById('workspace')?.focus(); document.getElementById('workspace')?.scrollIntoView();}} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#2383e2] focus:text-white text-sm font-semibold">
+ <a href="#workspace" onClick={(e) => { e.preventDefault(); document.getElementById('workspace')?.focus(); document.getElementById('workspace')?.scrollIntoView();}} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--rg-accent)] focus:text-white text-sm font-semibold">
         {lang === 'bn' ? 'মূল অংশে যান' : 'Skip to workspace'}
       </a>
       
@@ -871,7 +871,7 @@ export default function App() {
         <HeroWelcome lang={lang} onDismiss={dismissHero} onStart={startFromHero} onBrowseTemplates={() => { keepTemplateModalRef.current = true; navigate('cv-builder'); setIsTemplateModalOpen(true); }} />
       ) : (
  <div className="no-print flex justify-end px-3 py-1.5">
- <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#2383e2] transition py-1">
+ <button onClick={() => setShowHero(true)} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[var(--rg-accent)] transition py-1">
  <CircleHelp className="w-3.5 h-3.5" />{lang === 'bn' ? 'কীভাবে কাজ করে' : 'How it works'}
           </button>
         </div>
@@ -1155,7 +1155,7 @@ export default function App() {
       </Suspense>
 
       {toast && (
- <div role="status" aria-live="polite" className="rg-toast no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-md bg-[#37352f] dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-sm border border-white/20 max-w-[92vw] text-center">
+ <div role="status" aria-live="polite" className="rg-toast no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-full bg-[#0a1128] dark:bg-[#f6e27a] text-[#f5f0e1] dark:text-[#0a1128] border-[var(--rg-border)] text-sm font-bold shadow-sm border border-white/20 max-w-[92vw] text-center">
           {toast}
         </div>
       )}

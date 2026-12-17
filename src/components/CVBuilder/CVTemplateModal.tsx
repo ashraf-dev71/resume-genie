@@ -91,7 +91,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 1. Two Column Left
     if (template.layout === 'two-column-left') {
       return (
- <div className="flex gap-1.5 h-full w-full bg-white dark:bg-[#202020] rounded p-1 overflow-hidden">
+ <div className="flex gap-1.5 h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-1 overflow-hidden">
           {/* Left Sidebar */}
           <div 
  className="w-[36%] rounded p-1.5 flex flex-col justify-between"
@@ -126,13 +126,13 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="h-2 w-3/4 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-1/2 rounded" style={{ backgroundColor: secondary}} />
  <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700 my-0.5" />
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
- <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
+ <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
             </div>
- <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[#2f2f2f]">
+ <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[var(--rg-surface-2)]">
  <div className="h-1.5 w-2/5 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
- <div className="h-1 w-4/5 rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
+ <div className="h-1 w-4/5 rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
             </div>
           </div>
         </div>
@@ -142,19 +142,19 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 2. Two Column Right
     if (template.layout === 'two-column-right') {
       return (
- <div className="flex gap-1.5 h-full w-full bg-white dark:bg-[#202020] rounded p-1 overflow-hidden">
+ <div className="flex gap-1.5 h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-1 overflow-hidden">
           {/* Left Main Body */}
  <div className="flex-1 p-1 space-y-1.5 flex flex-col justify-between">
  <div className="space-y-1">
  <div className="h-2 w-3/4 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-1/2 rounded" style={{ backgroundColor: secondary}} />
  <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700 my-0.5" />
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
- <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
+ <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
             </div>
- <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[#2f2f2f]">
+ <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[var(--rg-surface-2)]">
  <div className="h-1.5 w-2/5 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
             </div>
           </div>
 
@@ -180,7 +180,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 3. Modern Header
     if (template.layout === 'modern-header') {
       return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded overflow-hidden">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded overflow-hidden">
           {/* Top Banner */}
           <div 
  className="p-2 text-white flex items-center justify-between"
@@ -198,12 +198,12 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="p-2 space-y-1.5 flex-1 flex flex-col justify-between">
  <div className="space-y-1">
  <div className="h-1.5 w-1/3 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
- <div className="h-1 w-4/5 bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
+ <div className="h-1 w-4/5 bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
             </div>
- <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[#2f2f2f]">
+ <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-[var(--rg-surface-2)]">
  <div className="h-1.5 w-1/4 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
             </div>
           </div>
         </div>
@@ -213,7 +213,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 4. Harvard Classic (Ivy League Standard)
     if (template.layout === 'harvard-classic') {
       return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded p-2 overflow-hidden justify-between">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-2 overflow-hidden justify-between">
  <div className="space-y-1 text-center">
  <div className="h-2 w-20 mx-auto rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-14 mx-auto rounded bg-slate-400" />
@@ -223,12 +223,12 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="h-1.5 w-1/3 border-b border-slate-800 dark:border-slate-600 pb-0.5" style={{ color: primary}}>
  <div className="h-1 w-16 rounded" style={{ backgroundColor: primary}} />
             </div>
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
- <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
+ <div className="h-1 w-5/6 rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
  <div className="h-1.5 w-1/3 border-b border-slate-800 dark:border-slate-600 pb-0.5 mt-1">
  <div className="h-1 w-12 rounded" style={{ backgroundColor: primary}} />
             </div>
- <div className="h-1 w-full rounded bg-slate-200 dark:bg-[#2f2f2f]" />
+ <div className="h-1 w-full rounded bg-slate-200 dark:bg-[var(--rg-surface-2)]" />
           </div>
  <div className="text-[8px] font-serif text-slate-400 text-center">{lang === 'bn' ? 'হার্ভার্ড ফরম্যাট' : 'HARVARD FORMAT'}</div>
         </div>
@@ -238,8 +238,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 5. Timeline Layout
     if (template.layout === 'timeline') {
       return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded p-2 overflow-hidden justify-between">
- <div className="space-y-1 pb-1 border-b border-slate-100 dark:border-[#2f2f2f]">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-2 overflow-hidden justify-between">
+ <div className="space-y-1 pb-1 border-b border-slate-100 dark:border-[var(--rg-surface-2)]">
  <div className="h-2 w-16 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-10 rounded" style={{ backgroundColor: secondary}} />
           </div>
@@ -248,12 +248,12 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="relative">
  <div className="absolute -left-[15px] top-0.5 w-2 h-2 rounded-full ring-1 ring-white" style={{ backgroundColor: primary}} />
  <div className="h-1.5 w-16 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded mt-0.5" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded mt-0.5" />
             </div>
  <div className="relative">
  <div className="absolute -left-[15px] top-0.5 w-2 h-2 rounded-full ring-1 ring-white" style={{ backgroundColor: secondary}} />
  <div className="h-1.5 w-12 rounded" style={{ backgroundColor: secondary}} />
- <div className="h-1 w-4/5 bg-slate-200 dark:bg-[#2f2f2f] rounded mt-0.5" />
+ <div className="h-1 w-4/5 bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded mt-0.5" />
             </div>
           </div>
  <div className="text-[8px] font-mono text-slate-400">{lang === 'bn' ? 'টাইমলাইন' : 'TIMELINE PROGRESSION'}</div>
@@ -264,16 +264,16 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 6. Boxed / Card Layout
     if (template.layout === 'boxed') {
       return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded p-1.5 overflow-hidden gap-1.5">
- <div className="border border-[#e9e9e7] dark:border-[#2f2f2f] rounded p-1 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-1.5 overflow-hidden gap-1.5">
+ <div className="border border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] rounded p-1 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40">
  <div className="h-1.5 w-16 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-10 rounded mt-0.5" style={{ backgroundColor: secondary}} />
           </div>
- <div className="border border-[#e9e9e7] dark:border-[#2f2f2f] rounded p-1 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 border-t-2" style={{ borderTopColor: primary}}>
+ <div className="border border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] rounded p-1 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 border-t-2" style={{ borderTopColor: primary}}>
  <div className="h-1 w-1/3 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-full bg-slate-200 dark:bg-slate-700 rounded mt-0.5" />
           </div>
- <div className="border border-[#e9e9e7] dark:border-[#2f2f2f] rounded p-1 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 border-t-2" style={{ borderTopColor: secondary}}>
+ <div className="border border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] rounded p-1 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 border-t-2" style={{ borderTopColor: secondary}}>
  <div className="h-1 w-1/4 rounded" style={{ backgroundColor: secondary}} />
  <div className="h-1 w-4/5 bg-slate-200 dark:bg-slate-700 rounded mt-0.5" />
           </div>
@@ -284,8 +284,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     // 7. Compact ATS
     if (template.layout === 'compact-ats') {
       return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded p-2 overflow-hidden justify-between">
- <div className="flex justify-between items-center pb-1 border-b border-[#d9d9d6]">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-2 overflow-hidden justify-between">
+ <div className="flex justify-between items-center pb-1 border-b border-[var(--rg-border-strong)]">
  <div className="h-2 w-16 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-12 rounded bg-slate-400" />
           </div>
@@ -293,11 +293,11 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
  <div className="border-l-2 pl-1" style={{ borderColor: primary}}>
  <div className="h-1 w-14 rounded" style={{ backgroundColor: primary}} />
             </div>
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
  <div className="border-l-2 pl-1" style={{ borderColor: secondary}}>
  <div className="h-1 w-12 rounded" style={{ backgroundColor: secondary}} />
             </div>
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
           </div>
  <div className="text-[8px] font-mono font-bold text-[#0f7b6c]">{lang === 'bn' ? 'ATS উপযোগী' : 'ATS OPTIMIZED'}</div>
         </div>
@@ -306,17 +306,17 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
 
     // Default Single Column
     return (
- <div className="flex flex-col h-full w-full bg-white dark:bg-[#202020] rounded p-2 overflow-hidden justify-between">
- <div className="space-y-1 pb-1 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex flex-col h-full w-full bg-white dark:bg-[var(--rg-surface)] rounded p-2 overflow-hidden justify-between">
+ <div className="space-y-1 pb-1 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
  <div className="h-2.5 w-20 rounded" style={{ backgroundColor: primary}} />
  <div className="h-1 w-14 rounded" style={{ backgroundColor: secondary}} />
         </div>
  <div className="space-y-1.5 flex-1 pt-2">
  <div className="h-1.5 w-1/3 rounded" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
- <div className="h-1 w-5/6 bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
+ <div className="h-1 w-5/6 bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
  <div className="h-1.5 w-1/4 rounded mt-1" style={{ backgroundColor: primary}} />
- <div className="h-1 w-full bg-slate-200 dark:bg-[#2f2f2f] rounded" />
+ <div className="h-1 w-full bg-slate-200 dark:bg-[var(--rg-surface-2)] rounded" />
         </div>
  <div className="text-[8px] font-medium text-slate-400">{lang === 'bn' ? 'ক্লাসিক পরিষ্কার' : 'CLASSIC CLEAN'}</div>
       </div>
@@ -335,11 +335,11 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
     return (
  <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-6 rg-modal-backdrop" role="dialog" aria-modal="true">
         <div 
- className="w-full max-w-5xl h-[94vh] bg-[#f1f1ef] dark:bg-[#191919] rounded-lg shadow-sm flex flex-col overflow-hidden border border-slate-700"
+ className="w-full max-w-5xl h-[94vh] bg-[var(--rg-hover-solid)] dark:bg-[#0a1128] rounded-lg shadow-sm flex flex-col overflow-hidden border border-slate-700"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Preview Toolbar */}
- <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-white dark:bg-[#202020] border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-white dark:bg-[var(--rg-surface)] border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
             <div>
  <div className="flex items-center gap-2">
  <span className="font-bold text-slate-900 dark:text-white text-sm">
@@ -353,7 +353,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
             </div>
 
  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
- <div className="flex items-center gap-1 bg-[#f1f1ef] dark:bg-[#2f2f2f] p-1 rounded-lg">
+ <div className="flex items-center gap-1 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] p-1 rounded-lg">
                 <button
                   onClick={() => setPreviewZoom((z) => Math.max(0.4, z - 0.1))}
  className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700"
@@ -392,13 +392,13 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
           </div>
 
           {/* Large Live Render Area */}
- <div className="flex-1 overflow-auto p-3 sm:p-6 bg-slate-200/70 dark:bg-[#191919]">
+ <div className="flex-1 overflow-auto p-3 sm:p-6 bg-slate-200/70 dark:bg-[#0a1128]">
             {/* Sized wrapper: layout box matches the scaled document, so
                 mobile never overflows sideways or clips the bottom. */}
             <div className="mx-auto relative shrink-0"
               style={{ width: `${Math.round(794 * previewZoom)}px`, height: `${Math.round(previewHeight * previewZoom)}px` }}>
               <div ref={previewDocRef}
- className="transition-transform duration-150 origin-top-left shadow-sm rounded-sm border border-[#d9d9d6]/80 bg-white absolute top-0 left-0"
+ className="transition-transform duration-150 origin-top-left shadow-sm rounded-sm border border-[var(--rg-border-strong)]/80 bg-white absolute top-0 left-0"
                 style={{ width: '794px', transform: `scale(${previewZoom})`, transformOrigin: 'top left' }}
               >
                 <CVRenderer data={previewCvData} />
@@ -417,10 +417,10 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
- <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40">
           <div>
  <div className="flex items-center gap-2">
- <Sparkles className="w-5 h-5 text-[#2383e2] dark:text-[#4a9be8]" />
+ <Sparkles className="w-5 h-5 text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)]" />
  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {lang === 'bn' ? `${CV_TEMPLATES.length}টি সহজ CV টেমপ্লেট` : `${CV_TEMPLATES.length} Simple CV Templates`}
               </h2>
@@ -432,14 +432,14 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
           <button
             onClick={closeAll}
             aria-label={t.actions.close}
- className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
+ className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800"
           >
  <X className="w-5 h-5" />
           </button>
         </div>
 
         {currentCvData && onCvLanguageChange && (
- <div className="px-4 sm:px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="px-4 sm:px-6 py-3 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
             <DocumentLanguageToggle uiLang={lang}
               value={currentCvData.outputLanguage === 'bn' ? 'bn' : 'en'}
               onChange={handleCvLanguage}
@@ -453,7 +453,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         )}
 
         {/* Filter and Search Bar */}
- <div className="px-4 sm:px-6 py-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#202020]">
+ <div className="px-4 sm:px-6 py-3 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[var(--rg-surface)]">
           
           {/* Category Tabs */}
  <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
@@ -461,8 +461,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
               onClick={() => setSelectedCategory('all')}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                 selectedCategory === 'all'
-                  ? 'bg-[#2383e2] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-[#f1f1ef] dark:hover:bg-slate-800'
+                  ? 'bg-[var(--rg-accent)] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800'
               }`}
             >
               {lang === 'bn' ? 'সব' : 'All'} ({CV_TEMPLATES.length})
@@ -475,8 +475,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                   onClick={() => setSelectedCategory(cat)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                     selectedCategory === cat
-                      ? 'bg-[#2383e2] text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-[#f1f1ef] dark:hover:bg-slate-800'
+                      ? 'bg-[var(--rg-accent)] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800'
                   }`}
                 >
                   {CATEGORY_LABELS[cat][lang]} ({count})
@@ -493,7 +493,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
               placeholder={lang === 'bn' ? 'টেমপ্লেট খুঁজুন…' : 'Search templates…'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
- className="w-full pl-9 pr-4 py-1.5 text-xs bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2383e2]"
+ className="w-full pl-9 pr-4 py-1.5 text-xs bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--rg-accent)]"
             />
           </div>
         </div>
@@ -508,8 +508,8 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                   key={template.id}
  className={`group relative flex flex-col rounded-xl border p-3.5 transition-all duration-200 hover:shadow-sm ${
                     isSelected
-                      ? 'border-blue-600 bg-[#f0f6fc]/40 dark:bg-blue-950/20 ring-2 ring-[#2383e2]'
-                      : 'border-[#e9e9e7] dark:border-[#2f2f2f] bg-white dark:bg-[#202020] hover:border-[#d9d9d6] dark:hover:border-slate-700'
+                      ? 'border-[#b8912a] bg-[var(--rg-accent-soft)]/40 dark:bg-[var(--rg-accent-soft)]/20 ring-2 ring-[var(--rg-accent)]'
+                      : 'border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-white dark:bg-[var(--rg-surface)] hover:border-[var(--rg-border-strong)] dark:hover:border-slate-700'
                   }`}
                 >
                   {/* Miniature Graphic */}
@@ -518,13 +518,13 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                       onSelectTemplate(template);
                       closeAll();
                     }}
- className="relative h-44 rounded-lg bg-[#f1f1ef] dark:bg-[#191919] border border-[#e9e9e7]/80 dark:border-[#2f2f2f] p-2 overflow-hidden flex flex-col justify-between cursor-pointer transition-transform"
+ className="relative h-44 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[#0a1128] border border-[var(--rg-border)]/80 dark:border-[var(--rg-surface-2)] p-2 overflow-hidden flex flex-col justify-between cursor-pointer transition-transform"
                   >
                     {renderTemplateWireframe(template)}
 
                     {/* Selected Badge */}
                     {isSelected && (
- <div className="absolute top-2 right-2 bg-[#2383e2] text-white p-1 rounded-full shadow-md z-10">
+ <div className="absolute top-2 right-2 bg-[var(--rg-accent)] text-white p-1 rounded-full shadow-md z-10">
  <Check className="w-3.5 h-3.5" />
                       </div>
                     )}
@@ -539,7 +539,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                         }}
  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/95 text-slate-900 font-bold text-xs shadow-md hover:bg-white"
                       >
- <Eye className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Eye className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
                         <span>{lang === 'bn' ? 'প্রিভিউ' : 'Preview'}</span>
                       </button>
                       <button
@@ -549,7 +549,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                           onSelectTemplate(template);
                           closeAll();
                         }}
- className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#2383e2] text-white font-bold text-xs shadow-md hover:bg-[#1a6fc4]"
+ className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--rg-accent)] text-white font-bold text-xs shadow-md hover:bg-[var(--rg-accent-hover)]"
                       >
  <Check className="w-3.5 h-3.5" />
                         <span>{lang === 'bn' ? 'ব্যবহার করুন' : 'Apply'}</span>
@@ -569,7 +569,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                           {template.atsScore}% ATS
                         </span>
                       </div>
- <p className="text-[11px] font-semibold text-[#2383e2] dark:text-[#4a9be8] mt-1 leading-relaxed">
+ <p className="text-[11px] font-semibold text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] mt-1 leading-relaxed">
                         {lang === 'bn' ? template.bestForBn : template.bestForEn}
                       </p>
  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed">
@@ -577,7 +577,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                       </p>
                     </div>
 
- <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-[#2f2f2f]">
+ <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-[var(--rg-surface-2)]">
  <span className="capitalize font-medium flex items-center gap-1">
  <Layout className="w-3 h-3" />
                         {lang === 'bn'
@@ -588,13 +588,13 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewTemplate(template)}
- className="text-[#2383e2] dark:text-[#4a9be8] font-semibold hover:underline flex items-center gap-0.5"
+ className="text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-semibold hover:underline flex items-center gap-0.5"
                         >
  <Eye className="w-3 h-3" />
                           <span>{lang === 'bn' ? 'পুরো দেখুন' : 'Full View'}</span>
                         </button>
                         <div 
- className="w-3 h-3 rounded-full border border-[#d9d9d6]" 
+ className="w-3 h-3 rounded-full border border-[var(--rg-border-strong)]" 
                           style={{ backgroundColor: template.primaryColor }}
                           title={lang === 'bn' ? 'প্রধান রঙ' : 'Primary Color'}
                         />
@@ -614,7 +614,7 @@ export const CVTemplateModal: React.FC<CVTemplateModalProps> = ({
         </div>
 
         {/* Modal Footer */}
- <div className="px-4 sm:px-6 py-3 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 flex items-center justify-between text-xs text-slate-500">
+ <div className="px-4 sm:px-6 py-3 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 flex items-center justify-between text-xs text-slate-500">
           <span>{lang === 'bn' ? `${CV_TEMPLATES.length}টির মধ্যে ${filteredTemplates.length}টি টেমপ্লেট দেখাচ্ছে` : `Showing ${filteredTemplates.length} of ${CV_TEMPLATES.length} templates`}</span>
           <button
             onClick={closeAll}

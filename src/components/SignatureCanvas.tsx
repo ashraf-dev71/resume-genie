@@ -149,9 +149,9 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       <div ref={panelRef} tabIndex={-1}
  className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
- <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
  <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
- <PenTool className="w-4 h-4 text-[#2383e2]" />
+ <PenTool className="w-4 h-4 text-[var(--rg-accent)]" />
             <span>{t.actions.drawSignature}</span>
           </div>
           <button
@@ -163,7 +163,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
         </div>
 
  <div className="p-5 space-y-4">
- <div className="relative border-2 border-dashed border-blue-300 dark:border-blue-900 rounded-xl bg-white overflow-hidden shadow-inner">
+ <div className="relative border-2 border-dashed border-[#d4af37] dark:border-blue-900 rounded-xl bg-white overflow-hidden shadow-inner">
             <canvas
               ref={canvasRef}
               onMouseDown={startDrawing}
@@ -189,7 +189,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
                   onClick={() => setStrokeColor(color)}
                   style={{ backgroundColor: color }}
  className={`w-5 h-5 rounded-full border-2 transition ${
-                    strokeColor === color ? 'border-[#2383e2] scale-110' : 'border-transparent'
+                    strokeColor === color ? 'border-[var(--rg-accent)] scale-110' : 'border-transparent'
                   }`}
                 />
               ))}
@@ -204,9 +204,9 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
             </button>
           </div>
 
- <div className="pt-2 border-t border-slate-100 dark:border-[#2f2f2f] flex items-center justify-between">
- <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-800 cursor-pointer transition">
- <Upload className="w-3.5 h-3.5 text-[#2383e2]" />
+ <div className="pt-2 border-t border-slate-100 dark:border-[var(--rg-surface-2)] flex items-center justify-between">
+ <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800 cursor-pointer transition">
+ <Upload className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
               <span>{t.actions.uploadSignature}</span>
  <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
             </label>

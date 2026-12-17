@@ -29,7 +29,7 @@ export const Dashboard: React.FC<Props> = (p) => {
     active: boolean, icon: React.ReactNode, subtitle: string,
     onOpen: () => void, onDup: () => void, onDel: () => void, onRename: (n: string) => void, canDelete: boolean,
   ) => (
- <article key={doc.id} className={`rg-card p-4 flex flex-col gap-3 ${active ? 'ring-2 ring-[#2383e2]/70' : ''}`}>
+ <article key={doc.id} className={`rg-card p-4 flex flex-col gap-3 ${active ? 'ring-2 ring-[var(--rg-accent)]/70' : ''}`}>
  <div className="flex items-start gap-3">
  <div className="rg-logo w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</div>
  <div className="min-w-0 flex-1">

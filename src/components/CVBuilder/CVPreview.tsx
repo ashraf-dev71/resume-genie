@@ -155,7 +155,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
   };
 
   return (
- <div className="flex flex-col h-full border-t lg:border-t-0 lg:border-l border-[#cfe3f5]/40 dark:border-blue-400/10">
+ <div className="flex flex-col h-full border-t lg:border-t-0 lg:border-l border-[var(--rg-border)]/40 dark:border-[#d4af37]/10">
 
       {/* Preview Action Toolbar (Pinned to top of preview, zero offset) */}
  <div className="no-print rg-card sticky top-2 z-20 mx-2 sm:mx-3 mt-2 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 rounded-lg text-xs">
@@ -164,11 +164,11 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  <div className="flex items-center gap-2">
           <button
             onClick={onOpenTemplates}
- className="rg-icon-btn flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[40px] font-bold text-[#1a6fc4] dark:text-blue-200"
+ className="rg-icon-btn flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[40px] font-bold text-[var(--rg-accent-hover)] dark:text-[#f6e27a]"
           >
- <Sparkles className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Sparkles className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
  <span className="truncate max-w-[110px] sm:max-w-[180px]">{lang === 'bn' ? (currentTemplate.nameBn ?? currentTemplate.name) : currentTemplate.name}</span>
- <span className="text-[10px] bg-blue-200/60 dark:bg-blue-900/80 px-1.5 py-0.2 rounded font-mono">{CV_TEMPLATES.length}</span>
+ <span className="text-[10px] bg-[var(--rg-accent-soft)] px-1.5 py-0.2 rounded font-mono">{CV_TEMPLATES.length}</span>
           </button>
 
           {/* Design customizer toggle (visible on mobile too) */}
@@ -178,7 +178,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] rounded-lg font-semibold border transition ${
               showDesign
                 ? 'rg-btn-primary border-transparent'
-                : 'bg-white dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#f1f1ef] dark:hover:bg-slate-700'
+                : 'bg-white dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-200 border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-700'
             }`}
           >
  <Palette className="w-3.5 h-3.5" />
@@ -200,7 +200,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             </button>
             <button
               onClick={handleFitScreen}
- className="px-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 min-w-[38px] text-center hover:text-blue-400"
+ className="px-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 min-w-[38px] text-center hover:text-[var(--rg-gold-bright)]"
               title={lang === 'bn' ? 'স্ক্রিনে ফিট করতে ক্লিক করুন' : 'Click to Fit to Screen'}
             >
               {Math.round(zoom * 100)}%
@@ -220,7 +220,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               onClick={handleFitScreen}
  className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition ${
                 Math.abs(zoom - getOptimalFitScale()) < 0.04
-                  ? 'bg-[#2383e2] text-white shadow-xs'
+                  ? 'bg-[var(--rg-accent)] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
               title={lang === 'bn' ? 'পুরো সিভি স্ক্রিনের প্রস্থে ফিট করুন' : 'Fit Full CV width to screen'}
@@ -234,7 +234,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               onClick={handleActualSize}
  className={`px-1.5 py-0.5 rounded text-[11px] font-medium transition ${
                 Math.abs(zoom - 1.0) < 0.04
-                  ? 'bg-[#2383e2] text-white shadow-xs'
+                  ? 'bg-[var(--rg-accent)] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
               }`}
               title={lang === 'bn' ? '১০০% আসল সাইজে দেখুন' : 'View at 100% full scale'}
@@ -271,7 +271,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
               id="btn-cv-download-png"
               onClick={handleDownloadPNG}
               disabled={isExporting !== null}
- className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[#2f2f2f] hover:bg-[#f1f1ef] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#e9e9e7] dark:border-[#3a3a3a] disabled:opacity-60 transition cursor-pointer"
+ className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] disabled:opacity-60 transition cursor-pointer"
               title={lang === 'bn' ? 'PNG ছবি হিসেবে ডাউনলোড করুন' : 'Download as PNG Image'}
             >
               {isExporting === 'png' ? (
@@ -285,7 +285,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
             <button
               id="btn-cv-print"
               onClick={handlePrint}
- className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-[#e9e9e7] dark:border-[#3a3a3a] transition cursor-pointer"
+ className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] transition cursor-pointer"
               title={lang === 'bn' ? 'সিভি প্রিন্ট করুন' : 'Print CV'}
             >
  <Printer className="w-3.5 h-3.5" />
@@ -300,7 +300,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
       {/* Design customizer panel: colors, font, size */}
       {showDesign && (
  <div className="no-print rg-card rg-rise mx-2 sm:mx-3 mt-2 rounded-lg px-4 py-4 text-xs">
-          <div className="mb-4 pb-3 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+          <div className="mb-4 pb-3 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
             <DocumentLanguageToggle uiLang={lang}
               value={data.outputLanguage === 'bn' ? 'bn' : 'en'}
               onChange={(l) => onChange(changeCvLanguage(data, l, lang))}
@@ -314,10 +314,10 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  <div className="flex flex-wrap items-center gap-1.5">
                 {PRIMARY_COLORS.map((color) => (
                   <button key={color} onClick={() => onChange({ ...data, primaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`${lang === 'bn' ? 'প্রধান রঙ' : 'Primary'} ${color}`}
- className={`w-6 h-6 rounded-full border transition ${data.primaryColor === color ? 'ring-2 ring-[#2383e2] ring-offset-1 scale-110' : 'border-[#d9d9d6]/60 '}`} />
+ className={`w-6 h-6 rounded-full border transition ${data.primaryColor === color ? 'ring-2 ring-[var(--rg-accent)] ring-offset-1 scale-110' : 'border-[var(--rg-border-strong)]/60 '}`} />
                 ))}
  <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
- <input type="color" aria-label={lang === 'bn' ? 'প্রধান রঙ বাছুন' : 'Pick primary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.primaryColor) ? data.primaryColor : '#0f172a'} onChange={(e) => onChange({ ...data, primaryColor: e.target.value})} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-[#d9d9d6] dark:border-slate-600 p-0.5" />
+ <input type="color" aria-label={lang === 'bn' ? 'প্রধান রঙ বাছুন' : 'Pick primary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.primaryColor) ? data.primaryColor : '#0f172a'} onChange={(e) => onChange({ ...data, primaryColor: e.target.value})} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-[var(--rg-border-strong)] dark:border-slate-600 p-0.5" />
  <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
                 </label>
               </div>
@@ -329,10 +329,10 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  <div className="flex flex-wrap items-center gap-1.5">
                 {SECONDARY_COLORS.map((color) => (
                   <button key={color} onClick={() => onChange({ ...data, secondaryColor: color })} style={{ backgroundColor: color }} title={color} aria-label={`${lang === 'bn' ? 'দ্বিতীয় রঙ' : 'Secondary'} ${color}`}
- className={`w-6 h-6 rounded-full border transition ${data.secondaryColor === color ? 'ring-2 ring-[#2383e2] ring-offset-1 scale-110' : 'border-[#d9d9d6]/60 '}`} />
+ className={`w-6 h-6 rounded-full border transition ${data.secondaryColor === color ? 'ring-2 ring-[var(--rg-accent)] ring-offset-1 scale-110' : 'border-[var(--rg-border-strong)]/60 '}`} />
                 ))}
  <label className="flex items-center gap-1 ml-1 cursor-pointer" title={lang === 'bn' ? 'নিজের রঙ' : 'Custom color'}>
- <input type="color" aria-label={lang === 'bn' ? 'দ্বিতীয় রঙ বাছুন' : 'Pick secondary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.secondaryColor) ? data.secondaryColor : '#3b82f6'} onChange={(e) => onChange({ ...data, secondaryColor: e.target.value})} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-[#d9d9d6] dark:border-slate-600 p-0.5" />
+ <input type="color" aria-label={lang === 'bn' ? 'দ্বিতীয় রঙ বাছুন' : 'Pick secondary color'} value={/^#[0-9a-fA-F]{6}$/.test(data.secondaryColor) ? data.secondaryColor : '#3b82f6'} onChange={(e) => onChange({ ...data, secondaryColor: e.target.value})} className="w-7 h-7 rounded cursor-pointer bg-transparent border border-[var(--rg-border-strong)] dark:border-slate-600 p-0.5" />
  <span className="text-slate-500 dark:text-slate-400">{lang === 'bn' ? 'কাস্টম' : 'Custom'}</span>
                 </label>
               </div>
@@ -347,7 +347,7 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
                   return (
                   <button key={f.id} disabled={disabled} aria-disabled={disabled}
                     onClick={() => onChange({ ...data, fontFamily: f.id })}
- className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${disabled ? 'opacity-40 cursor-not-allowed' : ''} ${active ? 'rg-btn-primary border-transparent' : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#e9e9e7] dark:hover:bg-slate-700'}`}>
+ className={`${f.className} px-2.5 py-1.5 rounded-lg border font-medium transition ${disabled ? 'opacity-40 cursor-not-allowed' : ''} ${active ? 'rg-btn-primary border-transparent' : 'bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-200 border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-[var(--rg-border)] dark:hover:bg-slate-700'}`}>
                     {lang === 'bn' ? f.bn : f.en}
                   </button>
                   );
@@ -364,13 +364,13 @@ export const CVPreview: React.FC<CVPreviewProps> = ({
  <div className="flex flex-wrap items-center gap-1.5">
                 {(['compact', 'normal', 'spacious'] as const).map((size) => (
                   <button key={size} onClick={() => onChange({ ...data, fontSize: size })}
- className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'rg-btn-primary border-transparent' : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-200 border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#e9e9e7] dark:hover:bg-slate-700'}`}>
+ className={`px-2.5 py-1.5 rounded-lg border font-medium capitalize transition ${data.fontSize === size ? 'rg-btn-primary border-transparent' : 'bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-200 border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-[var(--rg-border)] dark:hover:bg-slate-700'}`}>
                     {lang === 'bn' ? (size === 'compact' ? 'ছোট' : size === 'normal' ? 'সাধারণ' : 'বড়') : size}
                   </button>
                 ))}
                 <button
                   onClick={() => onChange({ ...applyTemplate({ ...data, declarationUserSet: undefined } as CVData, currentTemplate), fontSize: 'normal' })}
- className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e9e9e7] dark:border-[#3a3a3a] bg-white dark:bg-[#2f2f2f] text-slate-600 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-700 font-medium transition"
+ className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-white dark:bg-[var(--rg-surface-2)] text-slate-600 dark:text-slate-300 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-700 font-medium transition"
                   title={lang === 'bn' ? 'টেমপ্লেটের ডিফল্টে ফিরুন' : 'Reset to template defaults'}
                 >
  <RotateCcw className="w-3.5 h-3.5" />

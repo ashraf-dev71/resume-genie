@@ -26,7 +26,7 @@ export const DocumentLanguageToggle: React.FC<Props> = ({ uiLang, value, onChang
       <div
         role="group"
         aria-label={bn ? labelBn : labelEn}
-        className="inline-flex rounded-md border border-[#e9e9e7] dark:border-[#3a3a3a] bg-[#f7f7f5] dark:bg-[#202020] p-0.5"
+        className="inline-flex rounded-md border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface)] p-0.5"
       >
         {(['en', 'bn'] as Language[]).map((l) => (
           <button
@@ -36,8 +36,8 @@ export const DocumentLanguageToggle: React.FC<Props> = ({ uiLang, value, onChang
             onClick={() => onChange(l)}
             className={`px-3 py-1.5 min-h-[36px] rounded text-xs font-bold transition ${
               value === l
-                ? 'bg-[#2383e2] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-[#efefed] dark:hover:bg-[#2f2f2f]'
+                ? 'bg-[var(--rg-accent)] text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-[#efefed] dark:hover:bg-[var(--rg-surface-2)]'
             }`}
           >
             {l === 'en' ? 'English' : 'বাংলা'}

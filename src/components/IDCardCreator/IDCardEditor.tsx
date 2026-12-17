@@ -93,7 +93,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">{lang === 'bn' ? labelBn : labelEn}</label>
       <input type="text" value={(data[field] as string) || ''} placeholder={ph}
         onChange={(e) => setBd({ [field]: e.target.value } as Partial<StudentIDData>)}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:outline-none" />
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:outline-none" />
     </div>
   );
 
@@ -113,7 +113,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
  <div className="flex flex-wrap items-center justify-between gap-3 p-4 rg-card rounded-lg">
         <div>
  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
- <CreditCard className="w-4 h-4 text-[#2383e2]" />
+ <CreditCard className="w-4 h-4 text-[var(--rg-accent)]" />
             <span>{t.idCard.title}</span>
           </h3>
  <p className="text-xs text-slate-500 mt-0.5">{t.idCard.subtitle}</p>
@@ -137,7 +137,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               const differs = JSON.stringify(data) !== JSON.stringify(INITIAL_STUDENT_ID_DATA);
               if (!differs || window.confirm(bn ? 'নমুনা তথ্য বসালে আপনার বর্তমান কার্ডের তথ্য মুছে যাবে। চালিয়ে যাবেন?' : 'Loading the sample will replace your current card details. Continue?')) onChange(INITIAL_STUDENT_ID_DATA);
             }}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-[#f1f1ef] dark:bg-[#2f2f2f] hover:bg-[#e9e9e7] transition"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] hover:bg-[var(--rg-border)] transition"
           >
  <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.actions.loadSample}</span>
@@ -155,7 +155,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
  <div className="rg-card rounded-lg p-5 space-y-4">
  <div className="flex items-center justify-between">
  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
- <Layout className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Layout className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
             {bn ? 'কার্ড লেআউট ও দিক (CR80 মান)' : 'Card Layout & Orientation (CR80 Standard)'}
           </span>
  <span className="text-[11px] text-slate-400 font-mono">85.6 × 53.98 mm</span>
@@ -167,8 +167,8 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             onClick={() => onChange({ ...data, layout: 'vertical', designType: data.designType?.startsWith('horizontal-') ? 'standard-corporate' : data.designType })}
  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border text-xs font-bold transition ${
               data.layout === 'vertical'
-                ? 'bg-[#f0f6fc] dark:bg-[#1c2b3a] border-blue-600 text-[#1a6fc4] dark:text-[#4a9be8] shadow-xs ring-2 ring-[#2383e2]/20'
-                : 'border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-600 dark:text-slate-400 hover:bg-[#f7f7f5] dark:hover:bg-slate-800'
+                ? 'bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] border-[#b8912a] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] shadow-xs ring-2 ring-[var(--rg-accent)]/20'
+                : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-bg-soft)] dark:hover:bg-slate-800'
             }`}
           >
  <div className="w-4 h-6 border-2 border-current rounded-sm" />
@@ -180,8 +180,8 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             onClick={() => onChange({ ...data, layout: 'horizontal', designType: data.designType && !data.designType.startsWith('horizontal-') ? (data.designType === 'university-classic' ? 'horizontal-campus' : 'horizontal-dualcol') : data.designType })}
  className={`flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border text-xs font-bold transition ${
               data.layout === 'horizontal'
-                ? 'bg-[#f0f6fc] dark:bg-[#1c2b3a] border-blue-600 text-[#1a6fc4] dark:text-[#4a9be8] shadow-xs ring-2 ring-[#2383e2]/20'
-                : 'border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-600 dark:text-slate-400 hover:bg-[#f7f7f5] dark:hover:bg-slate-800'
+                ? 'bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] border-[#b8912a] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] shadow-xs ring-2 ring-[var(--rg-accent)]/20'
+                : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-bg-soft)] dark:hover:bg-slate-800'
             }`}
           >
  <div className="w-6 h-4 border-2 border-current rounded-sm" />
@@ -190,13 +190,13 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
         </div>
 
         {/* Design Layout Architecture (Structure Selector) */}
- <div className="pt-3 border-t border-slate-100 dark:border-[#2f2f2f] space-y-2">
+ <div className="pt-3 border-t border-slate-100 dark:border-[var(--rg-surface-2)] space-y-2">
  <div className="flex items-center justify-between">
  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
- <Layers className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Layers className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
               <span>{bn ? 'ডিজাইন লেআউটের ধরন' : 'Design Layout Archetype'}</span>
             </span>
- <span className="text-[10px] text-[#2383e2] dark:text-[#4a9be8] font-mono font-semibold">
+ <span className="text-[10px] text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-mono font-semibold">
               {data.designType || (bn ? 'স্বয়ংক্রিয়' : 'Auto-Detected')}
             </span>
           </div>
@@ -224,8 +224,8 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                 })}
  className={`p-2 rounded-xl border text-left text-xs font-medium transition ${
                   data.designType === archetype.id
-                    ? 'border-blue-600 bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] font-bold ring-2 ring-[#2383e2]/20'
-                    : 'border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-[#f7f7f5] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    ? 'border-[#b8912a] bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] font-bold ring-2 ring-[var(--rg-accent)]/20'
+                    : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-[var(--rg-bg-soft)] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {bn ? archetype.labelBn : archetype.label}
@@ -235,9 +235,9 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
         </div>
 
         {/* Color Theme Selector & Custom Color Pickers */}
- <div className="pt-3 border-t border-slate-100 dark:border-[#2f2f2f] space-y-3">
+ <div className="pt-3 border-t border-slate-100 dark:border-[var(--rg-surface-2)] space-y-3">
  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
- <Palette className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Palette className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
             {bn ? 'থিমের রঙ' : 'Theme Colors & Accents'}
           </span>
 
@@ -259,8 +259,8 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                   }
  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition ${
                     isActive
-                      ? 'border-[#2383e2] bg-[#f0f6fc]/60 dark:bg-[#1c2b3a] text-slate-900 dark:text-white font-bold ring-2 ring-[#2383e2]/20'
-                      : 'border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-600 dark:text-slate-400 hover:bg-[#f7f7f5]'
+                      ? 'border-[var(--rg-accent)] bg-[var(--rg-accent-soft)]/60 dark:bg-[var(--rg-accent-soft)] text-slate-900 dark:text-white font-bold ring-2 ring-[var(--rg-accent)]/20'
+                      : 'border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-600 dark:text-slate-400 hover:bg-[var(--rg-bg-soft)]'
                   }`}
                 >
  <div className="flex items-center -space-x-1">
@@ -275,7 +275,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
 
           {/* Custom Color Pickers */}
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
- <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a] bg-[#f7f7f5] dark:bg-[#2f2f2f]/50">
+ <div className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50">
  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {bn ? 'প্রধান হেডার রঙ' : 'Primary Header Color'}
               </label>
@@ -284,7 +284,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                   type="color"
                   value={data.primaryColor || '#1e3a8a'}
                   onChange={(e) => onChange({ ...data, primaryColor: e.target.value })}
- className="w-7 h-7 rounded border border-[#d9d9d6] cursor-pointer p-0.5 bg-transparent"
+ className="w-7 h-7 rounded border border-[var(--rg-border-strong)] cursor-pointer p-0.5 bg-transparent"
                 />
  <span className="text-xs font-mono text-slate-500 uppercase">
                   {data.primaryColor || '#1e3a8a'}
@@ -292,7 +292,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               </div>
             </div>
 
- <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a] bg-[#f7f7f5] dark:bg-[#2f2f2f]/50">
+ <div className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/50">
  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {bn ? 'দ্বিতীয় ব্যাজ রঙ' : 'Secondary Badge Color'}
               </label>
@@ -301,7 +301,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                   type="color"
                   value={data.secondaryColor || '#0284c7'}
                   onChange={(e) => onChange({ ...data, secondaryColor: e.target.value })}
- className="w-7 h-7 rounded border border-[#d9d9d6] cursor-pointer p-0.5 bg-transparent"
+ className="w-7 h-7 rounded border border-[var(--rg-border-strong)] cursor-pointer p-0.5 bg-transparent"
                 />
  <span className="text-xs font-mono text-slate-500 uppercase">
                   {data.secondaryColor || '#0284c7'}
@@ -315,7 +315,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       {/* 2. Academic Institution Details & Logo */}
  <div className="rg-card rounded-lg p-5 space-y-4 text-xs">
  <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
- <Building className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Building className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
           {bn ? 'প্রতিষ্ঠান ও ক্যাম্পাসের তথ্য' : 'Institution & Campus Information'}
         </span>
         
@@ -323,7 +323,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
           <div>
  <div className="flex items-center justify-between mb-1">
  <label className="font-semibold text-slate-700 dark:text-slate-300">{t.idCard.instituteName}</label>
- <span className="text-[10px] text-[#2383e2] dark:text-[#4a9be8] font-semibold">{bn ? '🇧🇩 বাংলাদেশি সাজেশন' : '🇧🇩 BD Suggestions'}</span>
+ <span className="text-[10px] text-[var(--rg-accent)] dark:text-[var(--rg-gold-bright)] font-semibold">{bn ? '🇧🇩 বাংলাদেশি সাজেশন' : '🇧🇩 BD Suggestions'}</span>
             </div>
             <input
               type="text"
@@ -331,7 +331,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.instituteName}
               onChange={(e) => onChange({ ...data, instituteName: e.target.value })}
               placeholder={bn ? 'যেমন: বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (BUET)' : 'e.g. Bangladesh University of Engineering and Technology (BUET)'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
             <datalist id="bd-idcard-institutions-list">
               {BANGLADESHI_UNIVERSITIES.map((uni) => (
@@ -360,7 +360,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                   key={name}
                   type="button"
                   onClick={() => onChange({ ...data, instituteName: name })}
- className="px-2 py-0.5 rounded-md text-[10px] bg-[#f0f6fc] dark:bg-[#1c2b3a] text-[#1a6fc4] dark:text-[#4a9be8] hover:bg-[#e3eef9] border border-[#cfe3f5]/60 dark:border-[#2c4a66]/80 transition cursor-pointer"
+ className="px-2 py-0.5 rounded-md text-[10px] bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] hover:bg-[var(--rg-accent-soft)] border border-[var(--rg-border)]/60 dark:border-[var(--rg-border)]/80 transition cursor-pointer"
                 >
                   {name}
                 </button>
@@ -375,16 +375,16 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.instituteSub}
               onChange={(e) => onChange({ ...data, instituteSub: e.target.value })}
               placeholder={bn ? 'যেমন: ছাত্র পরিচয়পত্র' : 'e.g. Student Identity Card'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Institution Logo Controls */}
- <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a]/60">
+ <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 rounded-xl border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)]/60">
  <div className="flex items-center gap-3">
             {data.instituteLogoUrl ? (
- <img src={data.instituteLogoUrl} alt="Logo" className="w-12 h-12 rounded-full object-cover border-2 border-[#2383e2] bg-white p-0.5 shadow-xs" />
+ <img src={data.instituteLogoUrl} alt="Logo" className="w-12 h-12 rounded-full object-cover border-2 border-[var(--rg-accent)] bg-white p-0.5 shadow-xs" />
             ) : (
  <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-400 text-[10px] font-bold">
                 LOGO
@@ -400,9 +400,9 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#e9e9e7] dark:border-[#3a3a3a] hover:bg-white dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] hover:bg-white dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs"
             >
- <Upload className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Upload className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
               <span>{t.idCard.uploadLogo}</span>
             </button>
             <input 
@@ -430,18 +430,18 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       {/* 3. Student Personal Details & Portrait */}
  <div className="rg-card rounded-lg p-5 space-y-4 text-xs">
  <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
- <User className="w-3.5 h-3.5 text-[#2383e2]" />
+ <User className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
           {bn ? 'ছাত্রের পরিচয় ও তথ্য' : 'Student Identification & Credentials'}
         </span>
 
         {/* Student Photo Card */}
- <div className="p-4 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl flex flex-wrap items-center justify-between gap-4 border border-[#e9e9e7]/70 dark:border-[#3a3a3a]/60">
+ <div className="p-4 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 rounded-xl flex flex-wrap items-center justify-between gap-4 border border-[var(--rg-border)]/70 dark:border-[var(--rg-border-strong)]/60">
  <div className="flex items-center gap-3.5">
             {data.studentPhotoUrl ? (
               <img
                 src={data.studentPhotoUrl}
                 alt="Student"
- className="w-16 h-16 rounded-xl object-cover border-2 border-[#2383e2] shadow-sm"
+ className="w-16 h-16 rounded-xl object-cover border-2 border-[var(--rg-accent)] shadow-sm"
               />
             ) : (
  <div className="w-16 h-16 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-400">
@@ -476,9 +476,9 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenCrop(data.studentPhotoUrl)}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] text-slate-700 dark:text-slate-200 hover:bg-[#f7f7f5] font-semibold text-xs"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] text-slate-700 dark:text-slate-200 hover:bg-[var(--rg-bg-soft)] font-semibold text-xs"
                 >
- <Crop className="w-3.5 h-3.5 text-[#2383e2]" />
+ <Crop className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
                   <span>{t.actions.cropPhoto}</span>
                 </button>
                 <button
@@ -506,7 +506,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.studentName}
               onChange={(e) => onChange({ ...data, studentName: e.target.value })}
               placeholder={bn ? 'যেমন: মো. আরিফুল ইসলাম / ফাতেমা আক্তার' : 'e.g. Md. Ariful Islam / Fatema Akter'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-medium"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-medium"
             />
           </div>
 
@@ -520,7 +520,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.idNumber}
               onChange={(e) => onChange({ ...data, idNumber: e.target.value })}
               placeholder={bn ? 'যেমন: ২০২৫-১০-০০৫' : 'e.g. 2025-10-005'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-mono font-bold"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-mono font-bold"
             />
           </div>
 
@@ -534,7 +534,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.department}
               onChange={(e) => onChange({ ...data, department: e.target.value })}
               placeholder={bn ? 'যেমন: কম্পিউটার সায়েন্স ও ইঞ্জিনিয়ারিং' : 'e.g. Computer Science & Engineering'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
 
@@ -548,7 +548,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.batch}
               onChange={(e) => onChange({ ...data, batch: e.target.value })}
               placeholder={bn ? 'যেমন: ২০২৩-২০২৭ (২৪তম ব্যাচ)' : 'e.g. 2023-2027 (24th Batch)'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
 
@@ -560,7 +560,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
             <select
               value={data.bloodGroup}
               onChange={(e) => onChange({ ...data, bloodGroup: e.target.value })}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-bold text-red-600"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-bold text-red-600"
             >
               {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
                 <option key={bg} value={bg}>{bg}</option>
@@ -578,7 +578,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.validity}
               onChange={(e) => onChange({ ...data, validity: e.target.value })}
               placeholder={bn ? 'যেমন: ডিসেম্বর ২০২৭' : 'e.g. Dec 2027'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
 
@@ -592,7 +592,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.studentPhone || ''}
               onChange={(e) => onChange({ ...data, studentPhone: e.target.value })}
               placeholder={bn ? 'যেমন: +880 1700 000000' : 'e.g. +880 1700 000000'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
 
@@ -606,7 +606,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.emergencyContact}
               onChange={(e) => onChange({ ...data, emergencyContact: e.target.value })}
               placeholder={bn ? 'যেমন: +880 1800 000000' : 'e.g. +880 1800 000000'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-bold text-red-600"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-bold text-red-600"
             />
           </div>
 
@@ -621,7 +621,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.address || ''}
               onChange={(e) => onChange({ ...data, address: e.target.value })}
               placeholder={bn ? 'যেমন: বাড়ি ১৪, রোড ৫, ধানমন্ডি, ঢাকা-১২০৫' : 'e.g. House 14, Road 5, Dhanmondi, Dhaka-1205'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none"
             />
           </div>
         </div>
@@ -630,7 +630,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       {/* 4. Digital Verification: QR Code & Barcode */}
  <div className="rg-card rounded-lg p-5 space-y-4 text-xs">
  <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
- <QrCode className="w-3.5 h-3.5 text-[#2383e2]" />
+ <QrCode className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
           {bn ? 'ডিজিটাল যাচাই: QR কোড ও বারকোড' : 'Digital Verification: QR Code & Scannable Barcode'}
         </span>
 
@@ -641,7 +641,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               <button
                 type="button"
                 onClick={() => onChange({ ...data, qrPayload: '' })}
- className="text-[10px] text-[#2383e2] font-semibold hover:underline"
+ className="text-[10px] text-[var(--rg-accent)] font-semibold hover:underline"
               >
                 {bn ? 'লিংক মুছুন' : 'Clear link'}
               </button>
@@ -651,7 +651,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.qrPayload}
               onChange={(e) => onChange({ ...data, qrPayload: e.target.value })}
               placeholder={bn ? 'নিজের যাচাই লিংক দিন — খালি থাকলে QR হবে না' : 'Your own verification link — empty means no QR'}
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-mono text-[11px]"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-mono text-[11px]"
             />
           </div>
 
@@ -661,7 +661,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               <button
                 type="button"
                 onClick={generateRandomBarcode}
- className="text-[10px] text-[#2383e2] font-semibold hover:underline flex items-center gap-0.5"
+ className="text-[10px] text-[var(--rg-accent)] font-semibold hover:underline flex items-center gap-0.5"
               >
  <Sparkles className="w-2.5 h-2.5" />
                 <span>{bn ? 'এলোমেলো নম্বর' : 'Randomize'}</span>
@@ -672,7 +672,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
               value={data.barcodeNumber}
               onChange={(e) => onChange({ ...data, barcodeNumber: e.target.value })}
               placeholder="890123456789"
- className="w-full px-3 py-2 bg-[#f7f7f5] dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3a3a3a] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[#2383e2] focus:outline-none font-mono font-bold"
+ className="w-full px-3 py-2 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)] border border-[var(--rg-border)] dark:border-[var(--rg-border-strong)] rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-[var(--rg-accent)] focus:outline-none font-mono font-bold"
             />
           </div>
         </div>
@@ -681,11 +681,11 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
       {/* 5. {bn ? 'রেজিস্ট্রার / অধ্যক্ষের স্বাক্ষর' : 'Registrar / Principal Signature'} */}
  <div className="rg-card rounded-lg p-5 space-y-3 text-xs">
  <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs uppercase tracking-wider flex items-center gap-1.5">
- <PenTool className="w-3.5 h-3.5 text-[#2383e2]" />
+ <PenTool className="w-3.5 h-3.5 text-[var(--rg-accent)]" />
           {bn ? 'কর্তৃপক্ষের স্বাক্ষর' : 'Authority Signature'}
         </span>
 
- <div className="p-3 bg-[#f7f7f5] dark:bg-[#2f2f2f]/40 rounded-xl flex items-center justify-between gap-3 border border-[#e9e9e7]/70 dark:border-[#3a3a3a]/60">
+ <div className="p-3 bg-[var(--rg-bg-soft)] dark:bg-[var(--rg-surface-2)]/40 rounded-xl flex items-center justify-between gap-3 border border-[var(--rg-border)]/70 dark:border-[var(--rg-border-strong)]/60">
           <div>
  <span className="font-bold text-slate-800 dark:text-slate-200 block">{bn ? 'রেজিস্ট্রার / অধ্যক্ষের স্বাক্ষর' : 'Registrar / Principal Signature'}</span>
  <span className="text-[11px] text-slate-500">{bn ? 'টাচ/মাউসে আঁকুন বা PNG স্বাক্ষর আপলোড করুন' : 'Draw with touch/mouse or upload PNG signature'}</span>
@@ -693,7 +693,7 @@ export const IDCardEditor: React.FC<IDCardEditorProps> = ({
 
  <div className="flex items-center gap-2">
             {data.signatureUrl && (
- <div className="h-8 w-20 bg-white dark:bg-[#2f2f2f] border rounded p-0.5 flex items-center justify-center">
+ <div className="h-8 w-20 bg-white dark:bg-[var(--rg-surface-2)] border rounded p-0.5 flex items-center justify-center">
  <img src={data.signatureUrl} alt="Signature" className="max-h-full max-w-full object-contain" />
               </div>
             )}

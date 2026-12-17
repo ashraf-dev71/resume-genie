@@ -145,7 +145,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
       <div ref={panelRef} tabIndex={-1}
  className="w-full max-w-md rg-modal-panel rounded-lg overflow-hidden outline-none"
       >
- <div className="flex items-center justify-between px-5 py-4 border-b border-[#e9e9e7] dark:border-[#2f2f2f]">
+ <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--rg-border)] dark:border-[var(--rg-surface-2)]">
  <h3 className="text-base font-bold text-slate-900 dark:text-white">
             {t.actions.cropPhoto}
           </h3>
@@ -159,10 +159,10 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
 
  <div className="p-6 space-y-5">
           {/* Canvas Preview Area */}
- <div className="flex justify-center items-center py-4 bg-[#f1f1ef] dark:bg-[#2f2f2f]/60 rounded-xl border border-dashed border-[#d9d9d6] dark:border-[#3a3a3a]">
+ <div className="flex justify-center items-center py-4 bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)]/60 rounded-xl border border-dashed border-[var(--rg-border-strong)] dark:border-[var(--rg-border-strong)]">
             <canvas
               ref={canvasRef}
- className="w-[220px] h-[220px] shadow-md border-2 border-[#2383e2]/50 bg-white dark:bg-[#191919]"
+ className="w-[220px] h-[220px] shadow-md border-2 border-[var(--rg-accent)]/50 bg-white dark:bg-[#0a1128]"
             />
           </div>
 
@@ -174,8 +174,8 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                 onClick={() => setShape(s)}
  className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition ${
                   shape === s
-                    ? 'bg-[#2383e2] text-white shadow-xs'
-                    : 'bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]'
+                    ? 'bg-[var(--rg-accent)] text-white shadow-xs'
+                    : 'bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-border)]'
                 }`}
               >
                 {lang === 'bn' ? ({ circle: 'গোল', rounded: 'গোল কোণা', square: 'চারকোণা' } as const)[s] : s}
@@ -183,7 +183,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
             ))}
             <button
               onClick={() => setRotation((r) => (r + 90) % 360)}
- className="p-1.5 rounded-lg bg-[#f1f1ef] dark:bg-[#2f2f2f] text-slate-700 dark:text-slate-300 hover:bg-[#e9e9e7]"
+ className="p-1.5 rounded-lg bg-[var(--rg-hover-solid)] dark:bg-[var(--rg-surface-2)] text-slate-700 dark:text-slate-300 hover:bg-[var(--rg-border)]"
               title={lang === 'bn' ? '৯০ ডিগ্রি ঘোরান' : 'Rotate 90 degrees'}
             >
  <RotateCw className="w-4 h-4" />
@@ -203,7 +203,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
               step="0.05"
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
- className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#b8912a]"
             />
           </div>
 
@@ -217,7 +217,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                 max="120"
                 value={panX}
                 onChange={(e) => setPanX(parseInt(e.target.value))}
- className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#b8912a]"
               />
             </div>
  <div className="space-y-1">
@@ -228,16 +228,16 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                 max="120"
                 value={panY}
                 onChange={(e) => setPanY(parseInt(e.target.value))}
- className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
+ className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#b8912a]"
               />
             </div>
           </div>
         </div>
 
- <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#e9e9e7] dark:border-[#2f2f2f] bg-[#f7f7f5]/50 dark:bg-[#2f2f2f]/40">
+ <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[var(--rg-border)] dark:border-[var(--rg-surface-2)] bg-[var(--rg-bg-soft)]/50 dark:bg-[var(--rg-surface-2)]/40">
           <button
             onClick={onClose}
- className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#f1f1ef] dark:hover:bg-slate-800"
+ className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-[var(--rg-hover-solid)] dark:hover:bg-slate-800"
           >
             {t.actions.cancel}
           </button>
