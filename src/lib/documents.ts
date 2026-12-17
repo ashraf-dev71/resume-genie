@@ -1,5 +1,5 @@
 import type {
-  CVData, Language, StudentIDData, SkillBadge, CertificateData,
+  CVData, StudentIDData, CertificateData,
   ExperienceItem, EducationItem, SkillCategoryItem, ProjectItem,
   CertificationItem, AwardItem, LanguageItem, CustomSection, ReferenceItem,
 } from '../types';
@@ -9,7 +9,7 @@ import {
 
 /** ResumeGenie v4 document store.
  * Old versions kept exactly one CV in `resumegenie_cv_data_v1`.
- * v4 keeps a library of CV documents + cover letters in v2 keys and
+ * v4 keeps a library of CV documents in a v2 key and
  * migrates the old single CV in as the first document. Once the v2
  * library has been saved successfully the legacy key is removed (see
  * App persist): keeping both copies meant a stale legacy CV could be
@@ -18,7 +18,6 @@ import {
  * an emergency fallback if saving the v2 library fails (quota).
  */
 export const CV_LIBRARY_KEY = 'resumegenie_cv_library_v2';
-export const COVER_LIBRARY_KEY = 'resumegenie_cover_library_v2';
 export const LEGACY_CV_KEY = 'resumegenie_cv_data_v1';
 
 export interface CVDocument {
@@ -28,44 +27,13 @@ export interface CVDocument {
   data: CVData;
 }
 
-export type CoverStyle = 'classic' | 'modern' | 'minimal';
-
-export interface CoverLetterData {
-  senderName: string;
-  senderTitle: string;
-  email: string;
-  phone: string;
-  location: string;
-  date: string;
-  recipientName: string;
-  recipientTitle: string;
-  company: string;
-  companyLocation: string;
-  role: string;
-  subject: string;
-  greeting: string;
-  body: string;
-  closing: string;
-  style: CoverStyle;
-  primaryColor: string;
-  /** Letter output language — subject/placeholder/font follow it. */
-  outputLanguage?: Language;
-}
-
-export interface CoverDocument {
-  id: string;
-  name: string;
-  updatedAt: number;
-  data: CoverLetterData;
-}
-
 export const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /* ---------- deep sanitizers ----------
  * Saved/imported JSON is untrusted: old versions, partial writes and
  * hand-edited backups can contain wrong types at any depth (summary as
- * an object, experiences: [{}], bullets as a string, badges: [null]).
+ * an object, experiences: [{}], bullets as a string).
  * Every field is type-checked. A MISSING field falls back to the
  * default (old data keeps working); a present-but-wrong-type field
  * becomes empty/default-for-enums rather than resurrecting sample
@@ -230,35 +198,6 @@ export function blankCVData(): CVData {
   };
 }
 
-/** Sanitize a cover letter: missing fields get defaults, wrong types become ''. */
-export function mergeCoverData(
-  saved: Partial<CoverLetterData> | null | undefined, cv?: CVData,
-): CoverLetterData {
-  const s: Record<string, unknown> = isObj(saved) ? (saved as Record<string, unknown>) : {};
-  const d = defaultCoverLetter(cv);
-  return {
-    senderName: str(s.senderName, d.senderName),
-    senderTitle: str(s.senderTitle, d.senderTitle),
-    email: str(s.email, d.email),
-    phone: str(s.phone, d.phone),
-    location: str(s.location, d.location),
-    date: str(s.date, d.date),
-    recipientName: str(s.recipientName, d.recipientName),
-    recipientTitle: str(s.recipientTitle, d.recipientTitle),
-    company: str(s.company, d.company),
-    companyLocation: str(s.companyLocation, d.companyLocation),
-    role: str(s.role, d.role),
-    subject: str(s.subject, d.subject),
-    greeting: str(s.greeting, d.greeting),
-    body: str(s.body, d.body),
-    closing: str(s.closing, d.closing),
-    style: oneOf(s.style, ['classic', 'modern', 'minimal'] as const, d.style),
-    primaryColor: color(s.primaryColor, d.primaryColor),
-    outputLanguage: s.outputLanguage === 'bn' || s.outputLanguage === 'en'
-      ? s.outputLanguage : d.outputLanguage,
-  };
-}
-
 const ID_LAYOUTS = ['vertical', 'horizontal'] as const;
 const ID_THEMES = ['university-blue', 'tech-emerald', 'crimson-academy', 'midnight-gold', 'medical-cyan', 'cyber-slate'] as const;
 const ID_DESIGNS = ['standard-corporate', 'tech-silicon', 'executive-smartchip', 'medical-emergency', 'cyber-keycard', 'university-classic', 'conference-vip', 'swiss-minimalist', 'sports-athletic', 'police-security', 'horizontal-dualcol', 'horizontal-campus', 'horizontal-transit'] as const;
@@ -341,25 +280,7 @@ export function sanitizeCertificateData(saved: unknown): CertificateData {
   };
 }
 
-const BADGE_PROVIDERS = ['Google', 'Microsoft', 'AWS', 'Coursera', 'Meta', 'Harvard', 'IBM', 'Other'] as const;
-const BADGE_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Specialist'] as const;
-
-/** Sanitize a badges list: [null] -> [], wrong-typed fields coerced, ids deduped. */
-export function sanitizeSkillBadges(saved: unknown): SkillBadge[] {
-  if (!Array.isArray(saved)) return [];
-  return itemList<SkillBadge>(saved, [], 'badge', (r) => ({
-    id: itemId(r.id, 'badge'), title: str(r.title),
-    provider: oneOf(r.provider, BADGE_PROVIDERS, 'Other'),
-    iconType: str(r.iconType, 'award'), credentialId: str(r.credentialId),
-    verificationUrl: str(r.verificationUrl), issueDate: str(r.issueDate),
-    ...(typeof r.expiryDate === 'string' ? { expiryDate: r.expiryDate } : {}),
-    level: oneOf(r.level, BADGE_LEVELS, 'Beginner'),
-    showOnCV: bool(r.showOnCV, false),
-  }));
-}
-
 export interface CVLibrary { activeId: string; documents: CVDocument[]; }
-export interface CoverLibrary { activeId: string; documents: CoverDocument[]; }
 
 function parse<T>(raw: string | null): T | null {
   if (!raw) return null;
@@ -420,91 +341,6 @@ export function loadCVLibrary(storage: Pick<Storage, 'getItem'>): CVLibrary {
   return { activeId: doc.id, documents: [doc] };
 }
 
-export const COVER_DEFAULTS: Record<Language, { recipientName: string; greeting: string; body: string; closing: string; companyLocation: string }> = {
-  en: {
-    recipientName: 'Hiring Manager',
-    greeting: 'Dear Hiring Manager,',
-    body: [
-      'I am excited to apply for this position. With my experience and skills, I believe I can contribute meaningfully to your team from day one.',
-      'In my previous work I focused on delivering measurable results, collaborating closely with teammates, and continuously improving how things are done. I would welcome the chance to bring the same energy and discipline to your organisation.',
-      'Thank you for considering my application. I look forward to the opportunity to discuss how my background fits your needs.',
-    ].join('\n\n'),
-    closing: 'Sincerely,',
-    companyLocation: 'Dhaka, Bangladesh',
-  },
-  bn: {
-    recipientName: 'নিয়োগ ব্যবস্থাপক',
-    greeting: 'মাননীয় নিয়োগ ব্যবস্থাপক,',
-    body: [
-      'আমি এই পদের জন্য আবেদন করতে আগ্রহী। আমার অভিজ্ঞতা ও দক্ষতা দিয়ে প্রথম দিন থেকেই আপনার দলে অর্থবহ অবদান রাখতে পারব বলে বিশ্বাস করি।',
-      'আগের কাজে আমি পরিমাপযোগ্য ফলাফল, দলগত সহযোগিতা এবং কাজের মান ক্রমাগত উন্নত করার দিকে মনোযোগ দিয়েছি। একই উদ্যম ও শৃঙ্খলা আপনার প্রতিষ্ঠানে নিয়ে আসার সুযোগ পেলে কৃতজ্ঞ থাকব।',
-      'আমার আবেদন বিবেচনা করার জন্য ধন্যবাদ। আমার পটভূমি আপনার প্রয়োজন অনুযায়ী কীভাবে উপযুক্ত, তা আলোচনার সুযোগের অপেক্ষায় রইলাম।',
-    ].join('\n\n'),
-    closing: 'বিনীত,',
-    companyLocation: 'ঢাকা, বাংলাদেশ',
-  },
-};
-
-/** Convert an English "12 December 2026" style date to Bangla, and back. */
-export function localizeCoverDate(date: string, lang: Language): string {
-  const monthsEn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const monthsBn = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  const toBnDigits = (v: string) => v.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
-  const toEnDigits = (v: string) => v.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
-  let out = date;
-  if (lang === 'bn') {
-    monthsEn.forEach((m, i) => { out = out.replace(m, monthsBn[i]); });
-    out = toBnDigits(out);
-  } else {
-    monthsBn.forEach((m, i) => { out = out.replace(m, monthsEn[i]); });
-    out = toEnDigits(out);
-  }
-  return out;
-}
-
-export function defaultCoverLetter(cv?: CVData, lang?: Language): CoverLetterData {
-  const p = cv?.profile;
-  const outputLanguage: Language = lang ?? (cv?.outputLanguage === 'bn' ? 'bn' : 'en');
-  const d = COVER_DEFAULTS[outputLanguage];
-  const today = localizeCoverDate(
-    new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    outputLanguage,
-  );
-  return {
-    senderName: p?.fullName || '',
-    senderTitle: p?.jobTitle || '',
-    email: p?.email || '',
-    phone: p?.phone || '',
-    location: p?.location || '',
-    date: today,
-    recipientName: d.recipientName,
-    recipientTitle: '',
-    company: '',
-    companyLocation: d.companyLocation,
-    role: p?.jobTitle || '',
-    subject: '',
-    greeting: d.greeting,
-    body: d.body,
-    closing: d.closing,
-    style: 'modern',
-    primaryColor: cv?.primaryColor || '#4f46e5',
-    outputLanguage,
-  };
-}
-
-export function loadCoverLibrary(storage: Pick<Storage, 'getItem'>, cv?: CVData): CoverLibrary {
-  let raw: string | null = null;
-  try { raw = storage.getItem(COVER_LIBRARY_KEY); } catch { raw = null; }
-  const lib = parse<Record<string, unknown>>(raw);
-  if (lib && Array.isArray(lib.documents) && lib.documents.length > 0) {
-    const documents = sanitizeDocuments(lib.documents, 'cover', 'Cover Letter',
-      (d) => mergeCoverData(isObj(d) ? (d as Partial<CoverLetterData>) : undefined, cv));
-    if (documents.length) return { activeId: pickActiveId(documents, lib.activeId), documents };
-  }
-  const doc: CoverDocument = { id: uid('cover'), name: 'Cover Letter', updatedAt: Date.now(), data: defaultCoverLetter(cv) };
-  return { activeId: doc.id, documents: [doc] };
-}
-
 /* ---------- pure CRUD helpers (unit-tested) ---------- */
 export function duplicateDocument<T extends { id: string; name: string; updatedAt: number }>(docs: T[], id: string, prefix: string): T[] {
   const src = docs.find((d) => d.id === id);
@@ -531,7 +367,6 @@ export function renameDocument<T extends { id: string; name: string; updatedAt: 
 export interface BackupExtras {
   idCard?: StudentIDData;
   certificate?: CertificateData;
-  skillBadges?: SkillBadge[];
 }
 
 export interface BackupFile {
@@ -539,31 +374,25 @@ export interface BackupFile {
   version: 4;
   exportedAt: string;
   cvLibrary: CVLibrary;
-  coverLibrary: CoverLibrary;
   /** Added later; older backups simply don't have these. */
   idCard?: StudentIDData;
   certificate?: CertificateData;
-  skillBadges?: SkillBadge[];
 }
 
-export function serializeBackup(cv: CVLibrary, cover: CoverLibrary, extras?: BackupExtras): string {
+export function serializeBackup(cv: CVLibrary, extras?: BackupExtras): string {
   const backup: BackupFile = {
     app: 'resumegenie', version: 4, exportedAt: new Date().toISOString(),
-    cvLibrary: cv, coverLibrary: cover,
+    cvLibrary: cv,
     ...(extras?.idCard ? { idCard: sanitizeStudentIDData(extras.idCard) } : {}),
-    ...(extras?.certificate ? { certificate: sanitizeCertificateData(extras.certificate) } : {}),
-    ...(extras?.skillBadges ? { skillBadges: sanitizeSkillBadges(extras.skillBadges) } : {}),
-  };
+    ...(extras?.certificate ? { certificate: sanitizeCertificateData(extras.certificate) } : {}),  };
   return JSON.stringify(backup, null, 2);
 }
 
 export interface ParsedImport {
   kind: 'backup' | 'single-cv';
   cv?: CVLibrary;
-  cover?: CoverLibrary;
   idCard?: StudentIDData;
   certificate?: CertificateData;
-  skillBadges?: SkillBadge[];
 }
 
 /** Parse a backup file OR a single exported CV JSON. Throws on invalid input. */
@@ -576,25 +405,16 @@ export function parseImport(text: string): ParsedImport {
     const documents = sanitizeDocuments(cvRaw.documents, 'cv', 'My CV',
       (d) => mergeCVData(isObj(d) ? (d as Partial<CVData>) : undefined));
     if (!documents.length) throw new Error('No CV found in backup');
-    const coverRaw = isObj(raw.coverLibrary) ? raw.coverLibrary : undefined;
-    const coverDocs = coverRaw
-      ? sanitizeDocuments(coverRaw.documents, 'cover', 'Cover Letter',
-        (d) => mergeCoverData(isObj(d) ? (d as Partial<CoverLetterData>) : undefined))
-      : [];
+    // Old backups may contain coverLibrary / skillBadges from removed
+    // tools (pre-v4.3) — intentionally ignored, never imported or wiped.
     // Accept both current extra keys and plausible aliases from hand-made backups.
     const idRaw = raw.idCard ?? raw.idData ?? raw.studentIdData;
     const certRaw = raw.certificate ?? raw.certData ?? raw.certificateData;
-    const badgesRaw = raw.skillBadges ?? raw.badges;
     return {
       kind: 'backup',
       cv: { activeId: pickActiveId(documents, cvRaw.activeId), documents },
-      cover: coverDocs.length
-        ? { activeId: pickActiveId(coverDocs, coverRaw?.activeId), documents: coverDocs }
-        : undefined,
       ...(isObj(idRaw) ? { idCard: sanitizeStudentIDData(idRaw) } : {}),
-      ...(isObj(certRaw) ? { certificate: sanitizeCertificateData(certRaw) } : {}),
-      ...(Array.isArray(badgesRaw) ? { skillBadges: sanitizeSkillBadges(badgesRaw) } : {}),
-    };
+      ...(isObj(certRaw) ? { certificate: sanitizeCertificateData(certRaw) } : {}),    };
   }
   // Single CV export: { name?, data } or a bare CVData object.
   const dataCandidate = isObj(raw.data) ? raw.data : raw;

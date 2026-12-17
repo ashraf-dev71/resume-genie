@@ -1,8 +1,7 @@
-# ResumeGenie v4 — CV, Cover Letter, ID Card & Certificate Maker
+# ResumeGenie v4.3 — CV, ID Card & Certificate Maker
 
 ResumeGenie & ID Creator is a client-side React application for creating
-professional CVs, student or employee ID cards, certificates, and skill-badge
-profiles. It is designed for privacy-conscious users who want to prepare,
+professional CVs, student or employee ID cards, and certificates. It is designed for privacy-conscious users who want to prepare,
 preview, print, and export documents without sending personal information to a
 backend service.
 
@@ -12,16 +11,15 @@ screens, and stores working data locally in the browser.
 ## Highlights (v4 rebuild)
 
 - **Separate page per feature** (hash routing, deep-linkable, Back/Forward
-  works): `#/dashboard`, `#/cv`, `#/cover-letter`, `#/id-card`,
-  `#/certificate`, `#/badges`.
+  works): `#/dashboard`, `#/cv`, `#/id-card`, `#/certificate`.
+  (v4.3 removed the Cover Letter and Skill Badges tools; their old routes
+  fall back to the dashboard and old backup data for them is ignored.)
 
-- **My Documents dashboard**: Keep many CVs and cover letters, duplicate,
+- **My Documents dashboard**: Keep many CVs, duplicate,
   rename, delete, and switch between them. Old single-CV data migrates
   automatically.
 - **Backup / restore**: Download all documents as one JSON backup and import
   it on another device. Single-CV JSON import is also supported.
-- **Cover Letter Builder**: Three styles, colour picker, sync sender details
-  from your CV, A4 PDF/print export.
 - **Undo/redo + section reorder**: CV edits can be undone; section order is
   user-controlled and honoured by the renderer.
 
@@ -33,7 +31,6 @@ screens, and stores working data locally in the browser.
    fields, photos, branding, and QR codes.
 - **Certificate Maker**: Create certificates from built-in templates and print
    them in A4 landscape format.
-- **Skill Badges**: Track and present earned skills or achievements.
 - **English and Bengali UI**: Change the application language from the
    interface.
 - **Local-first privacy**: Resume data, images, and signatures are persisted in
@@ -139,7 +136,6 @@ the paper size before printing.
 │   │   ├── CVBuilder/              CV editor, preview, renderers, templates
 │   │   ├── IDCardCreator/          ID card editor, preview, renderers
 │   │   ├── CertificateMaker/       Certificate editor and templates
-│   │   └── SkillBadges/            Badge management UI
 │   ├── data/                       Templates, translations, and starter data
 │   ├── utils/                      Persistence, QR, printing, and export logic
 │   ├── App.tsx                     Application state and top-level views
@@ -185,7 +181,7 @@ continue working. DNS configuration must point the domain to GitHub Pages.
 - Vite uses `base: './'` so the generated bundle works with GitHub Pages
    project paths and custom domains.
 - The `@` import alias resolves to the repository root.
-- No runtime API key is required for CV, ID card, certificate, or badge editing.
+- No runtime API key is required for CV, ID card, or certificate editing.
 - Keep personal data out of source files, commits, issues, and screenshots.
 
 ## Troubleshooting

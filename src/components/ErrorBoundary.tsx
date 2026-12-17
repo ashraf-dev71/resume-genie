@@ -41,7 +41,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   resetSavedData = (bn: boolean) => {
     const ok = window.confirm(bn
       ? 'সব সেভ করা তথ্য (সিভি, কভার লেটার, আইডি, সার্টিফিকেট, ব্যাজ) মুছে ফেলবেন? আগে "কাঁচা ব্যাকআপ ডাউনলোড" করে রাখলে পরে ফেরত আনা যাবে।'
-      : 'Delete ALL saved data (CVs, cover letters, ID card, certificate, badges)? Download the raw backup first if you may want it back.');
+      : 'Delete ALL saved data (CVs, ID card, certificate)? Download the raw backup first if you may want it back.');
     if (!ok) return;
     try {
       Object.keys(collectRawData()).forEach((key) => {

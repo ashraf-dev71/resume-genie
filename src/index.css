@@ -73,7 +73,7 @@ html { scroll-behavior: smooth; }
 @page { margin: 0; size: auto; }
 @page portrait { size: A4 portrait; margin: 0; }
 @page landscape { size: A4 landscape; margin: 0; }
-.print-document, #cv-document-node, #cover-letter-node, #certificate-print-node, #idcard-print-stage { page: portrait; }
+.print-document, #cv-document-node, #certificate-print-node, #idcard-print-stage { page: portrait; }
 body.print-certificate .print-document, body.print-certificate #certificate-print-node { page: landscape; }
 
 @media print {
@@ -92,7 +92,7 @@ body.print-certificate .print-document, body.print-certificate #certificate-prin
     height: auto !important; min-height: 0 !important; width: 100% !important; flex: none !important; }
   main > div:has(.print-document), main > div:has(#cv-document-node) { display: block !important; overflow: visible !important; height: auto !important; }
   /* No preview zoom / transforms in print */
-  .print-document, #cv-document-node, #cover-letter-node, #certificate-print-node, #idcard-print-stage,
+  .print-document, #cv-document-node, #certificate-print-node, #idcard-print-stage,
   .certificate-outer-wrapper, .certificate-print-wrapper { transform: none !important; }
   .print-only { display: block !important; }
   .page-break-avoid { break-inside: avoid !important; page-break-inside: avoid !important; }
@@ -105,7 +105,6 @@ body.print-certificate .print-document, body.print-certificate #certificate-prin
     background: #ffffff !important; box-sizing: border-box !important; page-break-inside: auto !important; }
   .a4-print-container.cv-size-compact { padding: 24px !important; }
   .a4-print-container.cv-size-spacious { padding: 40px !important; }
-  #cover-letter-node { width: 210mm !important; max-width: 210mm !important; margin: 0 auto !important; box-shadow: none !important; }
   .certificate-print-wrapper { margin: 0 !important; padding: 0 !important; box-shadow: none !important;
     display: flex !important; align-items: center !important; justify-content: center !important;
     width: 297mm !important; height: 210mm !important; max-width: 297mm !important; max-height: 210mm !important;

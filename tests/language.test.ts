@@ -3,7 +3,7 @@ import { TRANSLATIONS } from '../src/data/i18n';
 import { CV_TEMPLATES, applyTemplate, resolveTemplate } from '../src/data/templates';
 import { ID_CARD_TEMPLATES } from '../src/data/idCardTemplates';
 import { CERTIFICATE_TEMPLATES } from '../src/data/certificateTemplates';
-import { blankCVData, mergeCVData, defaultCoverLetter, COVER_DEFAULTS, localizeCoverDate } from '../src/lib/documents';
+import { blankCVData, mergeCVData } from '../src/lib/documents';
 import { personalDetailRows } from '../src/lib/bangladesh';
 import { PROFESSION_SAMPLES, applyProfessionSample, translateSampleContent } from '../src/lib/wizard';
 import { ROLE_SUGGESTIONS } from '../src/data/suggestions';
@@ -94,16 +94,6 @@ for (const r of ROLE_SUGGESTIONS) {
   ok(r.summaries.every((x) => hasBn(x.bn) && !hasBn(x.en)), `${r.roleId} summaries EN/BN`);
   ok(r.bulletPoints.every((x) => hasBn(x.bn) && !hasBn(x.en)), `${r.roleId} bullets EN/BN`);
 }
-
-// 6. Cover letter defaults + date localization
-const bnCover = defaultCoverLetter(undefined, 'bn');
-ok(bnCover.outputLanguage === 'bn' && hasBn(bnCover.greeting) && hasBn(bnCover.body) && hasBn(bnCover.closing), 'bn cover defaults Bangla');
-ok(hasBn(bnCover.date), 'bn cover date Bangla');
-const enCover = defaultCoverLetter(undefined, 'en');
-ok(!hasBn(enCover.greeting + enCover.body + enCover.closing + enCover.date), 'en cover defaults English');
-ok(localizeCoverDate('12 December 2026', 'bn') === '১২ ডিসেম্বর ২০২৬', 'date en->bn');
-ok(localizeCoverDate('১২ ডিসেম্বর ২০২৬', 'en') === '12 December 2026', 'date bn->en');
-ok(hasBn(COVER_DEFAULTS.bn.recipientName) && !hasBn(COVER_DEFAULTS.en.recipientName), 'cover recipient EN/BN');
 
 // 7. ID card labels + badge localization + template names
 assert.deepStrictEqual(Object.keys(ID_LABELS.en).sort(), Object.keys(ID_LABELS.bn).sort());

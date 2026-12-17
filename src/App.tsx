@@ -16,12 +16,10 @@ import {
   IDCardTemplate,
   CertificateTemplate,
   StudentIDData,
-  SkillBadge,
   CertificateData,
   RoleSuggestion
 } from './types';
 import {
-  INITIAL_SKILL_BADGES,
   INITIAL_CERTIFICATE_DATA
 } from './data/initialData';
 import {
@@ -34,11 +32,11 @@ import {
 import { Edit3, Eye, CircleHelp, Undo2, Redo2, ArrowUp, ArrowDown } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import {
-  loadCVLibrary, loadCoverLibrary, blankCVData, defaultCoverLetter, duplicateDocument,
+  loadCVLibrary, blankCVData, duplicateDocument,
   removeDocument, renameDocument, serializeBackup, parseImport, downloadTextFile, uid,
-  sanitizeStudentIDData, sanitizeCertificateData, sanitizeSkillBadges,
-  CV_LIBRARY_KEY, COVER_LIBRARY_KEY, LEGACY_CV_KEY,
-  type CVLibrary, type CoverLibrary, type CoverLetterData, type CVDocument, type CoverDocument,
+  sanitizeStudentIDData, sanitizeCertificateData,
+  CV_LIBRARY_KEY, LEGACY_CV_KEY,
+  type CVLibrary, type CVDocument,
 } from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
 import { parseRoute, isKnownRoute, routeForTab, pageTitle, PAGE_TITLES } from './lib/router';
@@ -51,11 +49,9 @@ const CVTemplateModal = lazy(() => import('./components/CVBuilder/CVTemplateModa
 const CVSuggestionsModal = lazy(() => import('./components/CVBuilder/CVSuggestionsModal').then(m => ({ default: m.CVSuggestionsModal })));
 const IDCardEditor = lazy(() => import('./components/IDCardCreator/IDCardEditor').then(m => ({ default: m.IDCardEditor })));
 const IDCardPreview = lazy(() => import('./components/IDCardCreator/IDCardPreview').then(m => ({ default: m.IDCardPreview })));
-const SkillBadgesManager = lazy(() => import('./components/SkillBadges/SkillBadgesManager').then(m => ({ default: m.SkillBadgesManager })));
 const CertificateMaker = lazy(() => import('./components/CertificateMaker/CertificateMaker').then(m => ({ default: m.CertificateMaker })));
 const IDCardTemplateModal = lazy(() => import('./components/IDCardCreator/IDCardTemplateModal').then(m => ({ default: m.IDCardTemplateModal })));
 const CertificateTemplateModal = lazy(() => import('./components/CertificateMaker/CertificateTemplateModal').then(m => ({ default: m.CertificateTemplateModal })));
-const CoverLetterBuilder = lazy(() => import('./components/CoverLetter/CoverLetterBuilder').then(m => ({ default: m.CoverLetterBuilder })));
 
 const TabSkeleton = () => (
  <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
@@ -64,7 +60,6 @@ const TabSkeleton = () => (
 );
 
 const ID_STORAGE_KEY = 'resumegenie_id_data_v1';
-const BADGES_STORAGE_KEY = 'resumegenie_badges_data_v1';
 const CERT_STORAGE_KEY = 'resumegenie_cert_data_v1';
 const LANG_STORAGE_KEY = 'resumegenie_lang_v2';
 const THEME_STORAGE_KEY = 'resumegenie_theme_v2';
@@ -86,12 +81,6 @@ const loadIdData = (): StudentIDData => {
 const loadCertData = (): CertificateData => {
   const { present, value } = parseStored(CERT_STORAGE_KEY);
   return present ? sanitizeCertificateData(value ?? {}) : sanitizeCertificateData(undefined);
-};
-const loadBadges = (): SkillBadge[] => {
-  const { present, value } = parseStored(BADGES_STORAGE_KEY);
-  if (!present) return structuredClone(INITIAL_SKILL_BADGES);
-  // Present but corrupt / [null] -> filtered list (possibly empty), never sample badges.
-  return sanitizeSkillBadges(value);
 };
 
 export default function App() {
@@ -125,7 +114,7 @@ export default function App() {
   const [lang, setLang] = useState<Language>(() => {
     const saved = safeGetItem(LANG_STORAGE_KEY);
     if (saved === 'bn' || saved === 'en') return saved;
-    return navigator.language?.toLowerCase().startsWith('bn') ? 'bn' : 'en';
+    return 'en'; // main/default language is English; বাংলা is selectable via the toggle (saved choice above is respected)
   });
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = safeGetItem(THEME_STORAGE_KEY);
@@ -157,9 +146,6 @@ export default function App() {
   const [cvLibrary, setCvLibrary] = useState<CVLibrary>(() => loadCVLibrary(safeStorage));
   const [cvData, setCvData] = useState<CVData>(() =>
     (cvLibrary.documents.find((d) => d.id === cvLibrary.activeId) || cvLibrary.documents[0]).data);
-  const [coverLibrary, setCoverLibrary] = useState<CoverLibrary>(() => loadCoverLibrary(safeStorage));
-  const [coverData, setCoverData] = useState<CoverLetterData>(() =>
-    (coverLibrary.documents.find((d) => d.id === coverLibrary.activeId) || coverLibrary.documents[0]).data);
   // Undo/redo history for CV edits (coalesced while typing)
   const historyRef = useRef<{ past: CVData[]; future: CVData[]; lastPush: number }>({ past: [], future: [], lastPush: 0 });
   const [, setHistoryTick] = useState(0);
@@ -168,7 +154,6 @@ export default function App() {
     setHistoryTick((n) => n + 1);
   }, []);
   const [studentIdData, setStudentIdData] = useState<StudentIDData>(loadIdData);
-  const [skillBadges, setSkillBadges] = useState<SkillBadge[]>(loadBadges);
   const [certificateData, setCertificateData] = useState<CertificateData>(loadCertData);
 
   // Modal states
@@ -269,9 +254,7 @@ export default function App() {
       safeRemoveItem(LEGACY_CV_KEY);
     }
   }, [cvLibrary, persistEffect]);
-  useEffect(() => { persistEffect(COVER_LIBRARY_KEY, coverLibrary); }, [coverLibrary, persistEffect]);
   useEffect(() => { persistEffect(ID_STORAGE_KEY, studentIdData); }, [studentIdData, persistEffect]);
-  useEffect(() => { persistEffect(BADGES_STORAGE_KEY, skillBadges); }, [skillBadges, persistEffect]);
   useEffect(() => { persistEffect(CERT_STORAGE_KEY, certificateData); }, [certificateData, persistEffect]);
 
   // Editor -> library sync. Reference equality means "editor already shows
@@ -287,16 +270,6 @@ export default function App() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cvData]);
-  useEffect(() => {
-    const active = coverLibrary.documents.find((d) => d.id === coverLibrary.activeId);
-    if (!active || active.data === coverData) return;
-    setCoverLibrary({
-      ...coverLibrary,
-      documents: coverLibrary.documents.map((d) =>
-        d.id === coverLibrary.activeId ? { ...d, data: coverData, updatedAt: Date.now() } : d),
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coverData]);
 
   /* ---------- multi-tab sync ----------
    * Another tab writing a library key: adopt its documents, but never
@@ -304,18 +277,18 @@ export default function App() {
    * last 2s or has unsynced divergence, the local active document is
    * merged into the remote list (and written back); otherwise the
    * remote version is adopted, keeping this tab's open document if it
-   * still exists. ID/cert/badges adopt unless edited here in the last
+   * still exists. ID/cert adopt unless edited here in the last
    * 2s (then local wins and the next local edit overwrites). Language
    * and theme adopt silently without re-persisting.
    */
-  const stateRef = useRef({ cvLibrary, cvData, coverLibrary, coverData });
-  useEffect(() => { stateRef.current = { cvLibrary, cvData, coverLibrary, coverData }; });
+  const stateRef = useRef({ cvLibrary, cvData });
+  useEffect(() => { stateRef.current = { cvLibrary, cvData }; });
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (!e.key) return;
       const bn = langRef.current === 'bn';
       if (e.newValue === null) {
-        if ([CV_LIBRARY_KEY, COVER_LIBRARY_KEY, ID_STORAGE_KEY, CERT_STORAGE_KEY, BADGES_STORAGE_KEY].includes(e.key)) {
+        if ([CV_LIBRARY_KEY, ID_STORAGE_KEY, CERT_STORAGE_KEY].includes(e.key)) {
           showToast(bn
             ? 'অন্য ট্যাবে সেভ করা তথ্য রিসেট হয়েছে — পেজ রিলোড করুন।'
             : 'Saved data was reset in another tab — please reload the page.');
@@ -345,29 +318,8 @@ export default function App() {
           if (doc && doc.data !== local.cvData) { setCvData(doc.data); resetHistory(); }
           showToast(bn ? 'অন্য ট্যাব থেকে আপডেট হয়েছে।' : 'Updated from another tab.');
         }
-      } else if (e.key === COVER_LIBRARY_KEY) {
-        const remote = loadCoverLibrary({ getItem: () => e.newValue });
-        const local = stateRef.current;
-        const localActive = local.coverLibrary.documents.find((d) => d.id === local.coverLibrary.activeId);
-        const diverged = !!localActive && localActive.data !== local.coverData;
-        if (localActive && (diverged || recent('cover'))) {
-          const merged = remote.documents.some((d) => d.id === localActive.id)
-            ? remote.documents.map((d) => (d.id === localActive.id ? { ...localActive, data: local.coverData } : d))
-            : [...remote.documents, { ...localActive, data: local.coverData }];
-          setCoverLibrary({ activeId: localActive.id, documents: merged });
-          showToast(bn ? 'অন্য ট্যাবের পরিবর্তন মিলিয়ে নেওয়া হয়েছে — আপনার এডিট রাখা হয়েছে।' : 'Merged changes from another tab — your edits were kept.');
-        } else {
-          const keepId = remote.documents.some((d) => d.id === local.coverLibrary.activeId)
-            ? local.coverLibrary.activeId : remote.activeId;
-          const adopted: CoverLibrary = { activeId: keepId, documents: remote.documents };
-          try { lastPersistedRef.current[COVER_LIBRARY_KEY] = JSON.stringify(adopted); } catch { /* ignore */ }
-          setCoverLibrary(adopted);
-          const doc = adopted.documents.find((d) => d.id === keepId);
-          if (doc && doc.data !== local.coverData) setCoverData(doc.data);
-          showToast(bn ? 'অন্য ট্যাব থেকে আপডেট হয়েছে।' : 'Updated from another tab.');
-        }
-      } else if (e.key === ID_STORAGE_KEY || e.key === CERT_STORAGE_KEY || e.key === BADGES_STORAGE_KEY) {
-        const editKey = e.key === ID_STORAGE_KEY ? 'id' : e.key === CERT_STORAGE_KEY ? 'cert' : 'badges';
+      } else if (e.key === ID_STORAGE_KEY || e.key === CERT_STORAGE_KEY) {
+        const editKey = e.key === ID_STORAGE_KEY ? 'id' : 'cert';
         if (recent(editKey)) {
           showToast(bn ? 'অন্য ট্যাবেও এডিট হয়েছে — এই ট্যাবের এডিট রাখা হয়েছে।' : 'Also edited in another tab — keeping this tab\'s edits.');
           return;
@@ -382,10 +334,6 @@ export default function App() {
           const next = sanitizeCertificateData(value ?? {});
           try { lastPersistedRef.current[e.key] = JSON.stringify(next); } catch { /* ignore */ }
           setCertificateData(next);
-        } else {
-          const next = sanitizeSkillBadges(value);
-          try { lastPersistedRef.current[e.key] = JSON.stringify(next); } catch { /* ignore */ }
-          setSkillBadges(next);
         }
       } else if (e.key === LANG_STORAGE_KEY) {
         if (e.newValue === 'bn' || e.newValue === 'en') setLang(e.newValue);
@@ -427,7 +375,7 @@ export default function App() {
 
   /* ---------- CV editing + history ----------
    * Every CV mutation routes through commitCv so undo/redo covers
-   * template select, suggestions, badge sync, photo crop and language
+   * template select, suggestions, photo crop and language
    * toggle too — not just typing. Typing coalesces (800ms); discrete
    * actions force a history entry. Any new edit clears the redo stack,
    * and undo/redo/import/switch reset lastPush so the next edit always
@@ -471,12 +419,6 @@ export default function App() {
     setHistoryTick((n) => n + 1);
   };
 
-  const handleCoverChange = (updated: CoverLetterData) => {
-    setIsSaved(false);
-    lastEditRef.current.cover = Date.now();
-    setCoverData(updated);
-  };
-
   /* ---------- document CRUD (persisted by the library effects) ---------- */
   const switchCV = (id: string) => {
     const doc = cvLibrary.documents.find((d) => d.id === id);
@@ -507,45 +449,16 @@ export default function App() {
       setCvLibrary({ ...cvLibrary, documents });
     }
   };
-  const switchCover = (id: string) => {
-    const doc = coverLibrary.documents.find((d) => d.id === id);
-    if (!doc) return;
-    setCoverLibrary({ ...coverLibrary, activeId: id });
-    setCoverData(doc.data);
-    navigate('cover-letter');
-  };
-  const newCover = () => {
-    const doc = { id: uid('cover'), name: lang === 'bn' ? 'নতুন কভার লেটার' : 'Cover Letter', updatedAt: Date.now(), data: defaultCoverLetter(cvData) };
-    setCoverLibrary({ activeId: doc.id, documents: [...coverLibrary.documents, doc] });
-    setCoverData(doc.data);
-    navigate('cover-letter');
-  };
-  const deleteCover = (id: string) => {
-    const documents = removeDocument<CoverDocument>(coverLibrary.documents, id);
-    if (documents === coverLibrary.documents) return;
-    if (id === coverLibrary.activeId) {
-      const next = documents[0];
-      setCoverLibrary({ activeId: next.id, documents });
-      setCoverData(next.data);
-    } else {
-      setCoverLibrary({ ...coverLibrary, documents });
-    }
-  };
-
   /* ---------- backup / import ---------- */
   const exportBackup = () => {
-    // Sync the open editors into the exported libraries (without bumping
-    // updatedAt) and include ID card, certificate and badges.
+    // Sync the open CV editor into the exported library (without bumping
+    // updatedAt) and include ID card + certificate.
     const syncedCv: CVLibrary = {
       ...cvLibrary,
       documents: cvLibrary.documents.map((d) => (d.id === cvLibrary.activeId ? { ...d, data: cvData } : d)),
     };
-    const syncedCover: CoverLibrary = {
-      ...coverLibrary,
-      documents: coverLibrary.documents.map((d) => (d.id === coverLibrary.activeId ? { ...d, data: coverData } : d)),
-    };
-    downloadTextFile('resumegenie-backup.json', serializeBackup(syncedCv, syncedCover, {
-      idCard: studentIdData, certificate: certificateData, skillBadges,
+    downloadTextFile('resumegenie-backup.json', serializeBackup(syncedCv, {
+      idCard: studentIdData, certificate: certificateData,
     }));
     showToast(lang === 'bn' ? 'পূর্ণ ব্যাকআপ ডাউনলোড হয়েছে ✓' : 'Full backup downloaded ✓');
   };
@@ -571,10 +484,8 @@ export default function App() {
       }
       const parts: string[] = [];
       if (parsed.cv) parts.push(bn ? `${parsed.cv.documents.length}টি সিভি` : `${parsed.cv.documents.length} CV(s)`);
-      if (parsed.cover) parts.push(bn ? `${parsed.cover.documents.length}টি কভার লেটার` : `${parsed.cover.documents.length} cover letter(s)`);
       if (parsed.idCard) parts.push(bn ? 'আইডি কার্ড' : 'ID card');
       if (parsed.certificate) parts.push(bn ? 'সার্টিফিকেট' : 'certificate');
-      if (parsed.skillBadges) parts.push(bn ? `${parsed.skillBadges.length}টি ব্যাজ` : `${parsed.skillBadges.length} badge(s)`);
       const ok = window.confirm(bn
         ? `এই ব্যাকআপ দিয়ে বর্তমান তথ্য বদলে ফেলবেন? এতে আছে: ${parts.join(', ')}। বর্তমান তথ্য মুছে যাবে — আগে পূর্ণ ব্যাকআপ ডাউনলোড করে রাখা ভালো।`
         : `Replace your current data with this backup? It contains: ${parts.join(', ')}. Current data will be overwritten — downloading a full backup first is a good idea.`);
@@ -587,13 +498,8 @@ export default function App() {
         setCvLibrary(parsed.cv);
         setCvData((parsed.cv.documents.find((d) => d.id === parsed.cv!.activeId) || parsed.cv.documents[0]).data);
       }
-      if (parsed.cover) {
-        setCoverLibrary(parsed.cover);
-        setCoverData((parsed.cover.documents.find((d) => d.id === parsed.cover!.activeId) || parsed.cover.documents[0]).data);
-      }
       if (parsed.idCard) { lastEditRef.current.id = Date.now(); setStudentIdData(parsed.idCard); }
       if (parsed.certificate) { lastEditRef.current.cert = Date.now(); setCertificateData(parsed.certificate); }
-      if (parsed.skillBadges) { lastEditRef.current.badges = Date.now(); setSkillBadges(parsed.skillBadges); }
       showToast(bn ? 'ইমপোর্ট হয়েছে ✓' : 'Import successful ✓');
     } catch {
       showToast(lang === 'bn' ? 'ফাইলটি পড়া যায়নি — সঠিক ব্যাকআপ ফাইল দিন' : 'Could not read that file — choose a valid backup');
@@ -748,44 +654,12 @@ export default function App() {
     showToast(lang === 'bn' ? 'দক্ষতা যোগ হয়েছে ✓' : 'Skills added ✓');
   };
 
-  // Sync Verified Badges to CV Certifications (wired to the manager's
-  // onSyncWithCV prop; replaces previously synced entries, keeps manual ones)
-  const handleSyncBadgesToCV = () => {
-    const verifiedBadges = skillBadges.filter((b) => b.showOnCV);
-    if (!verifiedBadges.length) {
-      showToast(lang === 'bn'
-        ? 'সিভিতে দেখানোর জন্য কোনো ব্যাজ বেছে নেওয়া হয়নি'
-        : 'No badges are marked "show on CV" yet');
-      return;
-    }
-    const newCerts = verifiedBadges.map((b) => ({
-      id: `cert-sync-${b.id}`,
-      name: b.title,
-      issuer: b.provider,
-      issueDate: b.issueDate,
-      credentialId: b.credentialId,
-      url: b.verificationUrl,
-    }));
-    commitCv({
-      ...cvData,
-      certifications: [
-        ...cvData.certifications.filter((c) => !c.id.startsWith('cert-sync-')),
-        ...newCerts,
-      ],
-    }, true);
-    showToast(lang === 'bn'
-      ? `${newCerts.length}টি ব্যাজ সিভিতে যোগ হয়েছে ✓`
-      : `${newCerts.length} badge(s) synced to your CV ✓`);
-  };
-
   const handlePrintCurrent = () => {
-    if (activeTab === 'dashboard' || activeTab === 'skill-badges') return; // nothing printable
+    if (activeTab === 'dashboard') return; // nothing printable
     if (activeTab === 'cv-builder') {
       triggerPrint(`${cvData.profile.fullName || 'Resume'}_CV`, 'portrait');
     } else if (activeTab === 'id-creator') {
       triggerPrint(`${studentIdData.studentName || 'Student'}_ID_Card`, studentIdData.layout === 'vertical' ? 'portrait' : 'landscape');
-    } else if (activeTab === 'cover-letter') {
-      triggerPrint(`${coverData.senderName || 'Cover'}_Cover_Letter`, 'portrait');
     } else if (activeTab === 'certificate-maker') {
       triggerPrint(`${certificateData.recipientName || 'Certificate'}_Certificate`, 'landscape');
     }
@@ -794,7 +668,7 @@ export default function App() {
   const pdfBusyRef = useRef(false);
   const handleDownloadCurrentPDF = async () => {
     if (pdfBusyRef.current) return;
-    if (activeTab === 'dashboard' || activeTab === 'skill-badges') return;
+    if (activeTab === 'dashboard') return;
     pdfBusyRef.current = true;
     const bn = lang === 'bn';
     try {
@@ -807,11 +681,7 @@ export default function App() {
       const { downloadElementAsPDF } = await import('./utils/exportUtils');
       let ok = false;
       let found = true;
-      if (activeTab === 'cover-letter') {
-        const el = document.getElementById('cover-letter-node');
-        if (el) ok = await downloadElementAsPDF(el, `${coverData.senderName || 'Cover'}_Cover_Letter`, { orientation: 'portrait', format: 'a4', pixelRatio: 2.5 });
-        else found = false;
-      } else if (activeTab === 'certificate-maker') {
+      if (activeTab === 'certificate-maker') {
         const el = document.getElementById('certificate-print-node');
         if (el) ok = await downloadElementAsPDF(el, `${certificateData.recipientName || 'Certificate'}_Certificate`, { orientation: 'landscape', format: 'a4', pixelRatio: 2.5 });
         else found = false;
@@ -910,23 +780,14 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <Dashboard lang={lang}
             cvDocs={cvLibrary.documents} activeCvId={cvLibrary.activeId}
-            coverDocs={coverLibrary.documents} activeCoverId={coverLibrary.activeId}
             onOpenCV={switchCV} onNewCV={newCV}
             onDuplicateCV={(id) => setCvLibrary({ ...cvLibrary, documents: duplicateDocument(cvLibrary.documents, id, 'cv') })}
             onDeleteCV={deleteCV}
             onRenameCV={(id, name) => setCvLibrary({ ...cvLibrary, documents: renameDocument(cvLibrary.documents, id, name) })}
-            onOpenCover={switchCover} onNewCover={newCover}
-            onDuplicateCover={(id) => setCoverLibrary({ ...coverLibrary, documents: duplicateDocument(coverLibrary.documents, id, 'cover') })}
-            onDeleteCover={deleteCover}
-            onRenameCover={(id, name) => setCoverLibrary({ ...coverLibrary, documents: renameDocument(coverLibrary.documents, id, name) })}
             onExportBackup={exportBackup} onImportFile={importBackup}
             onGoTab={navigate} />
         )}
 
-        {activeTab === 'cover-letter' && (<Suspense fallback={<TabSkeleton />}>
-          <CoverLetterBuilder data={coverData} lang={lang} onChange={handleCoverChange} showToast={showToast}
-            onSyncFromCV={() => handleCoverChange({ ...coverData, senderName: cvData.profile.fullName, senderTitle: cvData.profile.jobTitle, email: cvData.profile.email, phone: cvData.profile.phone, location: cvData.profile.location, primaryColor: cvData.primaryColor })} />
-        </Suspense>)}
 
         {/* 1. CV BUILDER TAB */}
         {activeTab === 'cv-builder' && (
@@ -1032,21 +893,7 @@ export default function App() {
           </div>
         </Suspense>)}
 
-        {/* 3. SKILL BADGES MANAGER TAB */}
-        {activeTab === 'skill-badges' && (<Suspense fallback={<TabSkeleton />}>
-          <SkillBadgesManager
-            badges={skillBadges}
-            onChange={(updated) => {
-              setIsSaved(false);
-              lastEditRef.current.badges = Date.now();
-              setSkillBadges(updated);
-            }}
-            onSyncWithCV={handleSyncBadgesToCV}
-            lang={lang}
-          />
-        </Suspense>)}
-
-        {/* 4. CERTIFICATE MAKER TAB */}
+        {/* 3. CERTIFICATE MAKER TAB */}
         {activeTab === 'certificate-maker' && (<Suspense fallback={<TabSkeleton />}>
           <CertificateMaker
             data={certificateData}

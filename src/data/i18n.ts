@@ -6,9 +6,7 @@ export interface TranslationDictionary {
   tabs: {
     dashboard: string;
     cvBuilder: string;
-    coverLetter: string;
     idCreator: string;
-    skillBadges: string;
     certificateMaker: string;
   };
   actions: {
@@ -155,18 +153,6 @@ export interface TranslationDictionary {
     horizontal: string;
     instructionsNotice: string;
   };
-  skillBadges: {
-    title: string;
-    subtitle: string;
-    addBadge: string;
-    badgeTitle: string;
-    provider: string;
-    credentialId: string;
-    verifyUrl: string;
-    issueDate: string;
-    showOnCv: string;
-    presetBadges: string;
-  };
   certificate: {
     title: string;
     subtitle: string;
@@ -202,9 +188,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     tabs: {
       dashboard: 'My Documents',
       cvBuilder: 'CV Builder',
-      coverLetter: 'Cover Letter',
       idCreator: 'Student ID Generator',
-      skillBadges: 'Verified Skill Badges',
       certificateMaker: 'Custom Certificate',
     },
     actions: {
@@ -351,18 +335,6 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       horizontal: 'Horizontal (Landscape CR80)',
       instructionsNotice: 'Strictly for genuine academic identification, campus clubs, and workshop badges.',
     },
-    skillBadges: {
-      title: 'Verified Skill Badges & Credentials',
-      subtitle: 'Showcase authentic cloud and tech badges seamlessly on your CV and portfolio',
-      addBadge: '+ Add Verified Badge',
-      badgeTitle: 'Badge / Certification Name',
-      provider: 'Credential Issuer',
-      credentialId: 'Credential ID',
-      verifyUrl: 'Public Verification URL',
-      issueDate: 'Issue Date',
-      showOnCv: 'Display Badge on CV',
-      presetBadges: 'Quick Add Popular Badges',
-    },
     certificate: {
       title: 'Custom Generic Certificate Generator',
       subtitle: 'Create completion certificates for local workshops, hackathons, and student clubs',
@@ -396,9 +368,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     tabs: {
       dashboard: 'আমার ডকুমেন্ট',
       cvBuilder: 'সিভি মেকার',
-      coverLetter: 'কভার লেটার',
       idCreator: 'স্টুডেন্ট আইডি কার্ড',
-      skillBadges: 'ভেরিফাইড স্কিল ব্যাজ',
       certificateMaker: 'সার্টিফিকেট জেনারেটর',
     },
     actions: {
@@ -544,18 +514,6 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       vertical: 'খাড়া (CR80)',
       horizontal: 'আনুভূমিক (CR80)',
       instructionsNotice: 'শুধুমাত্র বৈধ প্রাতিষ্ঠানিক ও শিক্ষামূলক ক্লাব ব্যবহারের জন্য।',
-    },
-    skillBadges: {
-      title: 'ভেরিফাইড স্কিল ব্যাজ ও সনদ',
-      subtitle: 'গুগল, মাইক্রোসফট, এডব্লিউএস ইত্যাদির সনদ সিভিতে সুন্দরভাবে প্রদর্শন করুন',
-      addBadge: '+ ভেরিফাইড ব্যাজ যোগ',
-      badgeTitle: 'ব্যাজ / সার্টিফিকেটের নাম',
-      provider: 'প্রদানকারী সংস্থা',
-      credentialId: 'ক্রেডেনশিয়াল আইডি',
-      verifyUrl: 'পাবলিক ভেরিফিকেশন লিংক',
-      issueDate: 'প্রদানের তারিখ',
-      showOnCv: 'সিভিতে ব্যাজ দেখান',
-      presetBadges: 'জনপ্রিয় ব্যাজসমূহ',
     },
     certificate: {
       title: 'কাস্টম সনদপত্র জেনারেটর',

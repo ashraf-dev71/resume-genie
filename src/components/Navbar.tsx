@@ -2,10 +2,8 @@ import React from 'react';
 import { 
   FileText, 
   CreditCard, 
-  Award, 
   ScrollText,
   LayoutDashboard,
-  Mail,
   Globe, 
   ShieldCheck, 
   Printer, 
@@ -65,9 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const tabs: { id: AppTab; label: string; icon: React.ReactNode }[] = [
  { id: 'dashboard', label: t.tabs.dashboard, icon: <LayoutDashboard className="w-4 h-4" />},
  { id: 'cv-builder', label: t.tabs.cvBuilder, icon: <FileText className="w-4 h-4" />},
- { id: 'cover-letter', label: t.tabs.coverLetter, icon: <Mail className="w-4 h-4" />},
  { id: 'id-creator', label: t.tabs.idCreator, icon: <CreditCard className="w-4 h-4" />},
- { id: 'skill-badges', label: t.tabs.skillBadges, icon: <Award className="w-4 h-4" />},
  { id: 'certificate-maker', label: t.tabs.certificateMaker, icon: <ScrollText className="w-4 h-4" />},
   ];
 
@@ -84,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
  <div className="flex items-center gap-2">
  <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="text-[var(--rg-accent)]">Genie</span></span>
  <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)]/60 dark:border-[var(--rg-border)]/60">
-                  v4.2
+                  v4.3
                 </span>
               </div>
  <p className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block">
@@ -151,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Download PDF Primary Button (hidden where nothing is printable) */}
-            {activeTab !== 'dashboard' && activeTab !== 'skill-badges' && (<>
+            {activeTab !== 'dashboard' && (<>
             <button
               id="btn-navbar-download-pdf"
               onClick={onDownloadPDF || onExport}

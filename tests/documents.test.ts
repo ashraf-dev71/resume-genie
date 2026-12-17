@@ -1,9 +1,9 @@
 import assert from 'node:assert';
 import {
-  loadCVLibrary, loadCoverLibrary, mergeCVData, mergeCoverData, blankCVData, duplicateDocument,
+  loadCVLibrary, mergeCVData, blankCVData, duplicateDocument,
   removeDocument, renameDocument, serializeBackup, parseImport, serializeSingleCV,
-  sanitizeStudentIDData, sanitizeCertificateData, sanitizeSkillBadges,
-  LEGACY_CV_KEY, CV_LIBRARY_KEY, COVER_LIBRARY_KEY,
+  sanitizeStudentIDData, sanitizeCertificateData,
+  LEGACY_CV_KEY, CV_LIBRARY_KEY,
 } from '../src/lib/documents';
 import { saveToLocalStorage, safeSetItem } from '../src/utils/helpers';
 
@@ -75,12 +75,11 @@ check('blank CV structure', () => {
 // 7. Backup export -> import round-trip
 check('backup round-trip', () => {
   const cv = loadCVLibrary(store({}));
-  const cover = loadCoverLibrary(store({}), cv.documents[0].data);
-  const text = serializeBackup(cv, cover);
+  const text = serializeBackup(cv);
   const parsed = parseImport(text);
   assert.equal(parsed.cv?.documents.length, 1);
   assert.equal(parsed.cv?.documents[0].data.profile.fullName, cv.documents[0].data.profile.fullName);
-  assert.equal(parsed.cover?.documents.length, 1);
+  assert.ok(!('coverLibrary' in JSON.parse(text)));
 });
 
 // 8. Single CV export -> import
@@ -97,17 +96,6 @@ check('bare CVData import and invalid rejection', () => {
   assert.throws(() => parseImport(JSON.stringify({ hello: 'world' })));
   assert.throws(() => parseImport('not json'));
 });
-
-// 10. Cover letter defaults sync from CV
-check('cover letter defaults from CV', () => {
-  const cv = mergeCVData({ profile: { fullName: 'Nusrat Jahan', jobTitle: 'Teacher', email: 'n@example.com', phone: '01', location: 'Khulna', website: '', linkedin: '', github: '', photoUrl: '', photoShape: 'circle' } });
-  const lib = loadCoverLibrary(store({}), cv);
-  assert.equal(lib.documents[0].data.senderName, 'Nusrat Jahan');
-  assert.equal(lib.documents[0].data.role, 'Teacher');
-  assert.ok(lib.documents[0].data.body.length > 50);
-});
-
-
 
 // 11. Deep sanitize: corrupt nested CV data never leaks wrong types
 check('deep sanitize corrupt CV', () => {
@@ -151,29 +139,8 @@ check('deep sanitize corrupt CV', () => {
   assert.deepEqual(mergeCVData(cv), cv);
 });
 
-// 12. Cover sanitize: non-string body etc.
-check('deep sanitize corrupt cover', () => {
-  const cover = mergeCoverData({ body: { x: 1 }, greeting: null, style: 'fancy', primaryColor: 'blue', senderName: 'A' } as never);
-  assert.equal(cover.body, '');
-  assert.equal(cover.greeting, '');
-  assert.equal(cover.style, 'modern');
-  assert.ok(cover.primaryColor.startsWith('#'));
-  assert.equal(cover.senderName, 'A');
-  assert.ok(mergeCoverData(undefined).body.length > 50); // missing -> defaults
-});
-
-// 13. Badges / ID / certificate item filtering
-check('sanitize badges, ID, certificate', () => {
-  assert.deepEqual(sanitizeSkillBadges([null, 'x']), []);
-  const badges = sanitizeSkillBadges([
-    { id: 'b1', title: 'AWS', provider: 'Nope', level: 'God', showOnCV: 'yes' },
-    { id: 'b1', title: 'Dup' },
-  ]);
-  assert.equal(badges.length, 2);
-  assert.equal(badges[0].provider, 'Other');
-  assert.equal(badges[0].level, 'Beginner');
-  assert.equal(badges[0].showOnCV, false);
-  assert.notEqual(badges[1].id, 'b1');
+// 13. ID / certificate item filtering
+check('sanitize ID, certificate', () => {
   const id = sanitizeStudentIDData({ studentName: { a: 1 }, layout: 'diagonal', primaryColor: 'red', roll: 5 });
   assert.equal(id.studentName, '');
   assert.equal(id.layout, 'vertical');
@@ -186,8 +153,8 @@ check('sanitize badges, ID, certificate', () => {
   assert.equal(cert.recipientName, 'Mim');
 });
 
-// 14. Import validation: duplicate ids, bad meta, cover activeId honored
-check('import dedupes ids and honors cover activeId', () => {
+// 14. Import validation: duplicate ids, bad meta; old cover/badges data ignored
+check('import dedupes ids and ignores removed-tool data', () => {
   const text = JSON.stringify({
     app: 'resumegenie', version: 4,
     cvLibrary: {
@@ -199,6 +166,7 @@ check('import dedupes ids and honors cover activeId', () => {
         { name: 'No id', data: {} },
       ],
     },
+    skillBadges: [{ id: 'b1', title: 'AWS' }],
     coverLibrary: {
       activeId: 'c2',
       documents: [
@@ -217,28 +185,24 @@ check('import dedupes ids and honors cover activeId', () => {
   assert.equal(parsed.cv?.documents[1].name, 'Two');
   assert.ok(parsed.cv!.documents.every((d) => typeof d.updatedAt === 'number' && d.updatedAt > 0));
   assert.equal(parsed.cv?.documents[1].data.summary, '');
-  assert.equal(parsed.cover?.activeId, 'c2'); // honored, not forced to first
-  assert.equal(parsed.cover?.documents[1].data.body, '');
+  assert.ok(!('cover' in parsed)); // removed tool data ignored, no crash
+  assert.ok(!('skillBadges' in parsed));
 });
 
-// 15. Backup includes ID/cert/badges; old backups without extras still parse
+// 15. Backup includes ID/cert; old backups without extras still parse
 check('backup extras round-trip + old backup compat', () => {
   const cv = loadCVLibrary(store({}));
-  const cover = loadCoverLibrary(store({}));
-  const text = serializeBackup(cv, cover, {
+  const text = serializeBackup(cv, {
     idCard: sanitizeStudentIDData({ studentName: 'Mim', idNumber: 'S-1' }),
     certificate: sanitizeCertificateData({ recipientName: 'Mim', title: 'Merit' }),
-    skillBadges: sanitizeSkillBadges([{ id: 'b1', title: 'AWS', showOnCV: true }]),
   });
   const parsed = parseImport(text);
   assert.equal(parsed.idCard?.studentName, 'Mim');
   assert.equal(parsed.certificate?.title, 'Merit');
-  assert.equal(parsed.skillBadges?.length, 1);
-  assert.equal(parsed.skillBadges?.[0].showOnCV, true);
-  const old = parseImport(serializeBackup(cv, cover)); // pre-extras format
+  assert.ok(!('skillBadges' in JSON.parse(text)));
+  const old = parseImport(serializeBackup(cv)); // pre-extras format
   assert.equal(old.kind, 'backup');
   assert.equal(old.idCard, undefined);
-  assert.equal(old.skillBadges, undefined);
   assert.ok(old.cv?.documents.length);
 });
 
@@ -256,10 +220,6 @@ check('library load dedupes and sanitizes', () => {
   assert.notEqual(lib.documents[0].id, lib.documents[1].id);
   assert.equal(lib.documents[0].name, 'My CV');
   assert.deepEqual(lib.documents[0].data.experiences[0].bullets, []);
-  const coverLib = loadCoverLibrary(store({
-    [COVER_LIBRARY_KEY]: JSON.stringify({ activeId: 'x', documents: [{ id: 'x', name: 'L', updatedAt: 1, data: { body: null } }] }),
-  }));
-  assert.equal(coverLib.documents[0].data.body, '');
 });
 
 // 17. saveToLocalStorage reports quota failure honestly

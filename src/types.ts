@@ -1,5 +1,5 @@
 export type Language = 'en' | 'bn';
-export type AppTab = 'dashboard' | 'cv-builder' | 'cover-letter' | 'id-creator' | 'skill-badges' | 'certificate-maker';
+export type AppTab = 'dashboard' | 'cv-builder' | 'id-creator' | 'certificate-maker';
 export type ThemeMode = 'light' | 'dark';
 
 export type TemplateCategory = 'bangladesh' | 'simple' | 'professional' | 'creative' | 'student' | 'academic';
@@ -280,19 +280,6 @@ export interface StudentIDData {
   outputLanguage?: Language;
 }
 
-// Skill Badge Types
-export interface SkillBadge {
-  id: string;
-  title: string;
-  provider: 'Google' | 'Microsoft' | 'AWS' | 'Coursera' | 'Meta' | 'Harvard' | 'IBM' | 'Other';
-  iconType: string;
-  credentialId: string;
-  verificationUrl: string;
-  issueDate: string;
-  expiryDate?: string;
-  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Specialist';
-  showOnCV: boolean;
-}
 
 // Generic Certificate Types
 export type CertificateTheme = 'gold-classic' | 'navy-ivy' | 'emerald-modern' | 'burgundy-royal';

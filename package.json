@@ -1,7 +1,7 @@
 {
   "name": "resumegenie",
   "private": true,
-  "version": "4.2.0",
+  "version": "4.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsc tests/documents.test.ts tests/router.test.ts tests/wizard.test.ts tests/bangladesh.test.ts tests/language.test.ts tests/grand.test.ts --module commonjs --target es2022 --moduleResolution node --esModuleInterop --skipLibCheck --outDir /tmp/rg-test && node /tmp/rg-test/tests/documents.test.js && node /tmp/rg-test/tests/router.test.js && node /tmp/rg-test/tests/wizard.test.js && node /tmp/rg-test/tests/bangladesh.test.js && node /tmp/rg-test/tests/language.test.js && node /tmp/rg-test/tests/grand.test.js"
+    "test": "tsc tests/documents.test.ts tests/router.test.ts tests/wizard.test.ts tests/bangladesh.test.ts tests/language.test.ts tests/grand.test.ts tests/cleanup.test.ts --module commonjs --target es2022 --moduleResolution node --esModuleInterop --skipLibCheck --outDir /tmp/rg-test && node /tmp/rg-test/tests/documents.test.js && node /tmp/rg-test/tests/router.test.js && node /tmp/rg-test/tests/wizard.test.js && node /tmp/rg-test/tests/bangladesh.test.js && node /tmp/rg-test/tests/language.test.js && node /tmp/rg-test/tests/grand.test.js && node /tmp/rg-test/tests/cleanup.test.js"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",
@@ -28,5 +28,5 @@
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
   },
-  "description": "Free, private, local-first CV, cover letter, ID card and certificate maker for Bangladesh and beyond. English + Bangla."
+  "description": "Free, private, local-first CV, ID card and certificate maker for Bangladesh and beyond. English + Bangla."
 }

@@ -13,10 +13,14 @@ check('empty and root hash go to dashboard', () => {
 
 check('each feature has its own page route', () => {
   assert.equal(parseRoute('#/cv'), 'cv-builder');
-  assert.equal(parseRoute('#/cover-letter'), 'cover-letter');
   assert.equal(parseRoute('#/id-card'), 'id-creator');
   assert.equal(parseRoute('#/certificate'), 'certificate-maker');
-  assert.equal(parseRoute('#/badges'), 'skill-badges');
+  // removed tools (v4.3): old routes fall back to dashboard
+  assert.equal(parseRoute('#/cover-letter'), 'dashboard');
+  assert.equal(parseRoute('#/badges'), 'dashboard');
+  assert.equal(parseRoute('#/skill-badges'), 'dashboard');
+  assert.equal(isKnownRoute('#/badges'), false);
+  assert.equal(isKnownRoute('#/cover-letter'), false);
 });
 
 check('aliases, trailing slash, query and case are tolerated', () => {

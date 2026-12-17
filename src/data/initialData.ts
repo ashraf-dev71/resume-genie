@@ -1,4 +1,4 @@
-import { CVData, StudentIDData, SkillBadge, CertificateData } from '../types';
+import { CVData, StudentIDData, CertificateData } from '../types';
 
 export const INITIAL_CV_DATA: CVData = {
   profile: {
@@ -185,52 +185,6 @@ export const INITIAL_STUDENT_ID_DATA: StudentIDData = {
   guardianName: '', guardianPhone: '+880 1819-876543', designation: '', joiningDate: '',
 };
 
-export const INITIAL_SKILL_BADGES: SkillBadge[] = [
-  {
-    id: 'badge-1',
-    title: 'Google Cloud Certified Professional Cloud Architect',
-    provider: 'Google',
-    iconType: 'cloud',
-    credentialId: 'GCP-7719-2024',
-    verificationUrl: 'https://google.accredible.com/verify/sample',
-    issueDate: '2024',
-    level: 'Specialist',
-    showOnCV: true,
-  },
-  {
-    id: 'badge-2',
-    title: 'AWS Certified Solutions Architect Associate',
-    provider: 'AWS',
-    iconType: 'server',
-    credentialId: 'AWS-ARCH-9921',
-    verificationUrl: 'https://aws.amazon.com/verification',
-    issueDate: '2023',
-    level: 'Advanced',
-    showOnCV: true,
-  },
-  {
-    id: 'badge-3',
-    title: 'Meta Frontend Developer Professional Certificate',
-    provider: 'Meta',
-    iconType: 'code',
-    credentialId: 'META-FRONT-4491',
-    verificationUrl: 'https://coursera.org/verify/meta-sample',
-    issueDate: '2023',
-    level: 'Specialist',
-    showOnCV: true,
-  },
-  {
-    id: 'badge-4',
-    title: 'Microsoft Certified: Azure Fundamentals (AZ-900)',
-    provider: 'Microsoft',
-    iconType: 'shield',
-    credentialId: 'MSFT-AZ900-5510',
-    verificationUrl: 'https://learn.microsoft.com/credentials',
-    issueDate: '2022',
-    level: 'Intermediate',
-    showOnCV: false,
-  }
-];
 
 export const INITIAL_CERTIFICATE_DATA: CertificateData = {
   certificateId: 'GENIE-CERT-2026-8841',

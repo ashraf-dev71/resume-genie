@@ -1,16 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { FileText, Mail, Plus, Copy, Trash2, Pencil, Download, Upload, CreditCard, ScrollText, Award, Check } from 'lucide-react';
+import { FileText, Plus, Copy, Trash2, Pencil, Download, Upload, CreditCard, ScrollText, Check } from 'lucide-react';
 import type { AppTab, Language } from '../types';
-import type { CVDocument, CoverDocument } from '../lib/documents';
+import type { CVDocument } from '../lib/documents';
 
 interface Props {
   lang: Language;
   cvDocs: CVDocument[]; activeCvId: string;
-  coverDocs: CoverDocument[]; activeCoverId: string;
   onOpenCV: (id: string) => void; onNewCV: () => void; onDuplicateCV: (id: string) => void;
   onDeleteCV: (id: string) => void; onRenameCV: (id: string, name: string) => void;
-  onOpenCover: (id: string) => void; onNewCover: () => void; onDuplicateCover: (id: string) => void;
-  onDeleteCover: (id: string) => void; onRenameCover: (id: string, name: string) => void;
   onExportBackup: () => void; onImportFile: (file: File) => void;
   onGoTab: (tab: AppTab) => void;
 }
@@ -64,7 +61,7 @@ export const Dashboard: React.FC<Props> = (p) => {
  <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
  <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">{bn ? 'আমার ডকুমেন্ট' : 'My Documents'}</h2>
- <p className="text-sm text-slate-500 dark:text-slate-400">{bn ? 'সব ডকুমেন্ট আপনার ব্রাউজারেই সেভ থাকে — সার্ভারে যায় না। পূর্ণ ব্যাকআপে সিভি, কভার লেটার, আইডি কার্ড, সার্টিফিকেট ও স্কিল ব্যাজ থাকে; ইমপোর্টের আগে নিশ্চিতকরণ চাওয়া হবে, আর একক সিভি ফাইল নতুন ডকুমেন্ট হিসেবে যোগ হবে।' : 'Everything is saved in your browser only — nothing goes to a server. The full backup includes CVs, cover letters, ID card, certificate and skill badges; import asks before replacing anything, and a single-CV file is added as a new document.'}</p>
+ <p className="text-sm text-slate-500 dark:text-slate-400">{bn ? 'সব ডকুমেন্ট আপনার ব্রাউজারেই সেভ থাকে — সার্ভারে যায় না। পূর্ণ ব্যাকআপে সিভি, আইডি কার্ড ও সার্টিফিকেট থাকে; ইমপোর্টের আগে নিশ্চিতকরণ চাওয়া হবে, আর একক সিভি ফাইল নতুন ডকুমেন্ট হিসেবে যোগ হবে।' : 'Everything is saved in your browser only — nothing goes to a server. The full backup includes CVs, ID card and certificate; import asks before replacing anything, and a single-CV file is added as a new document.'}</p>
           </div>
  <div className="flex flex-wrap gap-2">
  <button onClick={p.onExportBackup} className="rg-icon-btn px-3.5 py-2 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" />{bn ? 'পূর্ণ ব্যাকআপ ডাউনলোড' : 'Download full backup'}</button>
@@ -87,26 +84,13 @@ export const Dashboard: React.FC<Props> = (p) => {
           </div>
         </section>
 
-        <section aria-labelledby="dash-covers">
- <div className="flex items-center justify-between mb-3">
- <h3 id="dash-covers" className="font-extrabold text-slate-900 dark:text-white">{bn ? `কভার লেটার (${p.coverDocs.length})` : `Cover Letters (${p.coverDocs.length})`}</h3>
- <button onClick={p.onNewCover} className="rg-btn-primary px-3.5 py-2 min-h-[40px] rounded-md text-xs font-bold inline-flex items-center gap-1"><Plus className="w-4 h-4" />{bn ? 'নতুন লেটার' : 'New letter'}</button>
-          </div>
- <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
- {p.coverDocs.map((d) => card(d, d.id === p.activeCoverId, <Mail className="w-5 h-5" />,
-              [d.data.role, d.data.company].filter(Boolean).join(' · ') || (bn ? 'পদ/কোম্পানি দেওয়া হয়নি' : 'No role/company yet'),
-              () => p.onOpenCover(d.id), () => p.onDuplicateCover(d.id), () => p.onDeleteCover(d.id),
-              (n) => p.onRenameCover(d.id, n), p.coverDocs.length > 1))}
-          </div>
-        </section>
 
         <section aria-labelledby="dash-tools">
- <h3 id="dash-tools" className="font-extrabold text-slate-900 dark:text-white mb-3">{bn ? 'আরও টুল' : 'More tools'}</h3>
- <div className="grid sm:grid-cols-3 gap-3">
+ <h3 id="dash-tools" className="font-extrabold text-slate-900 dark:text-white mb-3">{bn ? 'আইডি ও সার্টিফিকেট' : 'ID & Certificate'}</h3>
+ <div className="grid sm:grid-cols-2 gap-3">
             {([
  ['id-creator', <CreditCard key="i" className="w-5 h-5" />, bn ? 'স্টুডেন্ট / কর্মী আইডি কার্ড' : 'Student / Employee ID Card'],
  ['certificate-maker', <ScrollText key="c" className="w-5 h-5" />, bn ? 'সার্টিফিকেট মেকার' : 'Certificate Maker'],
- ['skill-badges', <Award key="b" className="w-5 h-5" />, bn ? 'স্কিল ব্যাজ' : 'Skill Badges'],
             ] as [AppTab, React.ReactNode, string][]).map(([tab, icon, label]) => (
  <button key={tab} onClick={() => p.onGoTab(tab)} className="rg-card p-4 text-left flex items-center gap-3 transition min-h-[64px]">
  <span className="rg-logo w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</span>

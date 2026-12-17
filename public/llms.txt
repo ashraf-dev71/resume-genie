@@ -9,7 +9,5 @@
 
 - Dashboard: https://resume-genie.ashraf-dev71.tech/#/dashboard
 - CV Builder: https://resume-genie.ashraf-dev71.tech/#/cv
-- Cover Letter: https://resume-genie.ashraf-dev71.tech/#/cover-letter
 - ID Card Creator: https://resume-genie.ashraf-dev71.tech/#/id-card
 - Certificate Maker: https://resume-genie.ashraf-dev71.tech/#/certificate
-- Skill Badges: https://resume-genie.ashraf-dev71.tech/#/badges

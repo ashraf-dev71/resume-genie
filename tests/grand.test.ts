@@ -17,5 +17,5 @@ for (const f of chrome) {
     ok(!s.includes(bad), `${f} has no ${bad}`);
 }
 ok(read('CNAME').includes('resume-genie.ashraf-dev71.tech'), 'CNAME new domain');
-ok(JSON.parse(read('package.json')).version === '4.2.0', 'version 4.2.0');
+ok(JSON.parse(read('package.json')).version === '4.3.0', 'version 4.3.0');
 console.log(`grand.test: ${n} checks passed`);
