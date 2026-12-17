@@ -1,13 +1,22 @@
-# ResumeGenie & ID Creator
+# ResumeGenie
 
-> Free, private, browser-based ATS CV builder, student/employee ID card generator, and certificate maker with 54 templates (24 CV, 15 ID card, 15 certificate). English and Bengali UI. No account, no watermark, no server — all data stays in the user's browser (localStorage).
+> Make a free ATS-friendly CV for Bangladesh jobs, plus student/employee ID cards and certificates. 54 templates (24 CV, 15 ID, 15 certificate), English & বাংলা, PDF download, no sign-up — your data stays in your browser.
 
 - Website: https://resume-genie.ashraf-dev71.tech/
+- Logo: https://resume-genie.ashraf-dev71.tech/favicon.svg
 - Source: https://github.com/ashraf-dev71/resume-genie
+- Author: Ashraf Hosen Jubaed (https://ashraf-dev71.tech/)
 
-## Pages (hash routes)
+## Tools (only these three)
 
-- Dashboard: https://resume-genie.ashraf-dev71.tech/#/dashboard
-- CV Builder: https://resume-genie.ashraf-dev71.tech/#/cv
-- ID Card Creator: https://resume-genie.ashraf-dev71.tech/#/id-card
-- Certificate Maker: https://resume-genie.ashraf-dev71.tech/#/certificate
+- CV Builder (24 templates, ATS checker, English/বাংলা document language): https://resume-genie.ashraf-dev71.tech/#/cv
+- ID Card Creator (15 templates): https://resume-genie.ashraf-dev71.tech/#/id-card
+- Certificate Maker (15 templates): https://resume-genie.ashraf-dev71.tech/#/certificate
+- My Documents dashboard: https://resume-genie.ashraf-dev71.tech/#/dashboard
+
+## Facts
+
+- 54 templates total: 24 CV + 15 ID card + 15 certificate.
+- Free, no sign-up, no watermark, PDF/PNG export and print.
+- Private and local-first: documents are stored in the browser (localStorage), not on a server.
+- Website language: English by default, বাংলা selectable. CV/ID/certificate document language is selectable separately.
