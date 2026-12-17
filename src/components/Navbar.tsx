@@ -16,6 +16,7 @@ import {
 import { AppTab, Language } from '../types';
 import { TRANSLATIONS } from '../data/i18n';
 import { routeForTab } from '../lib/router';
+import { Logo } from './Logo';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -74,13 +75,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           
           {/* Brand Logo & Name */}
  <a href={routeForTab('dashboard')} aria-label="ResumeGenie home" className="flex items-center gap-3 shrink-0">
- <div className="rg-logo w-11 h-11 rounded-[11px] flex items-center justify-center shrink-0 text-lg" aria-hidden="true">R
-            </div>
+ <Logo className="w-11 h-11" />
             <div>
  <div className="flex items-center gap-2">
  <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Resume<span className="text-[var(--rg-accent)]">Genie</span></span>
  <span className="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--rg-accent-soft)] dark:bg-[var(--rg-accent-soft)] text-[var(--rg-accent-hover)] dark:text-[var(--rg-gold-bright)] border border-[var(--rg-border)]/60 dark:border-[var(--rg-border)]/60">
-                  v4.3
+                  v4.3.1
                 </span>
               </div>
  <p className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block">

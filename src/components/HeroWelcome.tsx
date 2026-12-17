@@ -4,6 +4,7 @@ import { AppTab, Language } from '../types';
 import { CV_TEMPLATES } from '../data/templates';
 import { ID_CARD_TEMPLATES } from '../data/idCardTemplates';
 import { CERTIFICATE_TEMPLATES } from '../data/certificateTemplates';
+import { Logo } from './Logo';
 
 interface HeroWelcomeProps {
   lang: Language;
@@ -31,6 +32,7 @@ export const HeroWelcome: React.FC<HeroWelcomeProps> = ({ lang, onDismiss, onSta
         <X className="w-4 h-4" />
       </button>
       <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-center">
+        <Logo className="w-16 h-16 mx-auto mb-4" />
         <p className="rg-eyebrow">✦ {bn ? 'প্রিমিয়াম CV স্টুডিও' : 'PREMIUM CV STUDIO'} ✦</p>
         <h1 className="mt-3 text-[32px] sm:text-5xl font-black tracking-tight leading-[1.15]">
           {bn ? <>আপনার ক্যারিয়ার,<br /><span className="rg-gold-text">সুন্দরভাবে উপস্থাপিত।</span></> : <>Your career,<br /><span className="rg-gold-text">beautifully presented.</span></>}

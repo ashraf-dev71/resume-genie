@@ -1,4 +1,5 @@
 import React from 'react';
+import { Logo } from './Logo';
 
 interface State { hasError: boolean; }
 
@@ -58,7 +59,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
     return (
  <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--rg-bg-soft)] dark:bg-[#0a1128] text-slate-900 dark:text-slate-100">
  <div role="alert" className="max-w-md text-center space-y-4">
- <div className="text-5xl" aria-hidden="true">🛠️</div>
+ <Logo className="w-16 h-16 mx-auto" />
  <h1 className="text-xl font-bold">{bn ? 'কিছু একটা সমস্যা হয়েছে' : 'Something went wrong'}</h1>
  <p className="text-sm text-slate-500 dark:text-slate-400">
             {bn

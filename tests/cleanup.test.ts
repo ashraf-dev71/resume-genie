@@ -23,5 +23,5 @@ ok(!app.includes("navigator.language?.toLowerCase().startsWith('bn')"), 'browser
 ok(app.includes("if (saved === 'bn' || saved === 'en') return saved;"), 'saved language choice respected');
 const nav = read('src/components/Navbar.tsx');
 ok(nav.includes('Website: বাংলা') && nav.includes('ওয়েবসাইট: English'), 'Bangla/English toggle visible in navbar');
-ok(JSON.parse(read('package.json')).version === '4.3.0', 'version 4.3.0');
+ok(JSON.parse(read('package.json')).version === '4.3.1', 'version 4.3.1');
 console.log(`cleanup.test: ${n} checks passed`);

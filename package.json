@@ -1,7 +1,7 @@
 {
   "name": "resumegenie",
   "private": true,
-  "version": "4.3.0",
+  "version": "4.3.1",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsc tests/documents.test.ts tests/router.test.ts tests/wizard.test.ts tests/bangladesh.test.ts tests/language.test.ts tests/grand.test.ts tests/cleanup.test.ts --module commonjs --target es2022 --moduleResolution node --esModuleInterop --skipLibCheck --outDir /tmp/rg-test && node /tmp/rg-test/tests/documents.test.js && node /tmp/rg-test/tests/router.test.js && node /tmp/rg-test/tests/wizard.test.js && node /tmp/rg-test/tests/bangladesh.test.js && node /tmp/rg-test/tests/language.test.js && node /tmp/rg-test/tests/grand.test.js && node /tmp/rg-test/tests/cleanup.test.js"
+    "test": "tsc tests/documents.test.ts tests/router.test.ts tests/wizard.test.ts tests/bangladesh.test.ts tests/language.test.ts tests/grand.test.ts tests/cleanup.test.ts tests/logo.test.ts --module commonjs --target es2022 --moduleResolution node --esModuleInterop --skipLibCheck --outDir /tmp/rg-test && node /tmp/rg-test/tests/documents.test.js && node /tmp/rg-test/tests/router.test.js && node /tmp/rg-test/tests/wizard.test.js && node /tmp/rg-test/tests/bangladesh.test.js && node /tmp/rg-test/tests/language.test.js && node /tmp/rg-test/tests/grand.test.js && node /tmp/rg-test/tests/cleanup.test.js && node /tmp/rg-test/tests/logo.test.js"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",

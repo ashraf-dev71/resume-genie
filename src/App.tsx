@@ -39,6 +39,7 @@ import {
   type CVLibrary, type CVDocument,
 } from './lib/documents';
 import { HeroWelcome } from './components/HeroWelcome';
+import { Logo } from './components/Logo';
 import { parseRoute, isKnownRoute, routeForTab, pageTitle, PAGE_TITLES } from './lib/router';
 import { applyTemplate } from './data/templates';
 // Heavy tabs/modals load on demand (code splitting) — CV builder stays in the initial bundle.
@@ -55,7 +56,8 @@ const CertificateTemplateModal = lazy(() => import('./components/CertificateMake
 
 const TabSkeleton = () => (
  <div className="flex-1 p-4 sm:p-6 space-y-4" role="status" aria-label="Loading">
- <div className="rg-skeleton h-10 w-64" /><div className="rg-skeleton h-64 w-full" /><div className="rg-skeleton h-40 w-full" />
+ <Logo className="w-12 h-12 animate-pulse" />
+ <div className="rg-skeleton h-10 w-64 max-w-full" /><div className="rg-skeleton h-64 w-full" /><div className="rg-skeleton h-40 w-full" />
   </div>
 );
 

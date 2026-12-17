@@ -1,4 +1,6 @@
-# ResumeGenie v4.3 — CV, ID Card & Certificate Maker
+<p align="center"><img src="public/favicon.svg" alt="ResumeGenie — Genie Spark R logo" width="96" height="96" /></p>
+
+# ResumeGenie v4.3.1 — CV, ID Card & Certificate Maker
 
 ResumeGenie & ID Creator is a client-side React application for creating
 professional CVs, student or employee ID cards, and certificates. It is designed for privacy-conscious users who want to prepare,

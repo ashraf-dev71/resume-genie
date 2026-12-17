@@ -174,7 +174,7 @@ body{background:linear-gradient(160deg,#fdfbf5,#f9f2df 55%,#fdf6e3);color:var(--
 .dark .rg-card{background:rgba(255,255,255,.05);backdrop-filter:blur(8px)}
 .rg-nav{background:rgba(253,251,245,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--rg-border)}
 .dark .rg-nav{background:rgba(10,17,40,.88)}
-.rg-logo{background:linear-gradient(135deg,#d4af37,#f6e27a);color:#0a1128!important;box-shadow:0 6px 18px rgba(212,175,55,.35);font-weight:900}
+.rg-icon-tile{background:linear-gradient(135deg,#d4af37,#f6e27a);color:#0a1128!important;box-shadow:0 6px 18px rgba(212,175,55,.35);font-weight:900}
 .rg-segmented{background:transparent;border:none;padding:0}
 .rg-tab{border-radius:999px;transition:background-color .15s,color .15s}
 .rg-tab:hover{background:var(--rg-hover)}

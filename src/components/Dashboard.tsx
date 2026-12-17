@@ -28,7 +28,7 @@ export const Dashboard: React.FC<Props> = (p) => {
   ) => (
  <article key={doc.id} className={`rg-card p-4 flex flex-col gap-3 ${active ? 'ring-2 ring-[var(--rg-accent)]/70' : ''}`}>
  <div className="flex items-start gap-3">
- <div className="rg-logo w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</div>
+ <div className="rg-icon-tile w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</div>
  <div className="min-w-0 flex-1">
           {editing === doc.id ? (
  <form onSubmit={(e) => { e.preventDefault(); onRename(draft); setEditing(null);}} className="flex gap-1">
@@ -93,7 +93,7 @@ export const Dashboard: React.FC<Props> = (p) => {
  ['certificate-maker', <ScrollText key="c" className="w-5 h-5" />, bn ? 'সার্টিফিকেট মেকার' : 'Certificate Maker'],
             ] as [AppTab, React.ReactNode, string][]).map(([tab, icon, label]) => (
  <button key={tab} onClick={() => p.onGoTab(tab)} className="rg-card p-4 text-left flex items-center gap-3 transition min-h-[64px]">
- <span className="rg-logo w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</span>
+ <span className="rg-icon-tile w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">{icon}</span>
  <span className="font-bold text-sm text-slate-900 dark:text-white">{label}</span>
               </button>
             ))}
